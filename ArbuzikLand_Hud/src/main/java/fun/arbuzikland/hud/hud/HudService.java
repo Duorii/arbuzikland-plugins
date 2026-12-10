@@ -267,7 +267,7 @@ public final class HudService {
     }
 
     private TagResolver resolver(Player player) {
-        long slices = plugin.slices().cached(player.getUniqueId());
+        long slices = plugin.slices().lookOnline(player.getUniqueId());
         int ping = player.getPing();
         double tps = Bukkit.getTPS()[0];
         ZonedDateTime now = ZonedDateTime.now(zone);
@@ -275,7 +275,7 @@ public final class HudService {
                 Placeholder.unparsed("player", player.getName()),
                 Placeholder.component("rank", rank(player)),
                 Placeholder.unparsed("coins", Messages.money(plugin.vault().balance(player))),
-                Placeholder.unparsed("slices", slices < 0 ? "…" : Messages.number(slices)),
+                Placeholder.unparsed("slices", slices < 0 ? "—" : Messages.number(slices)),
                 Placeholder.unparsed("online", String.valueOf(Bukkit.getOnlinePlayers().size())),
                 Placeholder.unparsed("max_online", String.valueOf(Bukkit.getMaxPlayers())),
                 Placeholder.component("ping", Component.text(ping + " мс",

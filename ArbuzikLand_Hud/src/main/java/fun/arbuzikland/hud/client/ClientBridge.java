@@ -115,7 +115,7 @@ public final class ClientBridge implements Listener, PluginMessageListener {
         } else {
             o.addProperty("coins", Math.round(coins * 100) / 100.0);
         }
-        long slices = plugin.slices().cached(p.getUniqueId());
+        long slices = plugin.slices().lookOnline(p.getUniqueId());
         if (slices >= 0) {
             o.addProperty("slices", slices);
         }
