@@ -1,0 +1,141 @@
+# ==============================================
+#   ArbuzikLand_Hud 🍉  — TAB, скорборд, ломтики
+# ==============================================
+# Все тексты в формате MiniMessage: https://docs.advntr.dev/minimessage/format
+# Плейсхолдеры (пишутся как теги):
+#   <player>     ник игрока           <rank>       ранг (см. groups ниже)
+#   <coins>      монеты (Vault)       <slices>     ломтики
+#   <online>     игроков онлайн       <max_online> слотов на сервере
+#   <ping>       пинг, мс (цветной)   <tps>        TPS сервера (цветной)
+#   <world>      название мира        <wipe>       сколько осталось до вайпа
+#   <time>       время ЧЧ:ММ          <date>       дата ДД.ММ
+#   <season>     номер сезона
+# В заголовке скорборда можно писать <phase> внутри gradient,
+# например <gradient:#ff4d6d:#7bd88f:<phase>> — градиент будет переливаться.
+
+# Как часто обновлять HUD, в тиках (20 тиков = 1 секунда)
+update-ticks: 20
+# Как часто двигать анимацию заголовка, в тиках
+title-animation-ticks: 2
+
+# Часовой пояс для времени, даты и вайпа. Пусто = часовой пояс сервера.
+timezone: "Europe/Moscow"
+
+season:
+  number: 1
+  # Когда вайп. Формат ГГГГ-ММ-ДДTЧЧ:ММ. Пусто = не показывать отсчёт.
+  wipe-date: "2027-01-01T18:00"
+  # Что писать, когда время вышло
+  wipe-now: "<#ff4d6d>вот-вот!"
+
+# Как называть ранги. Ключ — группа LuckPerms (через Vault).
+# order — порядок в TAB: чем больше число, тем выше игрок в списке.
+# Группы, которых здесь нет, берут префикс из LuckPerms.
+groups:
+  owner:
+    display: "<gradient:#ff4d6d:#ff8fa3><b>Владелец</b></gradient>"
+    order: 100
+  admin:
+    display: "<#ff4d6d><b>Админ</b>"
+    order: 90
+  moder:
+    display: "<#ffb703>Модер"
+    order: 80
+  helper:
+    display: "<#8ecae6>Хелпер"
+    order: 70
+  default:
+    display: "<#7bd88f>Арбузёнок"
+    order: 0
+
+scoreboard:
+  enabled: true
+  title: "<b><gradient:#ff4d6d:#ffd6dc:#7bd88f:<phase>>ARBUZIK LAND</gradient></b>"
+  lines:
+    - ""
+    - "<#ff8fa3>▍ <white><player>"
+    - "<#ff8fa3>▍ <gray>Ранг: <rank>"
+    - ""
+    - "<#ffd166>⛃ <gray>Монеты: <#ffd166><coins>"
+    - "<#ff4d6d>◆ <gray>Ломтики: <#ff4d6d><slices>"
+    - ""
+    - "<#7bd88f>● <gray>Онлайн: <white><online>"
+    - "<#7bd88f>● <gray>Пинг: <ping>"
+    - "<#8ecae6>⌛ <gray>До вайпа: <white><wipe>"
+    - ""
+    - "<#6b6b6b>arbuzikland.fun"
+
+tab:
+  enabled: true
+  header:
+    - ""
+    - "<b><gradient:#ff4d6d:#ffd6dc:#7bd88f:<phase>>ARBUZIK LAND</gradient></b>"
+    - "<gray>Сезон <white><season></white> · до вайпа <white><wipe>"
+    - ""
+  footer:
+    - ""
+    - "<#ffd166>⛃ <coins>   <#ff4d6d>◆ <slices>   <gray>Пинг: <ping>"
+    - "<gray>Онлайн: <white><online></white>/<max_online>   TPS: <tps>"
+    - ""
+    - "<#6b6b6b>arbuzikland.fun · играем вместе!"
+    - ""
+  # Как игрок выглядит в списке TAB
+  name-format: "<rank> <dark_gray>|</dark_gray> <white><player>"
+
+friends:
+  # Сколько друзей можно завести
+  max: 50
+
+slices:
+  # Сколько ломтиков у новичка
+  start-amount: 0
+  # Можно ли передавать ломтики друг другу
+  allow-pay: true
+
+messages:
+  prefix: "<#ff4d6d>◆ <gray>»</gray> "
+  balance-self: "У тебя <#ff4d6d><amount></#ff4d6d> <word>. Сочно!"
+  balance-other: "У <white><target></white> <#ff4d6d><amount></#ff4d6d> <word>."
+  no-permission: "<#ff8fa3>Этот арбуз пока не для тебя."
+  player-unknown: "<#ff8fa3>Игрок <white><target></white> ещё ни разу не заходил на сервер."
+  bad-amount: "<#ff8fa3>Нужно целое число больше нуля."
+  not-enough: "<#ff8fa3>Не хватает ломтиков: у тебя <amount> <word>."
+  pay-self: "<#ff8fa3>Самому себе арбуз не передашь"
+  pay-disabled: "<#ff8fa3>Передача ломтиков сейчас выключена."
+  pay-sent: "Ты передал <white><target></white> <#ff4d6d><amount></#ff4d6d> <word>. Щедро!"
+  pay-received: "<white><from></white> угостил тебя: <#ff4d6d>+<amount></#ff4d6d> <word>!"
+  give-done: "<white><target></white>: <#7bd88f>+<amount></#7bd88f> <word> (теперь <balance>)."
+  take-done: "<white><target></white>: <#ff8fa3>-<amount></#ff8fa3> <word> (теперь <balance>)."
+  set-done: "<white><target></white>: теперь <#ff4d6d><balance></#ff4d6d> <word>."
+  received: "Тебе прилетело <#ff4d6d>+<amount></#ff4d6d> <word>! Спасибо, что поддерживаешь Arbuzik Land"
+  taken: "<gray>С баланса списано <amount> <word>."
+  error: "<#ff8fa3>Что-то пошло не так, попробуй ещё раз чуть позже."
+  slices-help:
+    - "<#ff4d6d><b>Ломтики</b></#ff4d6d> <gray>— арбузная валюта сервера"
+    - "<white>/ломтики</white> <gray>— твой баланс"
+    - "<white>/ломтики передать <ник> <кол-во></white> <gray>— угостить друга"
+  slices-admin-help:
+    - "<white>/ломтики <ник></white> <gray>— баланс игрока"
+    - "<white>/ломтики дать|забрать|установить <ник> <кол-во></white>"
+  sidebar-on: "Скорборд снова с тобой!"
+  sidebar-off: "Скорборд спрятан. Вернуть: <white>/худ скорборд"
+  reloaded: "<#7bd88f>Конфиг перезагружен, всё свежее и сочное."
+  friend-help:
+    - "<white>/друзья</white> <gray>— список друзей и заявок"
+    - "<white>/друзья добавить <ник></white> <gray>— позвать в друзья"
+    - "<white>/друзья принять|отклонить <ник></white> <gray>— ответить на заявку"
+    - "<white>/друзья удалить <ник></white> <gray>— убрать из друзей"
+  friend-request: "<white><from></white> зовёт тебя в друзья! <click:run_command:'/друзья принять <from>'><hover:show_text:'Принять заявку'><#7bd88f>[Принять]</#7bd88f></hover></click> <click:run_command:'/друзья отклонить <from>'><hover:show_text:'Отклонить'><#ff8fa3>[Нет]</#ff8fa3></hover></click>"
+  friend-sent: "Заявка улетела к <white><target></white>. Ждём ответа!"
+  friend-added: "Теперь вы с <white><target></white> друзья! Арбуз пополам"
+  friend-removed: "<white><target></white> больше не в твоих друзьях."
+  friend-denied: "Заявка от <white><target></white> отклонена."
+  friend-offline: "<#ff8fa3><white><target></white> сейчас не в игре. Позови, когда зайдёт!"
+  friend-self: "<#ff8fa3>Дружить с собой здорово, но в список не влезет"
+  friend-already: "Вы с <white><target></white> уже друзья."
+  friend-no-request: "<#ff8fa3>От <white><target></white> нет заявки (или она устарела)."
+  friend-not-friend: "<#ff8fa3><white><target></white> нет в твоих друзьях."
+  friend-limit: "<#ff8fa3>Друзей уже <max>, больше не помещается."
+  friend-list-empty: "Друзей пока нет. Позови кого-нибудь: <white>/друзья добавить <ник>"
+  hud-help:
+    - "<white>/худ скорборд</white> <gray>— скрыть или показать скорборд"

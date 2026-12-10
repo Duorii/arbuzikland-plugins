@@ -1,0 +1,44 @@
+name: ArbuzikLand_Hud
+version: '${version}'
+main: fun.arbuzikland.hud.ArbuzikHud
+api-version: '1.21'
+author: Arbuzik Land
+description: Данные для арбузного HUD и TAB, ломтики, статистика и друзья.
+website: https://arbuzikland.fun
+softdepend: [Vault, Essentials, LuckPerms]
+
+commands:
+  slices:
+    description: Ломтики — арбузная донат-валюта
+    usage: /<command> [ник] | дать|забрать|установить|передать <ник> <кол-во>
+    aliases: [ломтики, lomtiki]
+  friends:
+    description: Друзья на Arbuzik Land
+    usage: /<command> [добавить|принять|отклонить|удалить <ник>]
+    aliases: [друзья, friend]
+  hud:
+    description: Настройки арбузного HUD
+    usage: /<command> [скорборд|перезагрузить]
+    aliases: [худ]
+
+permissions:
+  arbuzik.slices.use:
+    description: Смотреть свои ломтики
+    default: true
+  arbuzik.slices.pay:
+    description: Передавать ломтики другим игрокам
+    default: true
+  arbuzik.slices.others:
+    description: Смотреть ломтики других игроков
+    default: op
+  arbuzik.slices.admin:
+    description: Выдавать, забирать и устанавливать ломтики
+    default: op
+    children:
+      arbuzik.slices.others: true
+  arbuzik.hud.toggle:
+    description: Скрывать и показывать скорборд
+    default: true
+  arbuzik.hud.reload:
+    description: Перезагружать конфиг HUD
+    default: op
