@@ -186,6 +186,9 @@ public final class ClientBridge implements Listener, PluginMessageListener {
             o.addProperty("wipeAt", wipeAt);
         }
         o.addProperty("season_no", plugin.getConfig().getInt("season.number", 1));
+        // TPS округляем до десятых, чтобы пакет не уходил каждую секунду из-за мелких колебаний.
+        o.addProperty("tps", Math.round(Math.min(20.0, Bukkit.getTPS()[0]) * 10) / 10.0);
+        o.addProperty("maxPlayers", Bukkit.getMaxPlayers());
         return o;
     }
 
