@@ -102,8 +102,75 @@ public final class ChatListener implements Listener {
             }
         }
 
+        notifyMentions(st, src, plain, e.viewers());
+
         final Channel channel = ch;
         e.renderer(new Renderer(channel));
+    }
+
+    private final Map<String, Long> lastMention = new ConcurrentHashMap<>();
+
+    /** Звук и надпись над хотбаром тем, чей ник есть в сообщении и кто это сообщение увидит. */
+    private void notifyMentions(Settings st, Player src, String plain, java.util.Set<Audience> viewers) {
+        Settings.Mentions m = st.mentions();
+        java.util.regex.Pattern pat = plugin.cache().namePattern();
+        if (!m.enabled() || pat == null) return;
+        java.util.Set<UUID> hit = new java.util.LinkedHashSet<>();
+        java.util.regex.Matcher mt = pat.matcher(plain);
+        while (mt.find()) {
+            UUID t = plugin.cache().byName(mt.group(1));
+            if (t != null && !t.equals(src.getUniqueId())) hit.add(t);
+        }
+        if (hit.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        java.util.List<Player> targets = new java.util.ArrayList<>();
+        for (Audience a : viewers) {
+            if (a instanceof Player p && hit.contains(p.getUniqueId())) {
+                String key = src.getUniqueId() + ">" + p.getUniqueId();
+                Long last = lastMention.get(key);
+                if (last != null && now - last < m.cooldown() * 1000L) continue;
+                lastMention.put(key, now);
+                targets.add(p);
+            }
+        }
+        if (targets.isEmpty()) return;
+        String from = src.getName();
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            for (Player p : targets) {
+                if (!p.isOnline()) continue;
+                if (!m.sound().isBlank()) { // слышит только упомянутый
+                    p.playSound(p, m.sound(), org.bukkit.SoundCategory.MASTER, 0.8f, 1.6f);
+                }
+                if (!m.actionbar().isBlank()) {
+                    p.sendActionBar(plugin.parse(m.actionbar(), false, Placeholder.unparsed("player", from)));
+                }
+            }
+        });
+    }
+
+    /** Подсвечивает ники онлайн-игроков в сообщении; ник самого получателя — ярче и жирным. */
+    private Component highlight(Component message, Audience viewer, Settings st) {
+        Settings.Mentions m = st.mentions();
+        java.util.regex.Pattern pat = plugin.cache().namePattern();
+        if (!m.enabled() || pat == null) return message;
+        String self = viewer instanceof Player p ? p.getName() : null;
+        net.kyori.adventure.text.format.TextColor col = net.kyori.adventure.text.format.TextColor.fromHexString(m.color());
+        net.kyori.adventure.text.format.TextColor selfCol = net.kyori.adventure.text.format.TextColor.fromHexString(m.selfColor());
+        return message.replaceText(net.kyori.adventure.text.TextReplacementConfig.builder().match(pat)
+                .replacement((match, b) -> {
+                    String n = match.group(1);
+                    boolean me = self != null && self.equalsIgnoreCase(n);
+                    Component c = Component.text(n).color(me ? selfCol : col);
+                    if (me) c = c.decoration(net.kyori.adventure.text.format.TextDecoration.BOLD, true);
+                    if (!m.hover().isBlank()) {
+                        UUID id = plugin.cache().byName(n);
+                        Player tp = id == null ? null : plugin.getServer().getPlayer(id);
+                        String real = tp != null ? tp.getName() : n;
+                        c = c.hoverEvent(HoverEvent.showText(plugin.parse(m.hover(), false, Placeholder.unparsed("player", real))))
+                                .clickEvent(ClickEvent.suggestCommand(st.nameClick().replace("<player>", real)));
+                    }
+                    return c;
+                }).build());
     }
 
     /** Строка чата для конкретного получателя. */
@@ -141,7 +208,7 @@ public final class ChatListener implements Listener {
             Component line = plugin.parse(fmt, glyphs,
                     Placeholder.component("channel_icon", icon),
                     Placeholder.component("name", nameC),
-                    Placeholder.component("message", message));
+                    Placeholder.component("message", highlight(message, viewer, st)));
 
             if (!global && viewer instanceof Player p && !p.getUniqueId().equals(source.getUniqueId())
                     && !plugin.cache().near(source.getUniqueId(), p.getUniqueId(), st.localRadius())) {

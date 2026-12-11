@@ -36,7 +36,13 @@ public record Settings(
         String welcomeStyle,
         int welcomeDelay,
         List<String> welcomeLines,
-        List<String> firstJoinLines) {
+        List<String> firstJoinLines,
+        Mentions mentions) {
+
+    /** Упоминание ника в чате (без @): подсветка, звук и надпись над хотбаром упомянутому. */
+    public record Mentions(boolean enabled, String color, String selfColor, String hover, String sound,
+                           String actionbar, int cooldown) {
+    }
 
     public record Announcement(String id, String style, List<String> lines) {
     }
@@ -82,7 +88,15 @@ public record Settings(
                 style(c.getString("welcome.style", "arbuz"), "welcome", log),
                 Math.max(0, c.getInt("welcome.delay-ticks", 40)),
                 c.getStringList("welcome.lines"),
-                c.getStringList("welcome.first-join-lines"));
+                c.getStringList("welcome.first-join-lines"),
+                new Mentions(
+                        c.getBoolean("mentions.enabled", true),
+                        c.getString("mentions.color", "#7dff9a"),
+                        c.getString("mentions.self-color", "#ffd36b"),
+                        c.getString("mentions.hover", "<#c9bcd8>Упоминание <#ffffff><player></#ffffff>"),
+                        c.getString("mentions.sound", "minecraft:entity.experience_orb.pickup"),
+                        c.getString("mentions.actionbar", "<#ffd36b><player></#ffd36b> <#f3ecff>упоминает тебя в чате</#f3ecff>"),
+                        Math.max(0, c.getInt("mentions.cooldown", 5))));
     }
 
     private static String style(String s, String where, Logger log) {

@@ -22,6 +22,9 @@ public final class PlayerCache {
 
     private final ArbuzikChat plugin;
     private final Map<UUID, Snap> snaps = new ConcurrentHashMap<>();
+    /** Ники онлайн (в нижнем регистре) → UUID, для упоминаний. */
+    private final Map<String, UUID> names = new ConcurrentHashMap<>();
+    private volatile java.util.regex.Pattern namePattern;
 
     public PlayerCache(ArbuzikChat plugin) {
         this.plugin = plugin;
@@ -30,9 +33,38 @@ public final class PlayerCache {
     public void refreshAll() {
         for (Player p : Bukkit.getOnlinePlayers()) refresh(p);
         snaps.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
+        names.values().removeIf(id -> Bukkit.getPlayer(id) == null);
+        rebuildPattern();
+    }
+
+    private void rebuildPattern() {
+        if (names.isEmpty()) {
+            namePattern = null;
+            return;
+        }
+        StringBuilder b = new StringBuilder("(?<![A-Za-z0-9_])(");
+        boolean first = true;
+        // длинные ники раньше коротких, чтобы «Vova228» не съел «Vova»
+        for (String n : names.keySet().stream().sorted((x, y) -> y.length() - x.length()).toList()) {
+            if (!first) b.append('|');
+            b.append(java.util.regex.Pattern.quote(n));
+            first = false;
+        }
+        b.append(")(?![A-Za-z0-9_])");
+        namePattern = java.util.regex.Pattern.compile(b.toString(), java.util.regex.Pattern.CASE_INSENSITIVE);
+    }
+
+    /** Регулярка «любой ник онлайн целым словом» (без учёта регистра) или null. */
+    public java.util.regex.Pattern namePattern() {
+        return namePattern;
+    }
+
+    public UUID byName(String name) {
+        return names.get(name.toLowerCase(java.util.Locale.ROOT));
     }
 
     public void refresh(Player p) {
+        if (names.put(p.getName().toLowerCase(java.util.Locale.ROOT), p.getUniqueId()) == null) rebuildPattern();
         Location l = p.getLocation();
         boolean glyphs = switch (plugin.settings().glyphMode()) {
             case "always" -> true;
@@ -45,6 +77,7 @@ public final class PlayerCache {
 
     public void remove(UUID id) {
         snaps.remove(id);
+        if (names.values().remove(id)) rebuildPattern();
     }
 
     public Snap get(UUID id) {
