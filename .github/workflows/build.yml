@@ -43,3 +43,14 @@ jobs:
         with:
           name: ${{ matrix.plugin }}
           path: ${{ matrix.plugin }}/build/libs/*.jar
+
+  auction-resourcepack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: zip
+        run: cd ArbuzikLand_Auction/resourcepack && zip -qr ../../ArbuzikLand_Auction-resourcepack.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArbuzikLand_Auction-resourcepack
+          path: ArbuzikLand_Auction-resourcepack.zip

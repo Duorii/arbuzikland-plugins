@@ -12,16 +12,16 @@ import net.kyori.adventure.text.format.TextDecoration;
  * Сам текст заголовка идёт следом обычным шрифтом.
  */
 public enum Background {
-    GRID('', ''),
-    BUY('', ''),
-    SELL('', '');
+    GRID('\uE000', '\uE001'),
+    BUY('\uE002', '\uE003'),
+    SELL('\uE004', '\uE005');
 
     public static final Key FONT = Key.key("arbuzik", "auction");
     // пробелы из того же шрифта (provider "space"), ширина — в комментариях
-    private static final String START = "";   // -8: от места заголовка к левому краю окна
-    private static final String JOIN = "";    // -1: склейка половинок
-    private static final String RETURN = "";  // -169: обратно к месту заголовка
-    private static final String ICON_GAP = ""; // +12: после значка арбуза в шапке
+    private static final String START = "\uF001";   // -8: от места заголовка к левому краю окна
+    private static final String JOIN = "\uF000";    // -1: склейка половинок
+    private static final String RETURN = "\uF002";  // -169: обратно к месту заголовка
+    private static final String ICON_GAP = "\uF003"; // +13: после значка арбуза в шапке
 
     private final char left;
     private final char right;
