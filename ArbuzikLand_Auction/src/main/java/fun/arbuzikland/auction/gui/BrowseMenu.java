@@ -95,7 +95,7 @@ public final class BrowseMenu extends GridMenu<Lot> {
 
     @Override
     protected void drawBar(int page, int pages, int total) {
-        // 37 — сортировка
+        // 46 — сортировка
         List<Component> sortLore = new ArrayList<>();
         for (SortMode m : SortMode.values()) {
             sortLore.add(m == session.sort
@@ -105,7 +105,7 @@ public final class BrowseMenu extends GridMenu<Lot> {
         sortLore.add(Component.empty());
         sortLore.add(Text.hint("ЛКМ", "дальше"));
         sortLore.add(Text.hint("ПКМ", "назад"));
-        set(37, Items.button(fancy, Icon.SORT, Items.title("Сортировка"), sortLore), t -> {
+        set(46, Items.button(fancy, Icon.SORT, Items.title("Сортировка"), sortLore), t -> {
             SortMode[] all = SortMode.values();
             session.sort = t.isRightClick()
                     ? all[(session.sort.ordinal() + all.length - 1) % all.length]
@@ -116,17 +116,23 @@ public final class BrowseMenu extends GridMenu<Lot> {
             refresh();
         });
 
-        // 38 — фильтр
+        // 47 — категория
+        int[] counts = new int[Category.values().length];
+        for (Lot l : plugin.service().browse(Category.ALL, SortMode.NEWEST)) {
+            counts[Category.of(l.sample()).ordinal()]++;
+            counts[Category.ALL.ordinal()]++;
+        }
         List<Component> catLore = new ArrayList<>();
         for (Category c : Category.values()) {
+            String line = c.title() + " (" + counts[c.ordinal()] + ")";
             catLore.add(c == session.category
-                    ? Text.line("▸ " + c.title(), Text.RIND)
-                    : Text.line("   " + c.title(), Text.DIM));
+                    ? Text.line("▸ " + line, Text.RIND)
+                    : Text.line("   " + line, counts[c.ordinal()] > 0 ? Text.MUTED : Text.DIM));
         }
         catLore.add(Component.empty());
         catLore.add(Text.hint("ЛКМ", "дальше"));
         catLore.add(Text.hint("ПКМ", "назад"));
-        set(38, Items.button(fancy, Icon.FILTER, Items.title("Что показать"), catLore), t -> {
+        set(47, Items.button(fancy, Icon.FILTER, Items.title("Категория: " + session.category.title()), catLore), t -> {
             Category[] all = Category.values();
             session.category = t.isRightClick()
                     ? all[(session.category.ordinal() + all.length - 1) % all.length]
@@ -137,9 +143,9 @@ public final class BrowseMenu extends GridMenu<Lot> {
             refresh();
         });
 
-        // 39 — мои товары
+        // 48 — мои товары
         int mine = plugin.service().activeCount(viewer.getUniqueId());
-        set(39, Items.button(fancy, Icon.MY, Items.title("Мои товары"),
+        set(48, Items.button(fancy, Icon.MY, Items.title("Мои товары"),
                 List.of(Text.kv("На продаже", mine + " из " + plugin.settings().maxLotsPerPlayer(), Text.CREAM),
                         Component.empty(),
                         Text.hint("ЛКМ", "открыть"))), t -> {
@@ -147,8 +153,8 @@ public final class BrowseMenu extends GridMenu<Lot> {
             go(new MyLotsMenu(plugin, viewer));
         });
 
-        // 40 — обновить (и номер страницы)
-        set(40, Items.button(fancy, Icon.REFRESH, Items.title("Обновить аукцион", Text.RIND),
+        // 49 — обновить (и номер страницы)
+        set(49, Items.button(fancy, Icon.REFRESH, Items.title("Обновить аукцион", Text.RIND),
                 List.of(Text.kv("Страница", (page + 1) + " из " + pages, Text.CREAM),
                         Text.kv("Лотов", Text.num(total), Text.CREAM),
                         Component.empty(),
@@ -157,7 +163,7 @@ public final class BrowseMenu extends GridMenu<Lot> {
             refresh();
         });
 
-        // 41 — просроченные
+        // 50 — просроченные
         int waiting = plugin.service().storedOf(viewer.getUniqueId()).size();
         var expired = Items.button(fancy, waiting > 0 ? Icon.EXPIRED_FULL : Icon.EXPIRED, Items.title("Просроченные"),
                 List.of(waiting > 0
@@ -166,13 +172,13 @@ public final class BrowseMenu extends GridMenu<Lot> {
                         waiting > 0 ? Text.gray("Не купили вовремя или ты их снял") : Text.gray("вовремя. Сейчас пусто."),
                         Component.empty(),
                         Text.hint("ЛКМ", "открыть")));
-        set(41, waiting > 0 ? Items.glow(expired) : expired, t -> {
+        set(50, waiting > 0 ? Items.glow(expired) : expired, t -> {
             click();
             go(new StorageMenu(plugin, viewer));
         });
 
-        // 42 — продать
-        set(42, Items.button(fancy, Icon.SELL, Items.title("Продать предмет", Text.RIND),
+        // 51 — продать
+        set(51, Items.button(fancy, Icon.SELL, Items.title("Продать предмет", Text.RIND),
                 List.of(Text.gray("Выбери предмет, цену и количество."),
                         Text.gray("Лот висит " + hours() + "."),
                         Component.empty(),
@@ -182,8 +188,8 @@ public final class BrowseMenu extends GridMenu<Lot> {
             go(new SellMenu(plugin, viewer));
         });
 
-        // 43 — кошелёк и справка
-        set(43, Items.button(fancy, Icon.WALLET, Items.title("Твой кошелёк", Text.COIN),
+        // 52 — кошелёк и справка
+        set(52, Items.button(fancy, Icon.WALLET, Items.title("Твой кошелёк", Text.COIN),
                 List.of(Text.kv("Монет", Text.num((long) Math.floor(plugin.economy().balance(viewer))), Text.COIN),
                         Component.empty(),
                         Text.line("Как это работает:", Text.LAMP),

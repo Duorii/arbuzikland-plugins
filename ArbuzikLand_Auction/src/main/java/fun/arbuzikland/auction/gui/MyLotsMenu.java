@@ -52,15 +52,15 @@ public final class MyLotsMenu extends GridMenu<Lot> {
         for (Lot l : entries()) {
             sum += l.totalPrice();
         }
-        set(38, Items.button(fancy, Icon.INFO, Items.title("Сводка"),
+        set(47, Items.button(fancy, Icon.INFO, Items.title("Сводка"),
                 List.of(Text.kv("Лотов", total + " из " + plugin.settings().maxLotsPerPlayer(), Text.CREAM),
                         Text.kv("Если продастся всё", Text.coins(sum), Text.COIN),
                         Text.kv("Страница", (page + 1) + " из " + pages, Text.CREAM))));
-        set(40, Items.button(fancy, Icon.BACK, Items.title("К аукциону"), List.of(Text.hint("ЛКМ", "вернуться"))), t -> {
+        set(49, Items.button(fancy, Icon.BACK, Items.title("К аукциону"), List.of(Text.hint("ЛКМ", "вернуться"))), t -> {
             click();
             go(new BrowseMenu(plugin, viewer));
         });
-        set(42, Items.button(fancy, Icon.SELL, Items.title("Продать предмет", Text.RIND),
+        set(51, Items.button(fancy, Icon.SELL, Items.title("Продать предмет", Text.RIND),
                 List.of(Text.hint("ЛКМ", "выставить товар"))), t -> {
             click();
             go(new SellMenu(plugin, viewer));

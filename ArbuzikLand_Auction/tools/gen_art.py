@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 ROOT = "resourcepack"
 A = f"{ROOT}/assets/arbuzik"
 S = 2                     # во сколько раз фон детальнее пикселя интерфейса
-W, H = 176, 108           # фон закрывает окно сундука от верха до конца 5-го ряда
+W, H = 176, 126           # фон закрывает окно сундука 9×6 от верха до конца 6-го ряда
 HOLES = os.environ.get("HOLES", "1") == "1"   # прозрачные ячейки (предметы видны под рисунком)
 
 PANEL = (30, 24, 41, 255)       # цвет окна мода (HandledScreenMixin.PANEL)
@@ -153,11 +153,11 @@ def melon_icon(c, x, y):
 
 def bg_grid():
     c = panel()
-    for i in range(36):
+    for i in range(45):
         c.slot(i)
     # нижняя панель кнопок
-    c.rr(4, 86, W - 4, 108, 6, fill=BAR, outline=BAR_EDGE)
-    colors = {36: RIND, 37: LAMP, 38: LAMP, 39: MELON, 40: RIND, 41: LAMP, 42: RIND, 43: COIN, 44: RIND}
+    c.rr(4, 104, W - 4, 126, 6, fill=BAR, outline=BAR_EDGE)
+    colors = {45: RIND, 46: LAMP, 47: LAMP, 48: MELON, 49: RIND, 50: LAMP, 51: RIND, 52: COIN, 53: RIND}
     for i, col in colors.items():
         c.pad(i, col)
     c.save("grid")
@@ -166,38 +166,38 @@ def bg_grid():
 def bg_buy():
     c = panel()
     c.slot(13, edge=LAMP, light=CREAM, fill=mix(SLOT, LAMP, 0.05), big=True)
-    c.track(19, 25, RIND)
-    for i in (19, 20, 21):
+    c.track(28, 34, RIND)
+    for i in (28, 29, 30):
         c.pad(i, BAD)
-    for i in (23, 24, 25):
+    for i in (32, 33, 34):
         c.pad(i, RIND)
-    c.pad(22, COIN)
-    c.pad(29, LAMP)
-    c.slot(31, edge=RIND, light=CREAM, fill=mix(SLOT, RIND, 0.08), big=True)
-    c.pad(33, BAD)
-    c.pad(40, COIN)
+    c.pad(31, COIN)
+    c.pad(38, LAMP)
+    c.slot(40, edge=RIND, light=CREAM, fill=mix(SLOT, RIND, 0.08), big=True)
+    c.pad(42, BAD)
+    c.pad(49, COIN)
     c.save("buy")
 
 
 def bg_sell():
     c = panel()
     c.slot(13, edge=LAMP, light=CREAM, fill=mix(SLOT, LAMP, 0.05), big=True)
-    c.track(18, 26, COIN)
-    for i in (18, 19, 20, 21):
+    c.track(27, 35, COIN)
+    for i in (27, 28, 29, 30):
         c.pad(i, BAD)
-    for i in (23, 24, 25, 26):
+    for i in (32, 33, 34, 35):
         c.pad(i, RIND)
-    c.pad(22, COIN)
-    c.track(28, 35, CREAM)
-    for i in (28, 29):
+    c.pad(31, COIN)
+    c.track(37, 44, CREAM)
+    for i in (37, 38, 39):
         c.pad(i, BAD)
-    for i in (33, 34):
+    for i in (41, 42, 43):
         c.pad(i, RIND)
-    c.pad(31, CREAM)
-    c.pad(35, LAMP)
-    c.pad(36, PLUM)
-    c.slot(40, edge=RIND, light=CREAM, fill=mix(SLOT, RIND, 0.08), big=True)
-    c.pad(44, PLUM)
+    c.pad(40, CREAM)
+    c.pad(44, LAMP)
+    c.pad(45, PLUM)
+    c.slot(49, edge=RIND, light=CREAM, fill=mix(SLOT, RIND, 0.08), big=True)
+    c.pad(53, PLUM)
     c.save("sell")
 
 

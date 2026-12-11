@@ -8,21 +8,18 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 /**
- * Меню-сетка: 4 ряда по 9 товаров (36 на страницу) и нижняя панель кнопок.
+ * Меню-сетка: 5 рядов по 9 товаров (45 на страницу) и нижняя панель кнопок.
  *
  * <pre>
- *  0  1  2  3  4  5  6  7  8
- *  9 ..                    17     товары
- * 18 ..                    26
- * 27 ..                    35
- * 36 37 38 39 40 41 42 43 44     ◀  сорт  фильтр  мои  обновить  просроч.  продать  кошелёк  ▶
+ *  0 .. 44                        товары
+ * 45 46 47 48 49 50 51 52 53     ◀  сорт  категория  мои  обновить  просроч.  продать  кошелёк  ▶
  * </pre>
  */
 public abstract class GridMenu<T> extends Menu {
 
-    public static final int PER_PAGE = 36;
-    public static final int PREV = 36;
-    public static final int NEXT = 44;
+    public static final int PER_PAGE = 45;
+    public static final int PREV = 45;
+    public static final int NEXT = 53;
 
     protected int page;
 

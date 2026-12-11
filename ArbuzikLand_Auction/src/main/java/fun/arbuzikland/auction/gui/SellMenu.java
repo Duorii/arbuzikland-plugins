@@ -18,20 +18,20 @@ import java.util.OptionalLong;
  * Выставить товар: клик по предмету в своём инвентаре внизу → цена и количество кнопками
  * (или вписать в чат) → «Выставить». Предметы забираются только в момент подтверждения.
  * <pre>
- *   .     .     .     .  [товар]  .     .     .      .
- * −1000 −100  −10   −1  [цена]   +1   +10   +100  +1000
- *   .   −16    −1    .  [кол-во]  .    +1   +16   [всё]
- * [назад] .    .     .  [выставить] .   .     .   [правила]
+ *   .     .     .     .  [товар]   .     .     .      .       ряд 1 (ряд 2 — воздух)
+ * −1000 −100  −10   −1  [цена]    +1   +10   +100  +1000      ряд 3
+ *   .   −64   −10   −1  [кол-во]  +1   +10   +64   [макс]     ряд 4
+ * [назад] .    .     .  [выставить] .   .     .   [правила]   ряд 5
  * </pre>
  */
 public final class SellMenu extends Menu {
 
     private static final int[] PRICE_STEPS = {1, 10, 100, 1000};
-    private static final int[] PRICE_MINUS = {21, 20, 19, 18};
-    private static final int[] PRICE_PLUS = {23, 24, 25, 26};
-    private static final int[] AMOUNT_STEPS = {1, 16};
-    private static final int[] AMOUNT_MINUS = {29, 28};
-    private static final int[] AMOUNT_PLUS = {33, 34};
+    private static final int[] PRICE_MINUS = {30, 29, 28, 27};
+    private static final int[] PRICE_PLUS = {32, 33, 34, 35};
+    private static final int[] AMOUNT_STEPS = {1, 10, 64};
+    private static final int[] AMOUNT_MINUS = {39, 38, 37};
+    private static final int[] AMOUNT_PLUS = {41, 42, 43};
 
     private ItemStack sample;
     private int amount;
@@ -109,7 +109,7 @@ public final class SellMenu extends Menu {
         }
         priceLore.add(Component.empty());
         priceLore.add(Text.hint("ЛКМ", "вписать цену в чат"));
-        set(22, Items.button(fancy, Icon.COIN, Items.title("Цена: " + Text.coins(price), Text.COIN), priceLore),
+        set(31, Items.button(fancy, Icon.COIN, Items.title("Цена: " + Text.coins(price), Text.COIN), priceLore),
                 t -> askPrice());
 
         // ряд количества
@@ -120,13 +120,13 @@ public final class SellMenu extends Menu {
             set(AMOUNT_PLUS[i], Items.button(fancy, Icon.PLUS, step, step, Items.title("+" + step + " шт.", Text.RIND),
                     List.of(Text.hint("ЛКМ", "больше на " + step))), t -> amount(step));
         }
-        set(31, Items.button(fancy, Icon.AMOUNT, null, Math.max(1, amount),
+        set(40, Items.button(fancy, Icon.AMOUNT, null, Math.max(1, amount),
                 Items.title("Количество: " + (sample == null ? "—" : Text.pieces(amount)), Text.CREAM),
                 List.of(Text.gray("Сколько штук выставить одним лотом."),
                         Text.gray("Покупатели смогут брать частями."),
                         Component.empty(),
                         Text.hint("ЛКМ", "вписать количество в чат"))), t -> askAmount());
-        set(35, Items.button(fancy, Icon.MAX, Items.title("Всё, что есть", Text.LAMP),
+        set(44, Items.button(fancy, Icon.MAX, Items.title("Макс: всё, что есть", Text.LAMP),
                 List.of(Text.gray("Выставить все такие предметы"),
                         Text.gray("из инвентаря (до " + Text.num(s.maxAmountPerLot()) + " шт.)."),
                         Component.empty(),
@@ -141,7 +141,7 @@ public final class SellMenu extends Menu {
         });
 
         // нижний ряд
-        set(36, Items.button(fancy, Icon.BACK, Items.title("К аукциону"), List.of(Text.hint("ЛКМ", "вернуться"))), t -> {
+        set(45, Items.button(fancy, Icon.BACK, Items.title("К аукциону"), List.of(Text.hint("ЛКМ", "вернуться"))), t -> {
             click();
             go(new BrowseMenu(plugin, viewer));
         });
@@ -156,7 +156,7 @@ public final class SellMenu extends Menu {
         } else {
             confirmLore.add(Text.gray("Сначала выбери предмет внизу."));
         }
-        set(40, Items.button(fancy, ready ? Icon.CONFIRM : Icon.CONFIRM_OFF,
+        set(49, Items.button(fancy, ready ? Icon.CONFIRM : Icon.CONFIRM_OFF,
                 Items.title(ready ? "Выставить" : "Выставить", ready ? Text.RIND : Text.DIM), confirmLore), t -> confirm());
         List<Component> rules = new ArrayList<>();
         rules.add(Text.kv("Лот висит", hours(s), Text.CREAM));
@@ -165,7 +165,7 @@ public final class SellMenu extends Menu {
         rules.add(Component.empty());
         rules.add(Text.gray("Не купили вовремя — предмет вернётся"));
         rules.add(Text.gray("в «Просроченные», ничего не пропадёт."));
-        set(44, Items.button(fancy, Icon.INFO, Items.title("Правила"), rules));
+        set(53, Items.button(fancy, Icon.INFO, Items.title("Правила"), rules));
     }
 
     private long income(long total) {

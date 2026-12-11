@@ -66,12 +66,12 @@ public final class StorageMenu extends GridMenu<StoredItem> {
 
     @Override
     protected void drawBar(int page, int pages, int total) {
-        set(40, Items.button(fancy, Icon.BACK, Items.title("К аукциону"), List.of(Text.hint("ЛКМ", "вернуться"))), t -> {
+        set(49, Items.button(fancy, Icon.BACK, Items.title("К аукциону"), List.of(Text.hint("ЛКМ", "вернуться"))), t -> {
             click();
             go(new BrowseMenu(plugin, viewer));
         });
         if (total > 0) {
-            set(42, Items.button(fancy, Icon.CLAIM_ALL, Items.title("Забрать всё", Text.RIND),
+            set(51, Items.button(fancy, Icon.CLAIM_ALL, Items.title("Забрать всё", Text.RIND),
                     List.of(Text.gray("Сколько влезет в инвентарь."),
                             Component.empty(),
                             Text.hint("ЛКМ", "забрать"))), t -> {
@@ -91,7 +91,7 @@ public final class StorageMenu extends GridMenu<StoredItem> {
                 refresh();
             });
         }
-        set(38, Items.button(fancy, Icon.INFO, Items.title("Что это за место?"),
+        set(47, Items.button(fancy, Icon.INFO, Items.title("Что это за место?"),
                 List.of(Text.gray("Сюда попадают лоты, которые не купили"),
                         Text.gray("за отведённое время, и снятые с продажи."),
                         Text.gray("Они лежат здесь до вайпа сезона."))));

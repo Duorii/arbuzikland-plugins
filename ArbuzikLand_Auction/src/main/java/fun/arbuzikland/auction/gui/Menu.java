@@ -14,13 +14,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Окно аукциона на 45 ячеек. Наследник рисует содержимое в {@link #draw()} через {@link #set},
+ * Окно аукциона на 54 ячейки (6 рядов). Наследник рисует содержимое в {@link #draw()} через {@link #set},
  * а клики приходят в привязанные к ячейкам действия. Любой клик в окне отменяется — забрать
  * предмет-кнопку или подложить свой нельзя.
  */
 public abstract class Menu implements InventoryHolder {
 
-    public static final int SIZE = 45;
+    public static final int SIZE = 54;
 
     @FunctionalInterface
     public interface Action {

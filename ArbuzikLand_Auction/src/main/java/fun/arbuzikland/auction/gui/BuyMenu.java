@@ -13,16 +13,17 @@ import java.util.List;
 /**
  * Покупка с выбором количества.
  * <pre>
- *  .  .  .  .  [товар]  .  .  .  .
- *  . −64 −10 −1 [итого] +1 +10 +64 .
- *  .  . [макс] . [купить] . [отмена] .  .
- *  .  .  .  .  [кошелёк] .  .  .  .
+ *  .   .   .   .  [товар]   .   .   .   .     ряд 1
+ *  .   .   .   .     .      .   .   .   .     ряд 2 — воздух
+ *  .  −64 −10  −1  [итого]  +1 +10 +64   .     ряд 3
+ *  .   .  [макс] . [купить] . [отмена] .  .     ряд 4
+ *  .   .   .   .  [кошелёк] .   .   .   .     ряд 5
  * </pre>
  */
 public final class BuyMenu extends Menu {
 
-    private static final int[] MINUS_SLOTS = {21, 20, 19};
-    private static final int[] PLUS_SLOTS = {23, 24, 25};
+    private static final int[] MINUS_SLOTS = {30, 29, 28};
+    private static final int[] PLUS_SLOTS = {32, 33, 34};
     private static final int[] STEPS = {1, 10, 64};
 
     private final long lotId;
@@ -72,13 +73,13 @@ public final class BuyMenu extends Menu {
             set(PLUS_SLOTS[i], Items.button(fancy, Icon.PLUS, step, step, Items.title("+" + step + " шт.", Text.RIND),
                     List.of(Text.hint("ЛКМ", "добавить " + step))), t -> change(step));
         }
-        set(22, Items.button(fancy, Icon.COIN, Items.title("Итого: " + Text.coins(total), Text.COIN),
+        set(31, Items.button(fancy, Icon.COIN, Items.title("Итого: " + Text.coins(total), Text.COIN),
                 List.of(Text.kv("Количество", Text.pieces(qty), Text.CREAM),
                         Text.kv("Цена за 1 шт.", Text.coins(lot.unitPrice()), Text.COIN))));
 
-        // 29 — максимум
+        // 38 — макс
         int max = plugin.service().maxBuyable(viewer, lot);
-        set(29, Items.button(fancy, Icon.MAX, Items.title("Максимум: " + Text.pieces(Math.max(1, max)), Text.LAMP),
+        set(38, Items.button(fancy, Icon.MAX, Items.title("Макс: " + Text.pieces(Math.max(1, max)), Text.LAMP),
                 List.of(Text.gray("Сколько хватит денег, места"),
                         Text.gray("в инвентаре и товара у продавца."),
                         Component.empty(),
@@ -94,7 +95,7 @@ public final class BuyMenu extends Menu {
             refresh();
         });
 
-        // 31 — купить
+        // 40 — купить
         List<Component> buyLore = new ArrayList<>();
         buyLore.add(Text.kv("Товар", Text.pieces(qty), Text.CREAM));
         buyLore.add(Text.kv("Цена", Text.coins(total), Text.COIN));
@@ -105,19 +106,19 @@ public final class BuyMenu extends Menu {
         } else {
             buyLore.add(Text.line("Не хватает " + Text.coins(total - balance), Text.BAD));
         }
-        set(31, Items.button(fancy, canPay ? Icon.CONFIRM : Icon.CONFIRM_OFF,
+        set(40, Items.button(fancy, canPay ? Icon.CONFIRM : Icon.CONFIRM_OFF,
                 Items.title(canPay ? "Купить за " + Text.coins(total) : "Не хватает монет", canPay ? Text.RIND : Text.BAD),
                 buyLore), t -> buy());
 
-        // 33 — отмена
-        set(33, Items.button(fancy, Icon.CANCEL, Items.title("Отмена", Text.BAD),
+        // 42 — отмена
+        set(42, Items.button(fancy, Icon.CANCEL, Items.title("Отмена", Text.BAD),
                 List.of(Text.hint("ЛКМ", "назад к аукциону"))), t -> {
             click();
             go(new BrowseMenu(plugin, viewer));
         });
 
-        // 40 — кошелёк
-        set(40, Items.button(fancy, Icon.WALLET, Items.title("Твой кошелёк", Text.COIN),
+        // 49 — кошелёк
+        set(49, Items.button(fancy, Icon.WALLET, Items.title("Твой кошелёк", Text.COIN),
                 List.of(Text.kv("Монет", Text.num(balance), Text.COIN))));
     }
 
