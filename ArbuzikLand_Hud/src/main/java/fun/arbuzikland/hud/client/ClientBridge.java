@@ -115,7 +115,7 @@ public final class ClientBridge implements Listener, PluginMessageListener {
         } else {
             o.addProperty("coins", Math.round(coins * 100) / 100.0);
         }
-        long slices = plugin.slices().cached(p.getUniqueId());
+        long slices = plugin.slices().lookOnline(p.getUniqueId());
         if (slices >= 0) {
             o.addProperty("slices", slices);
         }
@@ -186,6 +186,9 @@ public final class ClientBridge implements Listener, PluginMessageListener {
             o.addProperty("wipeAt", wipeAt);
         }
         o.addProperty("season_no", plugin.getConfig().getInt("season.number", 1));
+        // TPS округляем до десятых, чтобы пакет не уходил каждую секунду из-за мелких колебаний.
+        o.addProperty("tps", Math.round(Math.min(20.0, Bukkit.getTPS()[0]) * 10) / 10.0);
+        o.addProperty("maxPlayers", Bukkit.getMaxPlayers());
         return o;
     }
 

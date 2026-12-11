@@ -3,12 +3,13 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://jitpack.io")
+    maven("https://repo.rosewooddev.io/repository/public/")
 }
 
 // -PlocalLibs=/путь/к/папке/с/jar — собрать без доступа к repo.papermc.io
@@ -20,6 +21,7 @@ dependencies {
         compileOnly(fileTree(localLibs) { include("*.jar") })
     } else {
         compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+        compileOnly("org.black_ixx:playerpoints:3.3.5")
         compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
             exclude(group = "org.bukkit")
         }
@@ -37,6 +39,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.processResources {
     filteringCharset = "UTF-8"
+    inputs.property("version", project.version)
     filesMatching("plugin.yml") {
         expand("version" to project.version)
     }

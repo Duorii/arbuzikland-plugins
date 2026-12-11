@@ -4,7 +4,7 @@
 # Все тексты в формате MiniMessage: https://docs.advntr.dev/minimessage/format
 # Плейсхолдеры (пишутся как теги):
 #   <player>     ник игрока           <rank>       ранг (см. groups ниже)
-#   <coins>      монеты (Vault)       <slices>     ломтики
+#   <coins>      монеты (Vault)       <slices>     ломтики (PlayerPoints)
 #   <online>     игроков онлайн       <max_online> слотов на сервере
 #   <ping>       пинг, мс (цветной)   <tps>        TPS сервера (цветной)
 #   <world>      название мира        <wipe>       сколько осталось до вайпа
@@ -86,9 +86,9 @@ friends:
   # Сколько друзей можно завести
   max: 50
 
+# Ломтики хранит PlayerPoints (стартовый баланс, журнал, база — в его config.yml).
+# /ломтики — арбузная обёртка над ним.
 slices:
-  # Сколько ломтиков у новичка
-  start-amount: 0
   # Можно ли передавать ломтики друг другу
   allow-pay: true
 
@@ -109,6 +109,7 @@ messages:
   set-done: "<white><target></white>: теперь <#ff4d6d><balance></#ff4d6d> <word>."
   received: "Тебе прилетело <#ff4d6d>+<amount></#ff4d6d> <word>! Спасибо, что поддерживаешь Arbuzik Land"
   taken: "<gray>С баланса списано <amount> <word>."
+  slices-unavailable: "<#ff8fa3>Ломтики сейчас недоступны (не запущен PlayerPoints)."
   error: "<#ff8fa3>Что-то пошло не так, попробуй ещё раз чуть позже."
   slices-help:
     - "<#ff4d6d><b>Ломтики</b></#ff4d6d> <gray>— арбузная валюта сервера"
