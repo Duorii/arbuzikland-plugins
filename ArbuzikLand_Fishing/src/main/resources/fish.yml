@@ -1,0 +1,567 @@
+# Виды рыбы Арбузик Ленда.
+# id (ключ) — латиницей, он же имя текстуры в моде: assets/arbuzik/textures/item/fishing/fish/<id>.png
+# rarity: common | uncommon | rare | epic | legendary
+# waters: river lake swamp ocean warm cold deep jungle cave cherry mushroom
+# length: [от, до] в сантиметрах; weight: [от, до] в килограммах (вес растёт вместе с длиной)
+# price: цена средней особи в монетах (необязательно, иначе из config.yml → prices)
+# vanilla: предмет для игроков без мода (COD, SALMON, TROPICAL_FISH, PUFFERFISH)
+# when: any | day | night | rain
+fish:
+  # ---------------- Река
+  gudgeon:
+    name: Пескарь
+    rarity: common
+    waters: [river]
+    length: [8, 18]
+    weight: [0.02, 0.09]
+    vanilla: COD
+    description: Маленький, да удаленький. Мудрый, говорят.
+  roach:
+    name: Плотва
+    rarity: common
+    waters: [river]
+    length: [15, 32]
+    weight: [0.1, 0.6]
+    vanilla: COD
+    description: Серебристая и вездесущая.
+  chub:
+    name: Голавль
+    rarity: uncommon
+    waters: [river]
+    length: [30, 60]
+    weight: [0.5, 3.5]
+    vanilla: SALMON
+    description: Лобастый и прожорливый.
+  trout:
+    name: Ручьевая форель
+    rarity: rare
+    waters: [river]
+    length: [30, 70]
+    weight: [0.5, 5]
+    vanilla: SALMON
+    description: Любит чистую и быструю воду.
+  sterlet:
+    name: Стерлядь
+    rarity: epic
+    waters: [river]
+    length: [40, 110]
+    weight: [1, 7]
+    vanilla: SALMON
+    when: night
+    description: Царская рыба с костяными щитками.
+  taimen:
+    name: Таймень-великан
+    rarity: legendary
+    waters: [river]
+    length: [90, 160]
+    weight: [12, 45]
+    vanilla: SALMON
+    when: rain
+    description: Речной царь. Выходит на охоту в дождь.
+
+  # ---------------- Озеро
+  crucian:
+    name: Карась
+    rarity: common
+    waters: [lake]
+    length: [10, 30]
+    weight: [0.05, 0.8]
+    vanilla: COD
+    description: Золотистый, круглый, довольный жизнью.
+  rudd:
+    name: Краснопёрка
+    rarity: common
+    waters: [lake]
+    length: [15, 30]
+    weight: [0.1, 0.5]
+    vanilla: COD
+    description: Плавники как будто покрашены арбузом.
+  perch:
+    name: Окунь
+    rarity: uncommon
+    waters: [lake]
+    length: [15, 45]
+    weight: [0.2, 2]
+    vanilla: COD
+    description: Полосатый задира.
+  pike:
+    name: Щука
+    rarity: rare
+    waters: [lake]
+    length: [50, 120]
+    weight: [1.5, 15]
+    vanilla: SALMON
+    description: Зубастая хозяйка камышей.
+  mirror_carp:
+    name: Зеркальный карп
+    rarity: epic
+    waters: [lake]
+    length: [40, 90]
+    weight: [2, 18]
+    vanilla: SALMON
+    description: Чешуя как зеркала — видно своё счастливое лицо.
+  melon_carp:
+    name: Арбузный карп
+    rarity: legendary
+    waters: [lake]
+    length: [60, 120]
+    weight: [8, 30]
+    vanilla: SALMON
+    description: Талисман Арбузик Ленда. Пахнет летом.
+
+  # ---------------- Болото
+  loach:
+    name: Вьюн
+    rarity: common
+    waters: [swamp]
+    length: [10, 30]
+    weight: [0.03, 0.15]
+    vanilla: COD
+    description: Скользкий и вертлявый.
+  rotan:
+    name: Ротан
+    rarity: common
+    waters: [swamp]
+    length: [8, 25]
+    weight: [0.05, 0.3]
+    vanilla: COD
+    description: Съест всё, что не успело уплыть.
+  tench:
+    name: Линь
+    rarity: uncommon
+    waters: [swamp]
+    length: [20, 50]
+    weight: [0.3, 3]
+    vanilla: COD
+    description: Ленивый, в тине чувствует себя как дома.
+  catfish:
+    name: Сом
+    rarity: rare
+    waters: [swamp]
+    length: [60, 160]
+    weight: [3, 40]
+    vanilla: SALMON
+    description: Усатый ночной охотник.
+  snakehead:
+    name: Змееголов
+    rarity: epic
+    waters: [swamp]
+    length: [40, 100]
+    weight: [1.5, 9]
+    vanilla: SALMON
+    when: night
+    description: Дышит воздухом и смотрит недобро.
+  mud_king:
+    name: Король Тины
+    rarity: legendary
+    waters: [swamp]
+    length: [120, 220]
+    weight: [40, 110]
+    vanilla: SALMON
+    when: night
+    description: Старейшина болот. Говорят, ему лет триста.
+
+  # ---------------- Океан
+  herring:
+    name: Сельдь
+    rarity: common
+    waters: [ocean]
+    length: [18, 35]
+    weight: [0.1, 0.5]
+    vanilla: COD
+    description: Плавает огромными косяками.
+  mackerel:
+    name: Скумбрия
+    rarity: common
+    waters: [ocean]
+    length: [20, 45]
+    weight: [0.2, 1.2]
+    vanilla: COD
+    description: Быстрая, полосатая, вкусная.
+  cod:
+    name: Треска
+    rarity: uncommon
+    waters: [ocean]
+    length: [40, 100]
+    weight: [1, 12]
+    vanilla: COD
+    description: Классика морской рыбалки.
+  flounder:
+    name: Камбала
+    rarity: rare
+    waters: [ocean]
+    length: [25, 60]
+    weight: [0.5, 4]
+    vanilla: COD
+    description: Оба глаза на одной стороне. Так удобнее.
+  tuna:
+    name: Синий тунец
+    rarity: epic
+    waters: [ocean]
+    length: [100, 250]
+    weight: [30, 250]
+    vanilla: SALMON
+    description: Торпеда океана.
+  marlin:
+    name: Синий марлин
+    rarity: legendary
+    waters: [ocean]
+    length: [200, 400]
+    weight: [100, 500]
+    vanilla: SALMON
+    when: day
+    description: С копьём наперевес. Мечта любого рыбака.
+
+  # ---------------- Тёплое море
+  clownfish:
+    name: Рыба-клоун
+    rarity: common
+    waters: [warm]
+    length: [6, 12]
+    weight: [0.01, 0.05]
+    vanilla: TROPICAL_FISH
+    description: Живёт в актинии и шутит над соседями.
+  surgeonfish:
+    name: Рыба-хирург
+    rarity: common
+    waters: [warm]
+    length: [15, 35]
+    weight: [0.1, 0.8]
+    vanilla: TROPICAL_FISH
+    description: Синяя, с острым скальпелем у хвоста.
+  parrotfish:
+    name: Рыба-попугай
+    rarity: uncommon
+    waters: [warm]
+    length: [25, 70]
+    weight: [0.5, 6]
+    vanilla: TROPICAL_FISH
+    description: Грызёт кораллы и делает из них песок.
+  pufferfish:
+    name: Рыба-шар
+    rarity: rare
+    waters: [warm]
+    length: [10, 50]
+    weight: [0.2, 3]
+    vanilla: PUFFERFISH
+    description: Лучше не злить.
+  lionfish:
+    name: Крылатка
+    rarity: epic
+    waters: [warm]
+    length: [20, 45]
+    weight: [0.3, 1.5]
+    vanilla: TROPICAL_FISH
+    description: Красивая и ядовитая, как закат.
+  goldfish:
+    name: Золотая рыбка
+    rarity: legendary
+    waters: [warm]
+    length: [10, 30]
+    weight: [0.1, 1]
+    vanilla: TROPICAL_FISH
+    description: Исполняет желания. Ну, хотя бы одно — продаётся дорого.
+
+  # ---------------- Холодные воды
+  capelin:
+    name: Мойва
+    rarity: common
+    waters: [cold]
+    length: [10, 22]
+    weight: [0.02, 0.07]
+    vanilla: COD
+    description: Маленькая северная рыбка.
+  navaga:
+    name: Навага
+    rarity: common
+    waters: [cold]
+    length: [20, 40]
+    weight: [0.1, 0.5]
+    vanilla: COD
+    description: Не боится льда.
+  halibut:
+    name: Палтус
+    rarity: uncommon
+    waters: [cold]
+    length: [50, 150]
+    weight: [2, 40]
+    vanilla: COD
+    description: Плоский северный гигант.
+  char:
+    name: Арктический голец
+    rarity: rare
+    waters: [cold]
+    length: [30, 80]
+    weight: [0.5, 8]
+    vanilla: SALMON
+    description: Самая северная пресноводная рыба.
+  icefish:
+    name: Ледяная рыба
+    rarity: epic
+    waters: [cold]
+    length: [20, 60]
+    weight: [0.2, 2]
+    vanilla: COD
+    description: Прозрачная кровь, ледяное спокойствие.
+  greenland_shark:
+    name: Гренландская акула
+    rarity: legendary
+    waters: [cold]
+    length: [250, 500]
+    weight: [200, 900]
+    vanilla: SALMON
+    when: night
+    description: Живёт четыреста лет. Видела ещё первый вайп.
+
+  # ---------------- Глубины
+  hake:
+    name: Хек
+    rarity: common
+    waters: [deep]
+    length: [25, 60]
+    weight: [0.3, 2.5]
+    vanilla: COD
+    description: Серебристый житель глубин.
+  grenadier:
+    name: Макрурус
+    rarity: common
+    waters: [deep]
+    length: [30, 80]
+    weight: [0.5, 3]
+    vanilla: COD
+    description: Большая голова, хвост-ниточка.
+  viperfish:
+    name: Хаулиод
+    rarity: uncommon
+    waters: [deep]
+    length: [15, 35]
+    weight: [0.05, 0.4]
+    vanilla: TROPICAL_FISH
+    description: Зубы не помещаются в рот.
+  lanternfish:
+    name: Рыба-фонарь
+    rarity: rare
+    waters: [deep]
+    length: [5, 20]
+    weight: [0.01, 0.1]
+    vanilla: TROPICAL_FISH
+    when: night
+    description: Светится, чтобы не потеряться.
+  anglerfish:
+    name: Удильщик
+    rarity: epic
+    waters: [deep]
+    length: [30, 100]
+    weight: [1, 20]
+    vanilla: PUFFERFISH
+    description: Сам себе рыбак — с фонариком на удочке.
+  oarfish:
+    name: Сельдяной король
+    rarity: legendary
+    waters: [deep]
+    length: [300, 800]
+    weight: [100, 270]
+    vanilla: SALMON
+    description: Длинный, как очередь на ОБТ.
+
+  # ---------------- Джунгли
+  tetra:
+    name: Неоновая тетра
+    rarity: common
+    waters: [jungle]
+    length: [3, 6]
+    weight: [0.005, 0.02]
+    vanilla: TROPICAL_FISH
+    description: Светится, как вывеска.
+  pacu:
+    name: Паку
+    rarity: common
+    waters: [jungle]
+    length: [20, 60]
+    weight: [0.5, 8]
+    vanilla: COD
+    description: Улыбается человеческими зубами. Жутковато.
+  piranha:
+    name: Пиранья
+    rarity: uncommon
+    waters: [jungle]
+    length: [15, 35]
+    weight: [0.2, 1.5]
+    vanilla: TROPICAL_FISH
+    description: Держи пальцы подальше.
+  discus:
+    name: Дискус
+    rarity: rare
+    waters: [jungle]
+    length: [12, 22]
+    weight: [0.1, 0.5]
+    vanilla: TROPICAL_FISH
+    description: Король аквариума.
+  arapaima:
+    name: Арапайма
+    rarity: epic
+    waters: [jungle]
+    length: [150, 300]
+    weight: [40, 200]
+    vanilla: SALMON
+    description: Живое ископаемое Амазонки.
+  arowana:
+    name: Изумрудная арована
+    rarity: legendary
+    waters: [jungle]
+    length: [60, 120]
+    weight: [3, 10]
+    vanilla: SALMON
+    when: day
+    description: Чешуя переливается, как изумрудная руда в привате.
+
+  # ---------------- Пещерные озёра
+  cavefish:
+    name: Слепушка
+    rarity: common
+    waters: [cave]
+    length: [5, 12]
+    weight: [0.01, 0.04]
+    vanilla: COD
+    description: Глаз нет, зато интуиция отличная.
+  cave_gudgeon:
+    name: Пещерный пескарь
+    rarity: common
+    waters: [cave]
+    length: [6, 15]
+    weight: [0.02, 0.06]
+    vanilla: COD
+    description: Бледный родственник речного пескаря.
+  dripfish:
+    name: Сталактитовый сомик
+    rarity: uncommon
+    waters: [cave]
+    length: [15, 40]
+    weight: [0.2, 1.5]
+    vanilla: COD
+    description: Усы длиннее, чем у тёти Сары.
+  crystal_fish:
+    name: Кристальная рыба
+    rarity: rare
+    waters: [cave]
+    length: [10, 30]
+    weight: [0.1, 1]
+    vanilla: TROPICAL_FISH
+    description: Звенит, если постучать.
+  glow_eel:
+    name: Светящийся угорь
+    rarity: epic
+    waters: [cave]
+    length: [50, 150]
+    weight: [0.5, 5]
+    vanilla: SALMON
+    description: Подсвечивает тоннели лучше факела.
+  coelacanth:
+    name: Древний целакант
+    rarity: legendary
+    waters: [cave]
+    length: [120, 200]
+    weight: [40, 90]
+    vanilla: SALMON
+    description: Считался вымершим. Просто сидел в пещере.
+
+  # ---------------- Вишнёвые пруды
+  bitterling:
+    name: Горчак
+    rarity: common
+    waters: [cherry]
+    length: [5, 10]
+    weight: [0.01, 0.03]
+    vanilla: TROPICAL_FISH
+    description: Переливается розовым весной.
+  medaka:
+    name: Медака
+    rarity: common
+    waters: [cherry]
+    length: [3, 5]
+    weight: [0.003, 0.01]
+    vanilla: TROPICAL_FISH
+    description: Крошечная и очень любопытная.
+  koi:
+    name: Кои
+    rarity: uncommon
+    waters: [cherry]
+    length: [30, 90]
+    weight: [1, 12]
+    vanilla: TROPICAL_FISH
+    description: Пятнистый символ удачи.
+  sakura_koi:
+    name: Сакура-кои
+    rarity: rare
+    waters: [cherry]
+    length: [30, 90]
+    weight: [1, 12]
+    vanilla: TROPICAL_FISH
+    description: Пятна в форме лепестков.
+  dragon_carp:
+    name: Карп-дракон
+    rarity: epic
+    waters: [cherry]
+    length: [60, 130]
+    weight: [5, 25]
+    vanilla: SALMON
+    description: Говорят, однажды он переплывёт водопад.
+  heaven_koi:
+    name: Небесный кои
+    rarity: legendary
+    waters: [cherry]
+    length: [70, 140]
+    weight: [10, 35]
+    vanilla: TROPICAL_FISH
+    when: night
+    description: Плавает только под звёздами.
+
+  # ---------------- Грибные заводи
+  sporefin:
+    name: Спороплавка
+    rarity: common
+    waters: [mushroom]
+    length: [8, 20]
+    weight: [0.03, 0.2]
+    vanilla: COD
+    description: Чихает спорами.
+  mycelium_perch:
+    name: Мицелиевый окунь
+    rarity: common
+    waters: [mushroom]
+    length: [15, 40]
+    weight: [0.2, 1.5]
+    vanilla: COD
+    description: Серо-сиреневый, растёт где хочет.
+  capfish:
+    name: Шляпочник
+    rarity: uncommon
+    waters: [mushroom]
+    length: [15, 35]
+    weight: [0.2, 1]
+    vanilla: PUFFERFISH
+    description: Носит шляпку и гордится ей.
+  amanita_fish:
+    name: Мухоморная рыба
+    rarity: rare
+    waters: [mushroom]
+    length: [20, 50]
+    weight: [0.3, 2.5]
+    vanilla: PUFFERFISH
+    description: Красная в белый горошек. Есть не советуем.
+  mooshfin:
+    name: Грибокоровник
+    rarity: epic
+    waters: [mushroom]
+    length: [40, 100]
+    weight: [3, 20]
+    vanilla: SALMON
+    description: Мычит. Да, рыба.
+  leviathan:
+    name: Грибной левиафан
+    rarity: legendary
+    waters: [mushroom]
+    length: [200, 450]
+    weight: [150, 600]
+    vanilla: SALMON
+    description: На его спине вырос целый остров.
