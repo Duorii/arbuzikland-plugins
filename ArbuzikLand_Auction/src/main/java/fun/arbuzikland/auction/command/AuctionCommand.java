@@ -68,11 +68,11 @@ public final class AuctionCommand implements TabExecutor {
     }
 
     private void sellUsage(Player p, String label) {
-        plugin.send(p, "<#FFF1E2>/" + label + " sell <цена> <#7C6C90>— выставить то, что в руке (цена за 1 шт.)");
-        plugin.send(p, "<#FFF1E2>/" + label + " sell <цена> full <#7C6C90>— выставить только целый стак из руки");
+        plugin.send(p, "<#FFF1E2>/" + label + " sell <цена> <#7C6C90>— выставить то, что в руке, цена за всё (покупают и по частям)");
+        plugin.send(p, "<#FFF1E2>/" + label + " sell <цена> full <#7C6C90>— то же, но купить можно только всё сразу");
     }
 
-    /** /ah sell &lt;цена&gt; [full]: всё, что в руке; с full — только если в руке полный стак. */
+    /** /ah sell &lt;цена&gt; [full]: всё, что в руке, цена за всё; с full — лот продаётся только целиком. */
     private void sell(Player p, String[] args, String label) {
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (hand.getType().isAir()) {
@@ -86,21 +86,16 @@ public final class AuctionCommand implements TabExecutor {
             return;
         }
         int amount = hand.getAmount();
+        boolean whole = false;
         if (args.length >= 3) {
             String a = args[2].toLowerCase(Locale.ROOT);
             if (!a.equals("full") && !a.equals("стак") && !a.equals("фулл")) {
                 sellUsage(p, label);
                 return;
             }
-            int max = hand.getMaxStackSize();
-            if (hand.getAmount() < max) {
-                plugin.send(p, "<#FFC46B>В руке неполный стак: " + hand.getAmount() + " из " + max
-                        + ". Доложи до целого или продай без «full».");
-                return;
-            }
-            amount = max;
+            whole = true;
         }
-        plugin.service().sell(p, hand.asOne(), amount, price);
+        plugin.service().sell(p, hand.asOne(), amount, price, whole);
     }
 
     private boolean admin(CommandSender sender, String[] args) {

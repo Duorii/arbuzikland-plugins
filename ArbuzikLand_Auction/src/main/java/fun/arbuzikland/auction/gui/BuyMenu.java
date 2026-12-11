@@ -53,8 +53,9 @@ public final class BuyMenu extends Menu {
             go(new BrowseMenu(plugin, viewer));
             return;
         }
-        qty = Math.max(1, Math.min(qty, lot.amount()));
-        long total = lot.unitPrice() * qty;
+        boolean whole = lot.whole();
+        qty = whole ? lot.amount() : Math.max(1, Math.min(qty, lot.amount()));
+        long total = lot.costOf(qty);
         long balance = (long) Math.floor(plugin.economy().balance(viewer));
         boolean canPay = balance >= total;
 
@@ -65,8 +66,8 @@ public final class BuyMenu extends Menu {
         info.add(Text.kv("К оплате", Text.coins(total), Text.COIN));
         set(13, LotView.display(fancy, lot.sample(), qty, info));
 
-        // ряд количества
-        for (int i = 0; i < STEPS.length; i++) {
+        // ряд количества (у лота «только целиком» количество не выбирается)
+        for (int i = 0; i < STEPS.length && !whole; i++) {
             int step = STEPS[i];
             set(MINUS_SLOTS[i], Items.button(fancy, Icon.MINUS, step, step, Items.title("−" + step + " шт.", Text.BAD),
                     List.of(Text.hint("ЛКМ", "убрать " + step))), t -> change(-step));
@@ -74,26 +75,31 @@ public final class BuyMenu extends Menu {
                     List.of(Text.hint("ЛКМ", "добавить " + step))), t -> change(step));
         }
         set(31, Items.button(fancy, Icon.COIN, Items.title("Итого: " + Text.coins(total), Text.COIN),
-                List.of(Text.kv("Количество", Text.pieces(qty), Text.CREAM),
-                        Text.kv("Цена за 1 шт.", Text.coins(lot.unitPrice()), Text.COIN))));
+                whole
+                        ? List.of(Text.kv("Количество", Text.pieces(qty), Text.CREAM),
+                                Text.line("Лот продаётся только целиком", Text.LAMP))
+                        : List.of(Text.kv("Количество", Text.pieces(qty), Text.CREAM),
+                                Text.kv("За 1 шт.", Text.unitCoins(lot.unitPrice()), Text.COIN))));
 
         // 38 — макс
-        int max = plugin.service().maxBuyable(viewer, lot);
-        set(38, Items.button(fancy, Icon.MAX, Items.title("Макс: " + Text.pieces(Math.max(1, max)), Text.LAMP),
-                List.of(Text.gray("Сколько хватит денег, места"),
-                        Text.gray("в инвентаре и товара у продавца."),
-                        Component.empty(),
-                        Text.hint("ЛКМ", "выбрать"))), t -> {
-            int m = plugin.service().maxBuyable(viewer, lot);
-            if (m < 1) {
-                error();
-                plugin.send(viewer, "<#FFC46B>Не хватает монет или места в инвентаре даже на 1 шт.");
-                return;
-            }
-            qty = m;
-            click();
-            refresh();
-        });
+        if (!whole) {
+            int max = plugin.service().maxBuyable(viewer, lot);
+            set(38, Items.button(fancy, Icon.MAX, Items.title("Макс: " + Text.pieces(Math.max(1, max)), Text.LAMP),
+                    List.of(Text.gray("Сколько хватит денег, места"),
+                            Text.gray("в инвентаре и товара у продавца."),
+                            Component.empty(),
+                            Text.hint("ЛКМ", "выбрать"))), t -> {
+                int m = plugin.service().maxBuyable(viewer, lot);
+                if (m < 1) {
+                    error();
+                    plugin.send(viewer, "<#FFC46B>Не хватает монет или места в инвентаре даже на 1 шт.");
+                    return;
+                }
+                qty = m;
+                click();
+                refresh();
+            });
+        }
 
         // 40 — купить
         List<Component> buyLore = new ArrayList<>();
@@ -126,6 +132,10 @@ public final class BuyMenu extends Menu {
         Lot lot = plugin.service().lot(lotId);
         if (lot == null) {
             refresh();
+            return;
+        }
+        if (lot.whole()) {
+            error();
             return;
         }
         int next = Math.max(1, Math.min(lot.amount(), qty + delta));

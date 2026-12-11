@@ -54,6 +54,13 @@ public final class Text {
         return many;
     }
 
+    /** Цена одной штуки: целое — как есть, дробное — «≈N». */
+    public static String unitCoins(double v) {
+        long r = Math.round(v);
+        String n = num(Math.max(0, r));
+        return (Math.abs(v - r) < 1e-9 ? "" : "≈") + n + " " + plural(r, "монета", "монеты", "монет");
+    }
+
     public static String coins(long n) {
         return num(n) + " " + plural(n, "монета", "монеты", "монет");
     }

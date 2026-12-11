@@ -95,9 +95,10 @@ public abstract class GridMenu<T> extends Menu {
         set(slot, Items.button(fancy, Icon.SELL, Items.title("Как продать", Text.RIND),
                 List.of(Text.gray("Возьми предмет в руку и напиши:"),
                         Text.line("/ah sell <цена>", Text.LAMP),
-                        Text.gray("  — всё, что в руке, цена за 1 шт."),
+                        Text.gray("  — цена за всё, что в руке;"),
+                        Text.gray("    покупают и по частям"),
                         Text.line("/ah sell <цена> full", Text.LAMP),
-                        Text.gray("  — только целый стак"),
+                        Text.gray("  — купить можно только всё сразу"),
                         Component.empty(),
                         Text.gray("Лот висит " + h + " " + Text.plural(h, "час", "часа", "часов") + "."),
                         Text.hint("ЛКМ", "подставить команду в чат"))), t -> {
@@ -105,7 +106,7 @@ public abstract class GridMenu<T> extends Menu {
             close();
             viewer.sendMessage(Text.mm("<#5FD08A>Аукцион <#7C6C90>» <click:suggest_command:'/ah sell '>"
                     + "<hover:show_text:'Нажми, чтобы вписать'><#FFC46B><u>/ah sell \\<цена></u></hover></click>"
-                    + " <#B8A6CC>— возьми предмет в руку и укажи цену за 1 шт."));
+                    + " <#B8A6CC>— возьми предмет в руку и укажи цену за всё."));
         });
     }
 

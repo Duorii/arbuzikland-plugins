@@ -185,8 +185,9 @@ public final class BrowseMenu extends GridMenu<Lot> {
                 List.of(Text.kv("Монет", Text.num((long) Math.floor(plugin.economy().balance(viewer))), Text.COIN),
                         Component.empty(),
                         Text.line("Как это работает:", Text.LAMP),
-                        Text.gray("• цена всегда за 1 штуку"),
-                        Text.gray("• покупатель сам выбирает, сколько взять"),
+                        Text.gray("• продавец ставит цену за весь лот,"),
+                        Text.gray("  покупатель берёт сколько нужно"),
+                        Text.gray("• лот «целиком» — только всё сразу"),
                         Text.gray("• не продалось — заберёшь в «Просроченных»"),
                         Text.gray("• монеты приходят, даже если ты не в сети"))));
     }

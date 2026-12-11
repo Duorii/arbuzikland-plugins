@@ -114,7 +114,7 @@ public final class AuctionService {
     /** Самая низкая цена за штуку среди таких же предметов (подсказка продавцу). */
     public OptionalLong cheapestSimilar(ItemStack sample, UUID except) {
         long now = System.currentTimeMillis();
-        long best = Long.MAX_VALUE;
+        double best = Double.MAX_VALUE;
         for (Lot l : lots.values()) {
             if (l.expired(now) || l.seller().equals(except)) {
                 continue;
@@ -123,13 +123,16 @@ public final class AuctionService {
                 best = Math.min(best, l.unitPrice());
             }
         }
-        return best == Long.MAX_VALUE ? OptionalLong.empty() : OptionalLong.of(best);
+        return best == Double.MAX_VALUE ? OptionalLong.empty() : OptionalLong.of(Math.max(1, Math.round(best)));
     }
 
     // ---------- продажа ----------
 
-    /** Выставить n штук предмета (берутся из инвентаря). Сообщения игроку пишет сам. */
-    public boolean sell(Player p, ItemStack sample, int amount, long unitPrice) {
+    /**
+     * Выставить n штук предмета (берутся из инвентаря) за общую цену price.
+     * whole — продаётся только целиком. Сообщения игроку пишет сам.
+     */
+    public boolean sell(Player p, ItemStack sample, int amount, long price, boolean whole) {
         Settings s = cfg();
         if (!plugin.economy().ready()) {
             plugin.send(p, "<#FF6B6B>Аукцион сейчас отдыхает: не работает экономика. Сообщи админу.");
@@ -147,12 +150,13 @@ public final class AuctionService {
             plugin.send(p, "<#FF6B6B>Количество — от 1 до " + Text.num(s.maxAmountPerLot()) + " шт.");
             return false;
         }
-        if (unitPrice < s.minPrice() || unitPrice > s.maxPrice()) {
-            plugin.send(p, "<#FF6B6B>Цена за штуку — от " + Text.num(s.minPrice()) + " до " + Text.num(s.maxPrice()) + ".");
+        if (price < s.minPrice() || price > s.maxPrice()) {
+            plugin.send(p, "<#FF6B6B>Цена — от " + Text.num(s.minPrice()) + " до " + Text.num(s.maxPrice()) + ".");
             return false;
         }
-        if (unitPrice > Long.MAX_VALUE / Math.max(1, amount)) {
-            plugin.send(p, "<#FF6B6B>Слишком большая сумма.");
+        if (!whole && price < amount) {
+            plugin.send(p, "<#FF6B6B>Цена должна быть хотя бы 1 монета за штуку: для " + Text.pieces(amount)
+                    + " — от " + Text.coins(amount) + ". Или продай целиком: <#FFD35A>/ah sell " + price + " full</#FFD35A>");
             return false;
         }
         if (activeCount(p.getUniqueId()) >= s.maxLotsPerPlayer()) {
@@ -164,11 +168,12 @@ public final class AuctionService {
             return false;
         }
         long now = System.currentTimeMillis();
-        Lot lot = new Lot(nextLotId++, p.getUniqueId(), p.getName(), sample, amount, unitPrice, now, now + s.durationMillis());
+        Lot lot = new Lot(nextLotId++, p.getUniqueId(), p.getName(), sample, amount, price, whole, now, now + s.durationMillis());
         lots.put(lot.id(), lot);
         storage.insertLot(lot);
         plugin.send(p, "<#5FD08A>Готово! <#FFF1E2><item></#FFF1E2> ×" + Text.num(amount)
-                        + " теперь на аукционе по <#FFD35A>" + Text.coins(unitPrice) + "</#FFD35A> за штуку.",
+                        + " теперь на аукционе за <#FFD35A>" + Text.coins(price) + "</#FFD35A>"
+                        + (amount > 1 ? (whole ? " — только целиком." : ", можно брать по частям (" + Text.unitCoins(lot.unitPrice()) + " за шт.).") : "."),
                 Placeholder.component("item", itemName(sample)));
         plugin.sound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.2f);
         plugin.refreshOpenMenus();
@@ -181,10 +186,24 @@ public final class AuctionService {
 
     /** Сколько максимум этот игрок может взять из лота: наличие, деньги и место в инвентаре. */
     public int maxBuyable(Player p, Lot lot) {
-        long byMoney = lot.unitPrice() <= 0 ? lot.amount()
-                : (long) Math.floor(plugin.economy().balance(p) / lot.unitPrice());
+        double balance = plugin.economy().balance(p);
         int bySpace = Inventories.space(p, lot.sample());
-        return (int) Math.max(0, Math.min(lot.amount(), Math.min(byMoney, bySpace)));
+        int cap = Math.min(lot.amount(), bySpace);
+        if (lot.whole()) {
+            return cap >= lot.amount() && balance >= lot.totalPrice() ? lot.amount() : 0;
+        }
+        // costOf растёт с количеством — ищем наибольшее, что по карману
+        int lo = 0;
+        int hi = cap;
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (lot.costOf(mid) <= balance) {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return lo;
     }
 
     public BuyResult buy(Player buyer, long lotId, int qty) {
@@ -195,13 +214,13 @@ public final class AuctionService {
         if (lot.seller().equals(buyer.getUniqueId())) {
             return BuyResult.OWN;
         }
-        if (qty < 1 || qty > lot.amount()) {
+        if (qty < lot.minQty() || qty > lot.amount()) {
             return BuyResult.NOT_ENOUGH_LEFT;
         }
         if (!plugin.economy().ready()) {
             return BuyResult.ECONOMY_ERROR;
         }
-        long total = lot.unitPrice() * qty;
+        long total = lot.costOf(qty);
         if (!plugin.economy().has(buyer, total)) {
             return BuyResult.NO_MONEY;
         }
@@ -227,7 +246,7 @@ public final class AuctionService {
             lots.remove(lot.id());
             storage.deleteLot(lot.id());
         } else {
-            storage.updateLotAmount(lot.id(), lot.amount());
+            storage.updateLotAmount(lot.id(), lot.amount(), lot.totalPrice());
         }
         int notFit = Inventories.give(buyer, sample, qty);
         if (notFit > 0) {

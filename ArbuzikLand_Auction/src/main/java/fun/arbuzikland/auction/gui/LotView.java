@@ -34,10 +34,14 @@ final class LotView {
     static List<Component> info(Lot lot, long now) {
         List<Component> l = new ArrayList<>();
         l.add(Text.kv("Продавец", lot.sellerName(), Text.LAMP));
-        l.add(Text.kv("Цена за 1 шт.", Text.coins(lot.unitPrice()), Text.COIN));
+        l.add(Text.kv(lot.amount() > 1 ? "Цена за всё" : "Цена", Text.coins(lot.totalPrice()), Text.COIN));
         l.add(Text.kv("В наличии", Text.pieces(lot.amount()), Text.CREAM));
         if (lot.amount() > 1) {
-            l.add(Text.kv("За всё", Text.coins(lot.totalPrice()), Text.COIN));
+            if (lot.whole()) {
+                l.add(Text.line("Продаётся только целиком", Text.LAMP));
+            } else {
+                l.add(Text.kv("За 1 шт.", Text.unitCoins(lot.unitPrice()), Text.COIN));
+            }
         }
         l.add(Text.kv("Осталось", Text.left(lot.expiresAt() - now), Text.MUTED));
         return l;

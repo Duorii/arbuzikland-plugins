@@ -75,8 +75,11 @@ public final class AuctionStorage {
                         amount INTEGER NOT NULL,
                         unit_price INTEGER NOT NULL,
                         created_at INTEGER NOT NULL,
-                        expires_at INTEGER NOT NULL
+                        expires_at INTEGER NOT NULL,
+                        total_price INTEGER,
+                        whole INTEGER NOT NULL DEFAULT 0
                     )""");
+            migrateLots(st);
             st.execute("""
                     CREATE TABLE IF NOT EXISTS storage (
                         id INTEGER PRIMARY KEY,
@@ -110,6 +113,23 @@ public final class AuctionStorage {
         }
     }
 
+    /** Старые базы (цена за штуку): добавить цену остатка и флаг «целиком». */
+    private void migrateLots(Statement st) throws SQLException {
+        java.util.Set<String> cols = new java.util.HashSet<>();
+        try (ResultSet rs = st.executeQuery("PRAGMA table_info(lots)")) {
+            while (rs.next()) {
+                cols.add(rs.getString("name"));
+            }
+        }
+        if (!cols.contains("total_price")) {
+            st.execute("ALTER TABLE lots ADD COLUMN total_price INTEGER");
+        }
+        if (!cols.contains("whole")) {
+            st.execute("ALTER TABLE lots ADD COLUMN whole INTEGER NOT NULL DEFAULT 0");
+        }
+        st.execute("UPDATE lots SET total_price = unit_price * amount WHERE total_price IS NULL");
+    }
+
     /** Прочитать всё при старте (синхронно, до регистрации событий). */
     public Loaded loadAll() throws SQLException {
         List<Lot> lots = new ArrayList<>();
@@ -117,7 +137,7 @@ public final class AuctionStorage {
         long maxLot = 0;
         long maxStored = 0;
         try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT id, seller, seller_name, item, amount, unit_price, created_at, expires_at FROM lots")) {
+             ResultSet rs = st.executeQuery("SELECT id, seller, seller_name, item, amount, total_price, whole, created_at, expires_at FROM lots")) {
             while (rs.next()) {
                 long id = rs.getLong(1);
                 maxLot = Math.max(maxLot, id);
@@ -126,7 +146,7 @@ public final class AuctionStorage {
                     continue;
                 }
                 lots.add(new Lot(id, UUID.fromString(rs.getString(2)), rs.getString(3), item,
-                        rs.getInt(5), rs.getLong(6), rs.getLong(7), rs.getLong(8)));
+                        rs.getInt(5), rs.getLong(6), rs.getInt(7) != 0, rs.getLong(8), rs.getLong(9)));
             }
         }
         try (Statement st = connection.createStatement();
@@ -167,30 +187,35 @@ public final class AuctionStorage {
         String seller = lot.seller().toString();
         String name = lot.sellerName();
         int amount = lot.amount();
-        long price = lot.unitPrice();
+        long price = lot.totalPrice();
+        long unit = Math.max(1, Math.round(lot.unitPrice()));
+        int whole = lot.whole() ? 1 : 0;
         long created = lot.createdAt();
         long expires = lot.expiresAt();
         write(c -> {
             try (PreparedStatement ps = c.prepareStatement(
-                    "INSERT OR REPLACE INTO lots (id, seller, seller_name, item, amount, unit_price, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?)")) {
+                    "INSERT OR REPLACE INTO lots (id, seller, seller_name, item, amount, unit_price, created_at, expires_at, total_price, whole) VALUES (?,?,?,?,?,?,?,?,?,?)")) {
                 ps.setLong(1, id);
                 ps.setString(2, seller);
                 ps.setString(3, name);
                 ps.setBytes(4, item);
                 ps.setInt(5, amount);
-                ps.setLong(6, price);
+                ps.setLong(6, unit);
                 ps.setLong(7, created);
                 ps.setLong(8, expires);
+                ps.setLong(9, price);
+                ps.setInt(10, whole);
                 ps.executeUpdate();
             }
         });
     }
 
-    public void updateLotAmount(long id, int amount) {
+    public void updateLotAmount(long id, int amount, long totalPrice) {
         write(c -> {
-            try (PreparedStatement ps = c.prepareStatement("UPDATE lots SET amount = ? WHERE id = ?")) {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE lots SET amount = ?, total_price = ? WHERE id = ?")) {
                 ps.setInt(1, amount);
-                ps.setLong(2, id);
+                ps.setLong(2, totalPrice);
+                ps.setLong(3, id);
                 ps.executeUpdate();
             }
         });
