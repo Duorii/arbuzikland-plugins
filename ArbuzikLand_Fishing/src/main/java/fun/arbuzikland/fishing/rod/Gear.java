@@ -28,7 +28,7 @@ public enum Gear {
             "Тонкая, но прочная."),
     LINE_SPIDER(Slot.LINE, "Паутинная леска", Material.COBWEB, 0, 0, 0, 0.05, 0.32, null, false,
             "Сплетена пауками из шахты. Им заплатили."),
-    LINE_NETHERITE(Slot.LINE, "Незеритовая леска", Material.CHAIN, 0, 0, 0.03, 0.05, 0.45, null, false,
+    LINE_NETHERITE(Slot.LINE, "Незеритовая леска", Material.IRON_CHAIN, 0, 0, 0.03, 0.05, 0.45, null, false,
             "Порвать её не сможет даже Король Тины."),
 
     // крючки — шире зона подсечки, удача
