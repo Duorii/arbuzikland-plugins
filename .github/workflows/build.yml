@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [ArbuzikLand_Hud, ArbuzikLand_Auction]
+        plugin: [ArbuzikLand_Hud, ArbuzikLand_Auction, ArbuzikLand_Chat]
     defaults:
       run:
         working-directory: ${{ matrix.plugin }}
