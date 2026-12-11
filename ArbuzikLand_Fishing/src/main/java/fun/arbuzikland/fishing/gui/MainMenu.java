@@ -30,7 +30,7 @@ public final class MainMenu extends Menu {
     @Override
     protected void draw() {
         Profile prof = plugin.profile(viewer);
-        set(13, Items.head(viewer.getUniqueId(), viewer.getName(), Items.title(viewer.getName(), Text.LAMP),
+        set(4, Items.head(viewer.getUniqueId(), viewer.getName(), Items.title(viewer.getName(), Text.LAMP),
                 profileLore(plugin, prof)));
 
         set(19, Items.button(fancy, Icon.ROD, Items.title("Удочка"), List.of(

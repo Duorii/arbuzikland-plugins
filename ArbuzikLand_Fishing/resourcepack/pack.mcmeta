@@ -1,6 +1,8 @@
 {
   "pack": {
+    "description": "Arbuzik Land — рыбалка",
     "pack_format": 75,
-    "description": "Arbuzik Land: рыбалка"
+    "min_format": 75,
+    "max_format": 75
   }
 }
