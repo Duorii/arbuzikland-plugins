@@ -237,12 +237,18 @@ public final class FishingService {
     }
 
     private void effects(Player p, CaughtFish f) {
-        Location l = p.getLocation().add(0, 1, 0);
+        // перед игроком, а не в нём: иначе в первом лице частицы закрывают весь экран
+        Location eye = p.getEyeLocation();
+        org.bukkit.util.Vector dir = eye.getDirection().setY(0);
+        Location l = eye.clone().add(0, -0.4, 0);
+        if (dir.lengthSquared() > 1.0E-4) {
+            l.add(dir.normalize().multiply(2.2));
+        }
         switch (f.type().rarity()) {
             case COMMON, UNCOMMON -> plugin.sound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.3f);
             case RARE -> {
                 plugin.sound(p, Sound.ENTITY_PLAYER_LEVELUP, 1.6f);
-                p.spawnParticle(Particle.HAPPY_VILLAGER, l, 12, 0.5, 0.5, 0.5);
+                p.spawnParticle(Particle.HAPPY_VILLAGER, l, 10, 0.4, 0.3, 0.4);
             }
             case EPIC -> {
                 plugin.sound(p, Sound.ENTITY_PLAYER_LEVELUP, 1.2f);
