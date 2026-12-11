@@ -1,0 +1,23 @@
+name: ArbuzikLand_Fishing
+version: '${version}'
+main: fun.arbuzikland.fishing.ArbuzikFishing
+api-version: '1.21'
+author: Arbuzik Land
+description: Арбузная рыбалка — рыба по биомам, подсечка, снасти, навыки, коллекция и турниры.
+website: https://arbuzikland.fun
+depend: [Vault]
+softdepend: [Essentials]
+
+commands:
+  fishing:
+    description: Арбузная рыбалка
+    usage: /<command> [удочка|лавка|продать|навыки|коллекция|рекорды|турнир]
+    aliases: [рыбалка, рыба, fish, рыбак]
+
+permissions:
+  arbuzik.fishing.use:
+    description: Пользоваться меню рыбалки
+    default: true
+  arbuzik.fishing.admin:
+    description: Выдача рыбы/снастей/книг, турниры, перезагрузка, вайп
+    default: op
