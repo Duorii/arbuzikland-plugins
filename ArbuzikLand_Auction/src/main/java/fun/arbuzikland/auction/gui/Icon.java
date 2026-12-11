@@ -26,15 +26,13 @@ public enum Icon {
     CANCEL("cancel", Material.RED_CONCRETE),
     MAX("max", Material.GOLD_BLOCK),
     COIN("coin", Material.GOLD_NUGGET),
-    AMOUNT("amount", Material.BUNDLE),
     CLAIM_ALL("claim_all", Material.HOPPER_MINECART),
     EMPTY("empty", Material.GLASS_BOTTLE),
-    PICK("pick", Material.ITEM_FRAME),
     PLUS("plus", Material.LIME_STAINED_GLASS_PANE),
     MINUS("minus", Material.RED_STAINED_GLASS_PANE);
 
     /** Числа, для которых нарисованы кнопки «+N» и «−N». */
-    public static final int[] STEPS = {1, 10, 16, 64, 100, 1000};
+    public static final int[] STEPS = {1, 10, 64};
 
     private final String model;
     private final Material fallback;

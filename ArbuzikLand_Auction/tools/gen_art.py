@@ -179,28 +179,6 @@ def bg_buy():
     c.save("buy")
 
 
-def bg_sell():
-    c = panel()
-    c.slot(13, edge=LAMP, light=CREAM, fill=mix(SLOT, LAMP, 0.05), big=True)
-    c.track(27, 35, COIN)
-    for i in (27, 28, 29, 30):
-        c.pad(i, BAD)
-    for i in (32, 33, 34, 35):
-        c.pad(i, RIND)
-    c.pad(31, COIN)
-    c.track(37, 44, CREAM)
-    for i in (37, 38, 39):
-        c.pad(i, BAD)
-    for i in (41, 42, 43):
-        c.pad(i, RIND)
-    c.pad(40, CREAM)
-    c.pad(44, LAMP)
-    c.pad(45, PLUM)
-    c.slot(49, edge=RIND, light=CREAM, fill=mix(SLOT, RIND, 0.08), big=True)
-    c.pad(53, PLUM)
-    c.save("sell")
-
-
 # ---------------------------------------------------------------- кнопки 32×32
 
 N = 32
@@ -426,14 +404,6 @@ def _(d, img):
     d.pieslice([11, 6, 21, 19], 0, 180, fill=FLAT(shade(GOLD, 0.45)))
 
 
-@icon("amount")
-def _(d, img):
-    d.ellipse([4, 9, 27, 30], fill=BROWN)
-    d.rectangle([10, 5, 21, 11], fill=BROWN)
-    d.rectangle([8, 10, 23, 12], fill=GOLD)
-    d.rectangle([12, 2, 19, 5], fill=DBROWN)
-
-
 @icon("claim_all")
 def _(d, img):
     d.rectangle([3, 16, 28, 29], fill=BROWN)
@@ -454,15 +424,6 @@ def _(d, img):
     d.point([(15, 14), (16, 14)], fill=FLAT(K))
     for x, y, s in ((22, 0, 3), (27, 1, 2)):
         d.line([x, y, x + s, y, x, y + s, x + s, y + s], fill=FLAT(CREAM))
-
-
-@icon("pick")
-def _(d, img):
-    # стрелка вниз — «выбери предмет в инвентаре внизу»
-    d.polygon([(11, 1), (20, 1), (20, 10), (27, 10), (15.5, 21), (4, 10), (11, 10)], fill=LAMP)
-    for x in (2, 12, 22):
-        d.rectangle([x, 23, x + 7, 30], fill=(90, 70, 115, 255))
-    d.rectangle([14, 25, 17, 28], fill=FLAT(MELON))
 
 
 # пиксельные цифры 3×5 для кнопок «+N»
@@ -509,7 +470,7 @@ def build_icons():
     os.makedirs(f"{A}/textures/item/auction", exist_ok=True)
     os.makedirs(f"{A}/models/item/auction", exist_ok=True)
     os.makedirs(f"{A}/items/auction", exist_ok=True)
-    steps = [1, 10, 16, 64, 100, 1000]
+    steps = [1, 10, 64]
     for n in steps:
         ICONS[f"plus_{n}"] = step_icon("+", n, GREEN)
         ICONS[f"minus_{n}"] = step_icon("-", n, RED)
@@ -530,7 +491,7 @@ def build_icons():
 def build_font():
     os.makedirs(f"{A}/font", exist_ok=True)
     providers = [{"type": "space", "advances": {"\uF000": -1, "\uF001": -8, "\uF002": -169, "\uF003": 13}}]
-    for k, name in enumerate(("grid", "buy", "sell")):
+    for k, name in enumerate(("grid", "buy")):
         for j, side in enumerate("lr"):
             providers.append({"type": "bitmap", "file": f"arbuzik:font/auction/{name}_{side}.png",
                               "height": H, "ascent": ASCENT, "chars": [chr(0xE000 + k * 2 + j)]})
@@ -584,7 +545,7 @@ if __name__ == "__main__":
     if os.path.isdir(ROOT):
         shutil.rmtree(ROOT)
     os.makedirs(f"{A}/textures/font/auction", exist_ok=True)
-    bg_grid(); bg_buy(); bg_sell()
+    bg_grid(); bg_buy()
     build_icons(); build_font(); build_tooltip(); build_pack()
     if len(sys.argv) > 1:
         dst = os.path.join(sys.argv[1], "assets/arbuzik")
@@ -592,4 +553,4 @@ if __name__ == "__main__":
             shutil.rmtree(dst)
         shutil.copytree(A, dst)
         print("скопировано в", dst)
-    print(len(ICONS), "кнопок, фоны: grid/buy/sell")
+    print(len(ICONS), "кнопок, фоны: grid/buy")

@@ -56,7 +56,7 @@ def coins(n):
 
 
 def title(bg, text):
-    l, r = {"grid": ("\ue000", "\ue001"), "buy": ("\ue002", "\ue003"), "sell": ("\ue004", "\ue005")}[bg]
+    l, r = {"grid": ("\ue000", "\ue001"), "buy": ("\ue002", "\ue003"), }[bg]
     return {"text": "", "italic": False, "extra": [
         {"text": "\uf001" + l + "\uf000" + r + "\uf002\uf003", "font": "arbuzik:auction", "color": "white"},
         t(text, CREAM)]}
@@ -95,16 +95,20 @@ LOTS = [
 ]
 
 
+SELL_HINT = button("sell", "Как продать", [t("Возьми предмет в руку и напиши:", "gray"), t("/ah sell <цена>", LAMP), t("  — всё, что в руке, цена за 1 шт.", "gray"),
+                                        t("/ah sell <цена> full", LAMP), t("  — только целый стак", "gray"), EMPTY, t("Лот висит 48 часов.", "gray"), hint("ЛКМ", "подставить команду в чат")], RIND)
+
+
 def grid_bar(items):
     sorts = ["Сначала новые", "Сначала дешёвые", "Сначала дорогие", "Скоро закончатся", "Сначала старые"]
-    cats = [("Все товары", 61), ("Зачарованное", 3), ("Оружие", 4), ("Инструменты", 6), ("Броня", 3), ("Зелья", 2), ("Еда", 8), ("Ресурсы и руды", 15), ("Редстоун", 4), ("Растения и ферма", 6), ("Блоки", 7), ("Остальное", 3)]
+    cats = [("Все товары", 61), ("Оружие", 5), ("Инструменты", 6), ("Броня", 3), ("Зелья", 2), ("Еда", 8), ("Ресурсы и руды", 15), ("Редстоун", 4), ("Растения и ферма", 6), ("Блоки", 7), ("Остальное", 3)]
     items["45"] = button("prev_off", "Это первая страница", color=DIM)
     items["46"] = button("sort", "Сортировка", [t(("▸ " if k == 0 else "   ") + s, RIND if k == 0 else DIM) for k, s in enumerate(sorts)] + [EMPTY, hint("ЛКМ", "дальше"), hint("ПКМ", "назад")])
     items["47"] = button("filter", "Категория: Все товары", [t(("▸ " if k == 0 else "   ") + s + f" ({n})", RIND if k == 0 else (MUTED if n else DIM)) for k, (s, n) in enumerate(cats)] + [EMPTY, hint("ЛКМ", "дальше"), hint("ПКМ", "назад")])
     items["48"] = button("my", "Мои товары", [kv("На продаже", "2 из 12"), EMPTY, hint("ЛКМ", "открыть")])
     items["49"] = button("refresh", "Обновить аукцион", [kv("Страница", "1 из 2"), kv("Лотов", "61"), EMPTY, hint("ЛКМ", "обновить")], RIND)
     items["50"] = button("expired_full", "Просроченные", [t("Тебя ждут предметы: 2", LAMP), t("Не купили вовремя или ты их снял", "gray"), EMPTY, hint("ЛКМ", "открыть")], glint=True)
-    items["51"] = button("sell", "Продать предмет", [t("Выбери предмет, цену и количество.", "gray"), t("Лот висит 48 часов.", "gray"), EMPTY, hint("ЛКМ", "выставить товар"), t("Быстро: /аукцион продать <цена> [кол-во]", DIM)], RIND)
+    items["51"] = SELL_HINT
     items["52"] = button("wallet", "Твой кошелёк", [kv("Монет", "12 480", COIN), EMPTY, t("Как это работает:", LAMP), t("• цена всегда за 1 штуку", "gray"), t("• покупатель сам выбирает, сколько взять", "gray"), t("• не продалось — заберёшь в «Просроченных»", "gray"), t("• монеты приходят, даже если ты не в сети", "gray")], COIN)
     items["53"] = button("next", "Дальше", [kv("Страница", "2 из 2"), hint("ЛКМ", "листать"), hint("Shift+ЛКМ", "в конец")])
 
@@ -169,7 +173,7 @@ def my_screen():
     items["45"] = button("prev_off", "Это первая страница", color=DIM)
     items["47"] = button("info", "Сводка", [kv("Лотов", "3 из 12"), kv("Если продастся всё", coins(5510), COIN), kv("Страница", "1 из 1")])
     items["49"] = button("back", "К аукциону", [hint("ЛКМ", "вернуться")])
-    items["51"] = button("sell", "Продать предмет", [hint("ЛКМ", "выставить товар")], RIND)
+    items["51"] = SELL_HINT
     items["53"] = button("next_off", "Это последняя страница", color=DIM)
     return items
 
@@ -197,11 +201,10 @@ def empty_screen():
 screens = [
     {"name": "main", "title": title("grid", "Аукцион"), "items": main_screen()},
     {"name": "main-hover-lot", "title": title("grid", "Аукцион"), "items": main_screen(), "hover": slot_px(0)},
-    {"name": "main-hover-sort", "title": title("grid", "Аукцион"), "items": main_screen(), "hover": slot_px(47)},
+    {"name": "main-hover-category", "title": title("grid", "Аукцион"), "items": main_screen(), "hover": slot_px(47)},
+    {"name": "main-hover-sell", "title": title("grid", "Аукцион"), "items": main_screen(), "hover": slot_px(51)},
     {"name": "buy", "title": title("buy", "Покупка"), "items": buy_screen()},
     {"name": "buy-hover", "title": title("buy", "Покупка"), "items": buy_screen(), "hover": slot_px(40)},
-    {"name": "sell-empty", "title": title("sell", "Продажа"), "items": sell_screen(False)},
-    {"name": "sell", "title": title("sell", "Продажа"), "items": sell_screen(True), "hover": slot_px(31)},
     {"name": "my", "title": title("grid", "Мои товары"), "items": my_screen()},
     {"name": "expired", "title": title("grid", "Просроченные"), "items": storage_screen(), "hover": slot_px(0)},
     {"name": "empty", "title": title("grid", "Аукцион"), "items": empty_screen()},

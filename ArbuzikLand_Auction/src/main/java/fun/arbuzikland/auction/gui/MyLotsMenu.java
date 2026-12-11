@@ -60,10 +60,6 @@ public final class MyLotsMenu extends GridMenu<Lot> {
             click();
             go(new BrowseMenu(plugin, viewer));
         });
-        set(51, Items.button(fancy, Icon.SELL, Items.title("Продать предмет", Text.RIND),
-                List.of(Text.hint("ЛКМ", "выставить товар"))), t -> {
-            click();
-            go(new SellMenu(plugin, viewer));
-        });
+        sellButton(51);
     }
 }

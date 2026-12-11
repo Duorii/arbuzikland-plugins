@@ -41,7 +41,6 @@ public final class ArbuzikAuction extends JavaPlugin implements Listener {
         public int page;
         public SortMode sort = SortMode.NEWEST;
         public Category category = Category.ALL;
-        public long lastPrice;
     }
 
     private Settings settings;

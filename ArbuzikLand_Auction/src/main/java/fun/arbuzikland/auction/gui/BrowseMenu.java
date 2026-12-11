@@ -178,15 +178,7 @@ public final class BrowseMenu extends GridMenu<Lot> {
         });
 
         // 51 — продать
-        set(51, Items.button(fancy, Icon.SELL, Items.title("Продать предмет", Text.RIND),
-                List.of(Text.gray("Выбери предмет, цену и количество."),
-                        Text.gray("Лот висит " + hours() + "."),
-                        Component.empty(),
-                        Text.hint("ЛКМ", "выставить товар"),
-                        Text.line("Быстро: /аукцион продать <цена> [кол-во]", Text.DIM))), t -> {
-            click();
-            go(new SellMenu(plugin, viewer));
-        });
+        sellButton(51);
 
         // 52 — кошелёк и справка
         set(52, Items.button(fancy, Icon.WALLET, Items.title("Твой кошелёк", Text.COIN),
@@ -197,10 +189,5 @@ public final class BrowseMenu extends GridMenu<Lot> {
                         Text.gray("• покупатель сам выбирает, сколько взять"),
                         Text.gray("• не продалось — заберёшь в «Просроченных»"),
                         Text.gray("• монеты приходят, даже если ты не в сети"))));
-    }
-
-    private String hours() {
-        long h = plugin.settings().durationMillis() / 3_600_000L;
-        return h + " " + Text.plural(h, "час", "часа", "часов");
     }
 }

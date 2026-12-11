@@ -4,9 +4,7 @@ import fun.arbuzikland.auction.ArbuzikAuction;
 import fun.arbuzikland.auction.gui.BrowseMenu;
 import fun.arbuzikland.auction.gui.ChatPrompt;
 import fun.arbuzikland.auction.gui.MyLotsMenu;
-import fun.arbuzikland.auction.gui.SellMenu;
 import fun.arbuzikland.auction.gui.StorageMenu;
-import fun.arbuzikland.auction.service.Inventories;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -19,12 +17,12 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * /аукцион — открыть; /аукцион продать &lt;цена&gt; [кол-во|всё]; /аукцион мои; /аукцион просроченные;
+ * /аукцион — открыть; /ah sell &lt;цена&gt; [full] — выставить предмет из руки; /аукцион мои; /аукцион просроченные;
  * /аукцион админ перезагрузить|вайп подтвердить.
  */
 public final class AuctionCommand implements TabExecutor {
 
-    private static final Set<String> SELL = Set.of("продать", "sell", "выставить");
+    private static final Set<String> SELL = Set.of("sell", "продать", "выставить");
     private static final Set<String> MY = Set.of("мои", "my", "товары");
     private static final Set<String> EXPIRED = Set.of("просроченные", "expired", "склад", "забрать");
     private static final Set<String> ADMIN = Set.of("админ", "admin");
@@ -57,19 +55,25 @@ public final class AuctionCommand implements TabExecutor {
             new StorageMenu(plugin, p).open();
         } else if (SELL.contains(sub)) {
             if (args.length < 2) {
-                new SellMenu(plugin, p).open();
+                sellUsage(p, label);
                 return true;
             }
-            quickSell(p, args);
+            sell(p, args, label);
         } else {
             plugin.send(p, "<#FFF1E2>/" + label + " <#7C6C90>— открыть аукцион");
-            plugin.send(p, "<#FFF1E2>/" + label + " продать <цена за 1 шт.> [кол-во|всё] <#7C6C90>— выставить предмет из руки");
+            sellUsage(p, label);
             plugin.send(p, "<#FFF1E2>/" + label + " мои <#7C6C90>— мои товары, <#FFF1E2>/" + label + " просроченные <#7C6C90>— забрать непроданное");
         }
         return true;
     }
 
-    private void quickSell(Player p, String[] args) {
+    private void sellUsage(Player p, String label) {
+        plugin.send(p, "<#FFF1E2>/" + label + " sell <цена> <#7C6C90>— выставить то, что в руке (цена за 1 шт.)");
+        plugin.send(p, "<#FFF1E2>/" + label + " sell <цена> full <#7C6C90>— выставить только целый стак из руки");
+    }
+
+    /** /ah sell &lt;цена&gt; [full]: всё, что в руке; с full — только если в руке полный стак. */
+    private void sell(Player p, String[] args, String label) {
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (hand.getType().isAir()) {
             plugin.send(p, "<#FFC46B>Возьми предмет в руку и повтори команду.");
@@ -78,23 +82,24 @@ public final class AuctionCommand implements TabExecutor {
         Long price = ChatPrompt.parseNumber(args[1]);
         if (price == null || price < 1) {
             plugin.send(p, "<#FF6B6B>Цена должна быть числом, например 150 или 2к.");
+            sellUsage(p, label);
             return;
         }
         int amount = hand.getAmount();
         if (args.length >= 3) {
             String a = args[2].toLowerCase(Locale.ROOT);
-            if (a.equals("всё") || a.equals("все") || a.equals("all")) {
-                amount = Inventories.count(p, hand);
-            } else {
-                Long v = ChatPrompt.parseNumber(a);
-                if (v == null || v < 1) {
-                    plugin.send(p, "<#FF6B6B>Количество должно быть числом или «всё».");
-                    return;
-                }
-                amount = (int) Math.min(Integer.MAX_VALUE, v);
+            if (!a.equals("full") && !a.equals("стак") && !a.equals("фулл")) {
+                sellUsage(p, label);
+                return;
             }
+            int max = hand.getMaxStackSize();
+            if (hand.getAmount() < max) {
+                plugin.send(p, "<#FFC46B>В руке неполный стак: " + hand.getAmount() + " из " + max
+                        + ". Доложи до целого или продай без «full».");
+                return;
+            }
+            amount = max;
         }
-        plugin.session(p).lastPrice = price;
         plugin.service().sell(p, hand.asOne(), amount, price);
     }
 
@@ -128,7 +133,7 @@ public final class AuctionCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String [] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            out.addAll(List.of("продать", "мои", "просроченные"));
+            out.addAll(List.of("sell", "мои", "просроченные"));
             if (sender.hasPermission("arbuzik.auction.admin")) {
                 out.add("админ");
             }
@@ -137,7 +142,7 @@ public final class AuctionCommand implements TabExecutor {
         } else if (args.length == 2 && SELL.contains(args[0].toLowerCase(Locale.ROOT))) {
             out.add("<цена>");
         } else if (args.length == 3 && SELL.contains(args[0].toLowerCase(Locale.ROOT))) {
-            out.addAll(List.of("всё", "64"));
+            out.add("full");
         }
         String last = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
         out.removeIf(s -> !s.toLowerCase(Locale.ROOT).startsWith(last));

@@ -13,8 +13,7 @@ import net.kyori.adventure.text.format.TextDecoration;
  */
 public enum Background {
     GRID('\uE000', '\uE001'),
-    BUY('\uE002', '\uE003'),
-    SELL('\uE004', '\uE005');
+    BUY('\uE002', '\uE003');
 
     public static final Key FONT = Key.key("arbuzik", "auction");
     // пробелы из того же шрифта (provider "space"), ширина — в комментариях

@@ -2,6 +2,7 @@ package fun.arbuzikland.auction.gui;
 
 import fun.arbuzikland.auction.ArbuzikAuction;
 import fun.arbuzikland.auction.util.Text;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -86,6 +87,26 @@ public abstract class GridMenu<T> extends Menu {
             set(NEXT, Items.button(fancy, Icon.NEXT_OFF, Items.title("Это последняя страница", Text.DIM), List.of()));
         }
         drawBar(page, pages, all.size());
+    }
+
+    /** Кнопка-подсказка «Как продать»: продажа идёт командой /ah sell, клик подставляет её в чат. */
+    protected void sellButton(int slot) {
+        long h = plugin.settings().durationMillis() / 3_600_000L;
+        set(slot, Items.button(fancy, Icon.SELL, Items.title("Как продать", Text.RIND),
+                List.of(Text.gray("Возьми предмет в руку и напиши:"),
+                        Text.line("/ah sell <цена>", Text.LAMP),
+                        Text.gray("  — всё, что в руке, цена за 1 шт."),
+                        Text.line("/ah sell <цена> full", Text.LAMP),
+                        Text.gray("  — только целый стак"),
+                        Component.empty(),
+                        Text.gray("Лот висит " + h + " " + Text.plural(h, "час", "часа", "часов") + "."),
+                        Text.hint("ЛКМ", "подставить команду в чат"))), t -> {
+            click();
+            close();
+            viewer.sendMessage(Text.mm("<#5FD08A>Аукцион <#7C6C90>» <click:suggest_command:'/ah sell '>"
+                    + "<hover:show_text:'Нажми, чтобы вписать'><#FFC46B><u>/ah sell \\<цена></u></hover></click>"
+                    + " <#B8A6CC>— возьми предмет в руку и укажи цену за 1 шт."));
+        });
     }
 
     private void turned() {

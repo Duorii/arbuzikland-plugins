@@ -12,7 +12,6 @@ import java.util.function.Predicate;
  */
 public enum Category {
     ALL("Все товары", "Весь прилавок сразу", Material.CHEST),
-    ENCHANTED("Зачарованное", "Книги и вещи с чарами", Material.ENCHANTED_BOOK),
     WEAPONS("Оружие", "Мечи, луки, арбалеты, стрелы", Material.DIAMOND_SWORD),
     TOOLS("Инструменты", "Кирки, топоры, удочки…", Material.IRON_PICKAXE),
     ARMOR("Броня", "Шлемы, нагрудники, элитры, щиты", Material.DIAMOND_CHESTPLATE),
@@ -85,7 +84,6 @@ public enum Category {
         Material m = item.getType();
         String n = m.name();
         return switch (this) {
-            case ENCHANTED -> m == Material.ENCHANTED_BOOK || !item.getEnchantments().isEmpty();
             case WEAPONS -> WEAPONS_EXACT.contains(n) || any(n, WEAPON_SUFFIXES);
             case TOOLS -> TOOLS_EXACT.contains(n) || any(n, TOOL_SUFFIXES);
             case ARMOR -> ARMOR_EXACT.contains(n) || any(n, ARMOR_SUFFIXES);
