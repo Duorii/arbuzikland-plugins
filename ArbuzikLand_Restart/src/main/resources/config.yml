@@ -1,0 +1,65 @@
+# ArbuzikLand_Restart — автоперезагрузка сервера по расписанию.
+# Тексты — MiniMessage (https://webui.advntr.dev). Эмодзи в игре не рисуются — только символы шрифта MC.
+
+schedule:
+  enabled: true
+  # Часовой пояс расписания (список: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+  timezone: Europe/Warsaw
+  # Когда перезагружаться, ЧЧ:ММ. Каждые 12 часов — в полдень и в полночь.
+  times:
+    - "00:00"
+    - "12:00"
+  # За сколько минут предупреждать
+  warn-minutes: [30, 20, 10, 5, 3, 2, 1]
+  # Не перезагружаться, если сервер запущен меньше стольких минут назад (включили в 11:55 — 12:00 пропустим)
+  min-uptime-minutes: 15
+  # Подпись в уведомлении
+  reason: "Плановая перезагрузка"
+
+restart:
+  # stop    — выключить сервер; поднимает его стартовый скрипт с циклом (extras/start.bat / start.sh) или панель хостинга
+  # restart — команда Spigot restart: запускает restart-script из spigot.yml
+  # command — выполнить restart.command от консоли
+  method: stop
+  command: "stop"
+  # Через сколько секунд после «Перезагружаемся!» отключить игроков и выключить сервер
+  kick-delay-seconds: 3
+
+notify:
+  # Игрокам с модом arbuzik-client хватает тоста в правом верхнем углу; true — ещё и строка в чате
+  chat-for-mod-players: false
+  # В последние N секунд: титр с отсчётом (без мода) и тиканье (всем)
+  final-countdown-seconds: 10
+  bossbar:
+    enabled: true
+    # Сколько секунд боссбар висит после каждого предупреждения
+    show-seconds: 15
+    # В последние N минут боссбар висит постоянно
+    sticky-minutes: 5
+  sound:
+    warn:   { key: "minecraft:block.note_block.chime", volume: 0.8, pitch: 1.2 }
+    tick:   { key: "minecraft:block.note_block.hat",   volume: 0.6, pitch: 1.6 }
+    cancel: { key: "minecraft:entity.player.levelup",  volume: 0.6, pitch: 1.4 }
+    now:    { key: "minecraft:block.beacon.deactivate", volume: 0.9, pitch: 1.0 }
+
+messages:
+  prefix: "<gradient:#FF5A7E:#B06CFF><bold>Арбузик</bold></gradient> <dark_gray>›</dark_gray> "
+  # <left> — «через 5 минут», <time> — «12:00», <reason>, <seconds>
+  warn: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагрузка</bold></gradient> <dark_gray>›</dark_gray> <#FFF6EC>Сервер перезагрузится <#5FD08A><bold><left></bold></#5FD08A> <#9A8CA4>(в <time>)</#9A8CA4>. <#C9BCCF>Закончи дела — и не стой в лаве!"
+  bossbar: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагрузка</bold></gradient> <dark_gray>·</dark_gray> <#5FD08A><left></#5FD08A>"
+  final-title: "<gradient:#FF5A7E:#B06CFF><bold><seconds></bold></gradient>"
+  final-subtitle: "<#FFF6EC>Перезагрузка сервера <dark_gray>·</dark_gray> <#5FD08A>скоро вернёмся"
+  cancelled: "<#5FD08A><bold>✔ Перезагрузка отменена</bold></#5FD08A> <dark_gray>›</dark_gray> <#FFF6EC>Играем дальше!"
+  now: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагружаемся!</bold></gradient> <#C9BCCF>Вернёмся через минутку — заходи снова."
+  kick: "<gradient:#FF5A7E:#B06CFF><bold>Arbuzik Land</bold></gradient><newline><newline><#FFF6EC>Сервер перезагружается<newline><#C9BCCF>Вернёмся через минутку — заходи снова!<newline><newline><#5FD08A>arbuzikland.fun"
+  status: "<#FFF6EC>Следующая перезагрузка в <#5FD08A><bold><time></bold></#5FD08A> <#9A8CA4>(<left>)</#9A8CA4>"
+  status-off: "<#FFF6EC>Автоперезагрузка выключена."
+  scheduled: "<#FFF6EC>Запустил отсчёт: перезагрузка в <#5FD08A><time></#5FD08A> <#9A8CA4>(<left>)</#9A8CA4>."
+  cancel-done: "<#FFF6EC>Перезагрузка в <#5FD08A><time></#5FD08A> отменена."
+  nothing-to-cancel: "<#FFF6EC>Отменять нечего — перезагрузка не запланирована."
+  test-mod: "<#FFF6EC>Показал тебе тост, как его увидят игроки с модом."
+  test-vanilla: "<#FFF6EC>Показал запасной вариант (без мода): чат и боссбар."
+  players-only: "<#FFF6EC>Эта команда — только для игроков."
+  reloaded: "<#FFF6EC>Настройки перезагрузки перечитаны."
+  no-permission: "<#FF5A6E>Это могут только админы."
+  usage: "<#FFF6EC>/рестарт <#9A8CA4>[статус | через «минуты» [причина] | отмена | тест [минуты] | перезагрузить]"

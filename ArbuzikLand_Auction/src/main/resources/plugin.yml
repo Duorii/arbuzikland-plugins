@@ -1,0 +1,23 @@
+name: ArbuzikLand_Auction
+version: '${version}'
+main: fun.arbuzikland.auction.ArbuzikAuction
+api-version: '1.21'
+author: Arbuzik Land
+description: Арбузный аукцион с нарисованными меню.
+website: https://arbuzikland.fun
+depend: [Vault]
+softdepend: [Essentials]
+
+commands:
+  auction:
+    description: Арбузный аукцион
+    usage: /<command> [продать <цена> [кол-во]|мои|просроченные]
+    aliases: [аукцион, ah, ах, ауки, рынок]
+
+permissions:
+  arbuzik.auction.use:
+    description: Пользоваться аукционом
+    default: true
+  arbuzik.auction.admin:
+    description: Снимать чужие лоты, вайп и перезагрузка аукциона
+    default: op
