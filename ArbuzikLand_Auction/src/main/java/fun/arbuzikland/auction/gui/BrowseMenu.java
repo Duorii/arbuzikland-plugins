@@ -51,7 +51,7 @@ public final class BrowseMenu extends GridMenu<Lot> {
             lore.add(Text.hint("ПКМ", "снять с продажи"));
         } else {
             lore.add(Text.hint("ЛКМ", "купить (выберешь сколько)"));
-            lore.add(Text.hint("Shift+ПКМ", "купить весь лот сразу"));
+            lore.add(Text.hint("Shift+ЛКМ", "купить весь лот сразу"));
         }
         if (admin && !own) {
             lore.add(Text.hint("Q", "снять лот (админ)"));
@@ -78,7 +78,7 @@ public final class BrowseMenu extends GridMenu<Lot> {
                 refresh();
                 return;
             }
-            if (t == ClickType.SHIFT_RIGHT) {
+            if (t == ClickType.SHIFT_LEFT) {
                 // мгновенная покупка всего, что осталось в лоте, без окна подтверждения
                 AuctionService.BuyResult r = plugin.service().buy(viewer, id, fresh.amount());
                 if (r != AuctionService.BuyResult.OK) {
