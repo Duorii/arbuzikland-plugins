@@ -1,0 +1,18 @@
+name: ArbuzikLand_Restart
+version: '${version}'
+main: fun.arbuzikland.restart.ArbuzikRestart
+api-version: '1.21'
+author: Arbuzik Land
+description: Автоперезагрузка сервера по расписанию с арбузными предупреждениями.
+website: https://arbuzikland.fun
+
+commands:
+  restartplan:
+    description: Перезагрузка сервера — когда следующая, запуск и отмена отсчёта
+    usage: /<command> [статус|через <минуты> [причина]|отмена|тест [минуты]|перезагрузить]
+    aliases: [рестарт, перезагрузка, autorestart]
+
+permissions:
+  arbuzik.restart.admin:
+    description: Запускать, отменять и тестировать перезагрузку
+    default: op
