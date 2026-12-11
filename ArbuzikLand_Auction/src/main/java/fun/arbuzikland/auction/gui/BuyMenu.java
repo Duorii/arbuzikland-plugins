@@ -161,14 +161,22 @@ public final class BuyMenu extends Menu {
                 }
                 return;
             }
-            case GONE -> plugin.send(viewer, "<#FFC46B>Ой, этот лот уже купили или сняли.");
-            case OWN -> plugin.send(viewer, "<#FFC46B>Свой лот купить нельзя :)");
-            case NOT_ENOUGH_LEFT -> plugin.send(viewer, "<#FFC46B>Столько уже не осталось — кто-то успел раньше.");
-            case NO_MONEY -> plugin.send(viewer, "<#FF6B6B>Не хватает монет.");
-            case NO_SPACE -> plugin.send(viewer, "<#FF6B6B>В инвентаре не хватит места — освободи ячейки или возьми меньше.");
-            case ECONOMY_ERROR -> plugin.send(viewer, "<#FF6B6B>Монеты сейчас не проходят. Попробуй позже или напиши админу.");
+            default -> explain(plugin, viewer, r);
         }
         error();
         refresh();
+    }
+
+    /** Сообщение игроку, почему покупка не прошла. */
+    static void explain(ArbuzikAuction plugin, Player viewer, AuctionService.BuyResult r) {
+        switch (r) {
+            case OK -> { }
+            case GONE -> plugin.send(viewer, "<#FFC46B>Ой, этот лот уже купили или сняли.");
+            case OWN -> plugin.send(viewer, "<#FFC46B>Свой лот купить нельзя :)");
+            case NOT_ENOUGH_LEFT -> plugin.send(viewer, "<#FFC46B>Столько уже не осталось — кто-то успел раньше.");
+            case NO_MONEY -> plugin.send(viewer, "<#FF6B6B>Не хватает монет на весь лот.");
+            case NO_SPACE -> plugin.send(viewer, "<#FF6B6B>В инвентаре не хватит места — освободи ячейки или возьми меньше.");
+            case ECONOMY_ERROR -> plugin.send(viewer, "<#FF6B6B>Монеты сейчас не проходят. Попробуй позже или напиши админу.");
+        }
     }
 }

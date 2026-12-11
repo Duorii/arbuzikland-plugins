@@ -43,7 +43,7 @@ def lot(item, count, seller, price, amount, left, own=False, extra=None):
         lore.append(t("Продаётся только целиком", LAMP) if whole else kv("За 1 шт.", coins(price), COIN))
     lore.append(kv("Осталось", left, MUTED))
     lore += extra if extra is not None else ([EMPTY, t("Это твой лот", RIND), hint("ПКМ", "снять с продажи")] if own
-                                             else [EMPTY, hint("ЛКМ", "купить (выберешь сколько)")])
+                                             else [EMPTY, hint("ЛКМ", "купить (выберешь сколько)"), hint("Shift+ПКМ", "купить весь лот сразу")])
     d = {"id": "minecraft:" + item, "count": count, "components": {"minecraft:lore": lore, "minecraft:tooltip_style": "arbuzik:auction"}}
     return d
 

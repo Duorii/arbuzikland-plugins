@@ -5,6 +5,7 @@ import fun.arbuzikland.auction.model.Category;
 import fun.arbuzikland.auction.model.Lot;
 import fun.arbuzikland.auction.model.SortMode;
 import fun.arbuzikland.auction.util.Text;
+import fun.arbuzikland.auction.service.AuctionService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -50,13 +51,14 @@ public final class BrowseMenu extends GridMenu<Lot> {
             lore.add(Text.hint("ПКМ", "снять с продажи"));
         } else {
             lore.add(Text.hint("ЛКМ", "купить (выберешь сколько)"));
+            lore.add(Text.hint("Shift+ПКМ", "купить весь лот сразу"));
         }
         if (admin && !own) {
-            lore.add(Text.hint("Shift+ПКМ", "снять лот (админ)"));
+            lore.add(Text.hint("Q", "снять лот (админ)"));
         }
         long id = lot.id();
         set(slot, LotView.display(fancy, lot.sample(), lot.amount(), lore), t -> {
-            if (admin && !own && t == ClickType.SHIFT_RIGHT) {
+            if (admin && !own && (t == ClickType.DROP || t == ClickType.CONTROL_DROP)) {
                 plugin.service().cancel(viewer, id, true);
                 return;
             }
@@ -73,6 +75,16 @@ public final class BrowseMenu extends GridMenu<Lot> {
             if (fresh == null) {
                 error();
                 plugin.send(viewer, "<#FFC46B>Ой, этот лот уже купили или сняли.");
+                refresh();
+                return;
+            }
+            if (t == ClickType.SHIFT_RIGHT) {
+                // мгновенная покупка всего, что осталось в лоте, без окна подтверждения
+                AuctionService.BuyResult r = plugin.service().buy(viewer, id, fresh.amount());
+                if (r != AuctionService.BuyResult.OK) {
+                    BuyMenu.explain(plugin, viewer, r);
+                    error();
+                }
                 refresh();
                 return;
             }
