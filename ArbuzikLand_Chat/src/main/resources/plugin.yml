@@ -1,0 +1,19 @@
+name: ArbuzikLand_Chat
+version: '${version}'
+main: fun.arbuzikland.chat.ArbuzikChat
+api-version: '1.21'
+author: Arbuzik Land
+description: Глобальный и локальный чат с иконками, баннеры-уведомления сервера.
+website: https://arbuzikland.fun
+softdepend: [Essentials, EssentialsChat]
+
+permissions:
+  arbuzik.chat.admin:
+    description: Уведомления (/оповещение) и перезагрузка конфига
+    default: op
+  arbuzik.chat.spy:
+    description: Видеть локальный чат по всему миру (пометка «слежка»)
+    default: op
+  arbuzik.chat.bypass:
+    description: Без задержки между сообщениями в глобальном чате
+    default: op
