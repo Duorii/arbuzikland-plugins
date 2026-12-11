@@ -119,7 +119,7 @@ public final class AuctionCommand implements TabExecutor {
                 plugin.send(sender, "<#5FD08A>Аукцион очищен. Новый сезон — новый прилавок!");
             }
             default -> plugin.send(sender, "<#FFF1E2>/аукцион админ перезагрузить|вайп подтвердить "
-                    + "<#7C6C90>(снять чужой лот: Shift+ПКМ по нему в меню)");
+                    + "<#7C6C90>(снять чужой лот: навести в меню и нажать Q)");
         }
         return true;
     }
