@@ -6,6 +6,8 @@ group = "fun.arbuzikland"
 version = "1.0.0"
 
 repositories {
+    // Fallback mirror for Maven Central in case the primary endpoint is temporarily unavailable.
+    maven("https://repo1.maven.org/maven2/")
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://jitpack.io")
