@@ -428,10 +428,13 @@ public final class ArbuzikClaims extends JavaPlugin implements Listener {
             double z1 = start.z() + (cuboid && start.z() > zCenter ? 1 : 0);
             double x2 = end.x() + (cuboid && end.x() > xCenter ? 1 : 0);
             double z2 = end.z() + (cuboid && end.z() > zCenter ? 1 : 0);
-            // угол — столбик повыше
-            if (Math.hypot(location.getX() - x1, location.getZ() - z1) < 56) {
-                for (int k = 0; k < 4; k++) {
-                    player.spawnParticle(Particle.DUST, x1, y + k * 0.6, z1, 1, 0, 0, 0, 0, CORNER);
+            // угол — столб на всю высоту вокруг игрока (видно издалека: force)
+            if (Math.hypot(location.getX() - x1, location.getZ() - z1) < 96) {
+                double from = Math.max(player.getWorld().getMinHeight(), location.getY() - 32);
+                double to = Math.min(player.getWorld().getMaxHeight(), location.getY() + 64);
+                for (double h = from; h <= to; h += 0.75) {
+                    Particle.DUST.builder().receivers(player).location(player.getWorld(), x1, h, z1)
+                            .data(CORNER).force(true).spawn();
                 }
             }
             int steps = Math.max(1, Math.min(80, (int) Math.ceil(Math.hypot(x2 - x1, z2 - z1))));
