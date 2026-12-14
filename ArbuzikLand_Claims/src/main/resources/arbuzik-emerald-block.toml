@@ -1,0 +1,28 @@
+type = "EMERALD_BLOCK"
+alias = "arbuzik-large"
+description = "Большой приват"
+restrict_obtaining = true
+
+[region]
+x_radius = 24
+z_radius = 24
+y_radius = -1
+chunk_radius = -1
+flags = ["pvp deny"]
+allow_overlap_unowned_regions = false
+
+[block_data]
+display_name = "&aБольшой приват"
+lore = ["&7Радиус: &f24 блока во все стороны", "&7Защита на всю высоту мира"]
+allow_craft_with_custom_recipe = false
+
+[behaviour]
+no_drop = false
+prevent_piston_push = true
+prevent_explode = true
+allow_use_in_crafting = false
+allow_smelt_item = false
+
+[player]
+prevent_ps_get = true
+permission = ""
