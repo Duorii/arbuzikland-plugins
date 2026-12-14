@@ -50,15 +50,11 @@ public final class Order {
         return now >= expiresAt;
     }
 
-    void take(int qty) {
-        remaining -= qty;
-    }
-
     /** Уменьшить остаток после сделки (вызывает только сервис биржи). */
     public void filled(int qty) {
         if (qty <= 0 || qty > remaining) {
             throw new IllegalArgumentException("qty " + qty + " > remaining " + remaining);
         }
-        take(qty);
+        remaining -= qty;
     }
 }

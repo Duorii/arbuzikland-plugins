@@ -331,9 +331,10 @@ public final class ExchangeService {
             return false;
         }
         close(o, own ? "Заявка снята" : "Заявку снял администратор", own ? "cancel" : "admin_cancel");
-        plugin.send(by, own
-                ? "<#5FD08A>Заявка снята.</#5FD08A> <#B8A6CC>Вернули: " + refundText(o) + "."
-                : "<#5FD08A>Заявка #" + o.id() + " игрока " + o.ownerName() + " снята, остаток вернётся владельцу.");
+        if (!own) {
+            // владелец (сам снявший) уже получил сообщение о возврате из credit()
+            plugin.send(by, "<#5FD08A>Заявка #" + o.id() + " игрока " + o.ownerName() + " снята, остаток вернётся владельцу.");
+        }
         plugin.sound(by, Sound.ENTITY_ITEM_PICKUP, 0.9f);
         plugin.refreshOpenMenus();
         return true;

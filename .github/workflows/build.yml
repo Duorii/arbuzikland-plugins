@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [ArbuzikLand_Hud, ArbuzikLand_Auction, ArbuzikLand_Chat]
+        plugin: [ArbuzikLand_Hud, ArbuzikLand_Auction, ArbuzikLand_Chat, ArbuzikLand_Exchange]
     defaults:
       run:
         working-directory: ${{ matrix.plugin }}
@@ -54,3 +54,14 @@ jobs:
         with:
           name: ArbuzikLand_Auction-resourcepack
           path: ArbuzikLand_Auction-resourcepack.zip
+
+  exchange-resourcepack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: zip
+        run: cd ArbuzikLand_Exchange/resourcepack && zip -qr ../../ArbuzikLand_Exchange-resourcepack.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArbuzikLand_Exchange-resourcepack
+          path: ArbuzikLand_Exchange-resourcepack.zip
