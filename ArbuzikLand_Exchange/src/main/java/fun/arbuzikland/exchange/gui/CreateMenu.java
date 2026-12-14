@@ -209,6 +209,8 @@ public final class CreateMenu extends Menu {
             if (r == ExchangeService.Result.OK) {
                 plugin.session(viewer).draft = new Draft();
                 plugin.session(viewer).draft.side = d.side;
+                plugin.session(viewer).filter = d.side == Side.SELL
+                        ? fun.arbuzikland.exchange.model.Filter.SLICES : fun.arbuzikland.exchange.model.Filter.COINS;
                 go(new MyOrdersMenu(plugin, viewer));
                 return;
             }

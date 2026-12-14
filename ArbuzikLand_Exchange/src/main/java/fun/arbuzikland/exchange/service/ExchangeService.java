@@ -106,7 +106,8 @@ public final class ExchangeService {
                 out.add(o);
             }
         }
-        out.sort(SortMode.NEWEST.comparator());
+        // сначала заявки с ломтиками, потом с монетами — не вперемешку
+        out.sort(java.util.Comparator.comparing(Order::side).thenComparing(SortMode.NEWEST.comparator()));
         return out;
     }
 

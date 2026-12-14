@@ -501,6 +501,24 @@ def _(d, img):
     d.polygon([(18, 4), (24, 4), (24, 1), (29, 7), (24, 13), (24, 10), (18, 10)], fill=CREAM)
 
 
+@icon("cat_slices")
+def _(d, img):
+    # раздел «Ломтики»: папка-вкладка с долькой
+    d.rounded_rectangle([2, 6, 14, 11], 2, fill=PINK)
+    d.rounded_rectangle([2, 9, 29, 29], 3, fill=MELON)
+    d.rectangle([4, 12, 27, 13], fill=FLAT(shade(MELON, 0.35)))
+    slice_px(d, 7, 15, 25, 26)
+
+
+@icon("cat_coins")
+def _(d, img):
+    # раздел «Монеты»: папка-вкладка с монетой
+    d.rounded_rectangle([2, 6, 14, 11], 2, fill=GOLD)
+    d.rounded_rectangle([2, 9, 29, 29], 3, fill=DGOLD)
+    d.rectangle([4, 12, 27, 13], fill=FLAT(shade(DGOLD, 0.35)))
+    coin_px(d, 9, 14, 13)
+
+
 @icon("rate")
 def _(d, img):
     # график курса: растущая линия над столбиками

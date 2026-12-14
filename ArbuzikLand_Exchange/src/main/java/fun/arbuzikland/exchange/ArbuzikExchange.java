@@ -42,7 +42,7 @@ public final class ArbuzikExchange extends JavaPlugin implements Listener {
     public static final class Session {
         public int page;
         public SortMode sort = SortMode.NEWEST;
-        public Filter filter = Filter.ALL;
+        public Filter filter = Filter.SLICES;
         public CreateMenu.Draft draft = new CreateMenu.Draft();
     }
 

@@ -13,6 +13,8 @@ public enum Icon {
     NEXT_OFF("next_off", Material.AIR),
     SORT("sort", Material.HOPPER),
     FILTER("filter", Material.COMPASS),
+    CAT_SLICES("cat_slices", Material.MELON_SLICE),
+    CAT_COINS("cat_coins", Material.GOLD_NUGGET),
     MY("my", Material.CHEST),
     REFRESH("refresh", Material.SUNFLOWER),
     RATE("rate", Material.SPYGLASS),

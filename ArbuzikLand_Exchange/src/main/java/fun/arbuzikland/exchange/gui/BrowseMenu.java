@@ -28,7 +28,7 @@ public final class BrowseMenu extends GridMenu<Order> {
 
     @Override
     protected String titleText() {
-        return "Биржа ломтиков";
+        return "Биржа · " + session.filter.title();
     }
 
     @Override
@@ -85,14 +85,12 @@ public final class BrowseMenu extends GridMenu<Order> {
 
     @Override
     protected void drawEmpty() {
-        boolean filtered = session.filter != Filter.ALL;
+        boolean slices = session.filter == Filter.SLICES;
         set(22, Items.button(fancy, Icon.EMPTY,
-                Items.title(filtered ? "Тут пока пусто" : "На бирже пока тихо", Text.LAMP),
-                filtered
-                        ? List.of(Text.gray("В разделе «" + session.filter.title() + "» заявок нет."),
-                                Text.gray("Загляни в другой или создай свою!"))
-                        : List.of(Text.gray("Ни одной заявки — стань первым!"),
-                                Text.hint("Кнопка «Создать заявку»", "внизу"))));
+                Items.title(slices ? "Ломтики сейчас никто не продаёт" : "Монеты сейчас никто не продаёт", Text.LAMP),
+                List.of(Text.gray(slices ? "Загляни в «Монеты» — там можно продать свои ломтики."
+                                : "Загляни в «Ломтики» — там можно купить ломтики."),
+                        Text.hint("Кнопка «Создать заявку»", "стань первым"))));
     }
 
     @Override
@@ -112,30 +110,29 @@ public final class BrowseMenu extends GridMenu<Order> {
             resetPage();
         });
 
-        // 47 — фильтр: все / продают / покупают
-        int sells = plugin.service().count(Side.SELL);
-        int buys = plugin.service().count(Side.BUY);
+        // 47 — категория: ломтики и монеты не смешиваются
         List<Component> fLore = new ArrayList<>();
         for (Filter f : Filter.values()) {
-            int n = switch (f) {
-                case ALL -> sells + buys;
-                case SELL -> sells;
-                case BUY -> buys;
-            };
+            int n = plugin.service().count(f.side());
             String line = f.title() + " (" + n + ")";
             fLore.add(f == session.filter
-                    ? Text.line("▸ " + line, Text.RIND)
+                    ? Text.line("▸ " + line, f == Filter.SLICES ? Text.SLICE : Text.COIN)
                     : Text.line("   " + line, n > 0 ? Text.MUTED : Text.DIM));
+            fLore.add(Text.line("     " + f.about(), Text.DIM));
         }
         fLore.add(Component.empty());
-        fLore.add(Text.gray("Продают — тут можно купить ломтики."));
-        fLore.add(Text.gray("Покупают — тут можно продать свои."));
+        fLore.add(Text.gray("Ломтики — тут покупаешь ломтики за монеты."));
+        fLore.add(Text.gray("Монеты — тут продаёшь ломтики за монеты."));
         fLore.add(Component.empty());
-        fLore.add(Text.hint("ЛКМ", "дальше"));
-        fLore.add(Text.hint("ПКМ", "назад"));
-        set(47, Items.button(fancy, Icon.FILTER, Items.title("Показать: " + session.filter.title()), fLore), t -> {
-            session.filter = t.isRightClick() ? session.filter.prev() : session.filter.next();
-            resetPage();
+        fLore.add(Text.hint("ЛКМ", "переключить"));
+        Filter other = session.filter.next();
+        set(47, Items.button(fancy, session.filter == Filter.SLICES ? Icon.CAT_SLICES : Icon.CAT_COINS,
+                Items.title("Категория: " + session.filter.title(), session.filter == Filter.SLICES ? Text.SLICE : Text.COIN), fLore), t -> {
+            session.filter = t.isRightClick() ? session.filter.prev() : other;
+            this.page = 0;
+            session.page = 0;
+            click();
+            go(new BrowseMenu(plugin, viewer)); // заголовок окна меняется — открываем заново
         });
 
         // 48 — мои заявки
@@ -177,6 +174,11 @@ public final class BrowseMenu extends GridMenu<Order> {
                 return;
             }
             click();
+            CreateMenu.Draft d = plugin.session(viewer).draft;
+            if (d.side != session.filter.side()) {
+                d.side = session.filter.side();
+                d.rate = -1; // курс подберётся по рынку этой категории
+            }
             go(new CreateMenu(plugin, viewer));
         });
 

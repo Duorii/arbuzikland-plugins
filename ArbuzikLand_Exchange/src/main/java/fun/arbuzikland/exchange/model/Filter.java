@@ -1,23 +1,30 @@
 package fun.arbuzikland.exchange.model;
 
-/** Какие заявки показывать в главном окне. */
+/**
+ * Категория главного окна. Ломтики и монеты не смешиваются: в «Ломтиках» — заявки, где продают
+ * ломтики (их можно купить за монеты), в «Монетах» — где продают монеты за ломтики (туда можно
+ * продать свои ломтики).
+ */
 public enum Filter {
-    ALL("Все заявки", null),
-    SELL("Продают ломтики", Side.SELL),
-    BUY("Покупают ломтики", Side.BUY);
+    SLICES("Ломтики", "продают ломтики за монеты", Side.SELL),
+    COINS("Монеты", "продают монеты за ломтики", Side.BUY);
 
     private final String title;
+    private final String about;
     private final Side side;
 
-    Filter(String title, Side side) {
+    Filter(String title, String about, Side side) {
         this.title = title;
+        this.about = about;
         this.side = side;
     }
 
     public String title() { return title; }
+    public String about() { return about; }
+    public Side side() { return side; }
 
     public boolean test(Order o) {
-        return side == null || o.side() == side;
+        return o.side() == side;
     }
 
     public Filter next() {

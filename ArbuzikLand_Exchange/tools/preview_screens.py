@@ -140,26 +140,32 @@ def rate_button():
     return button("rate", "Курс ломтика", lore, LAMP)
 
 
-def grid_bar(items, total=23, page="1 из 1"):
+def grid_bar(items, cat="SELL", total=None):
     sorts = ["Сначала новые", "Сначала старые", "Курс: дешевле", "Курс: дороже", "Больше ломтиков", "Скоро закончатся"]
     sells = sum(1 for o in ORDERS if o[0] == "SELL")
     buys = len(ORDERS) - sells
+    total = (sells if cat == "SELL" else buys) if total is None else total
     items["45"] = button("prev_off", "Это первая страница", color=DIM)
     items["46"] = button("sort", "Сортировка", [t(("▸ " if k == 0 else "   ") + s, RIND if k == 0 else DIM) for k, s in enumerate(sorts)] + [EMPTY, hint("ЛКМ", "дальше"), hint("ПКМ", "назад")])
-    flt = [("Все заявки", sells + buys), ("Продают ломтики", sells), ("Покупают ломтики", buys)]
-    items["47"] = button("filter", "Показать: Все заявки", [t(("▸ " if k == 0 else "   ") + f"{s} ({n})", RIND if k == 0 else MUTED) for k, (s, n) in enumerate(flt)]
-                         + [EMPTY, t("Продают — тут можно купить ломтики.", GRAY), t("Покупают — тут можно продать свои.", GRAY), EMPTY, hint("ЛКМ", "дальше"), hint("ПКМ", "назад")])
+    cats = [("SELL", "Ломтики", sells, "продают ломтики за монеты", SLICE), ("BUY", "Монеты", buys, "продают монеты за ломтики", COIN)]
+    lore = []
+    for side, name, n, about, col in cats:
+        lore.append(t(("▸ " if side == cat else "   ") + f"{name} ({n})", col if side == cat else MUTED))
+        lore.append(t("     " + about, DIM))
+    lore += [EMPTY, t("Ломтики — тут покупаешь ломтики за монеты.", GRAY), t("Монеты — тут продаёшь ломтики за монеты.", GRAY), EMPTY, hint("ЛКМ", "переключить")]
+    cur = "Ломтики" if cat == "SELL" else "Монеты"
+    items["47"] = button("cat_slices" if cat == "SELL" else "cat_coins", "Категория: " + cur, lore, SLICE if cat == "SELL" else COIN)
     items["48"] = button("my", "Мои заявки", [kv("Активных", "1 из 5"), EMPTY, hint("ЛКМ", "открыть")])
-    items["49"] = button("refresh", "Обновить биржу", [kv("Страница", page), kv("Заявок", str(total)), EMPTY, hint("ЛКМ", "обновить")], RIND)
+    items["49"] = button("refresh", "Обновить биржу", [kv("Страница", "1 из 1"), kv("Заявок", str(total)), EMPTY, hint("ЛКМ", "обновить")], RIND)
     items["50"] = rate_button()
     items["51"] = button("create", "Создать заявку", [t("Продай свои ломтики за монеты", GRAY), t("или купи ломтики у других игроков.", GRAY), t("Курс за 1 ломтик ставишь сам.", GRAY), EMPTY, kv("Можно создать ещё", "4"), hint("ЛКМ", "открыть")], RIND)
     items["52"] = wallet()
     items["53"] = button("next_off", "Это последняя страница", color=DIM)
 
 
-def main_screen():
-    items = {str(k): order(o) for k, o in enumerate(ORDERS)}
-    grid_bar(items)
+def main_screen(cat="SELL"):
+    items = {str(k): order(o) for k, o in enumerate([o for o in ORDERS if o[0] == cat])}
+    grid_bar(items, cat)
     return items
 
 
@@ -254,23 +260,25 @@ def my_screen():
 
 
 def empty_screen():
-    items = {"22": button("empty", "На бирже пока тихо", [t("Ни одной заявки — стань первым!", GRAY), hint("Кнопка «Создать заявку»", "внизу")], LAMP)}
-    grid_bar(items, total=0)
+    items = {"22": button("empty", "Монеты сейчас никто не продаёт", [t("Загляни в «Ломтики» — там можно купить ломтики.", GRAY), hint("Кнопка «Создать заявку»", "стань первым")], LAMP)}
+    grid_bar(items, "BUY", total=0)
     return items
 
 
+T_S, T_C = title("grid", "Биржа · Ломтики"), title("grid", "Биржа · Монеты")
 screens = [
-    {"name": "main", "title": title("grid", "Биржа ломтиков"), "items": main_screen()},
-    {"name": "main-hover-sell", "title": title("grid", "Биржа ломтиков"), "items": main_screen(), "hover": slot_px(2)},
-    {"name": "main-hover-buy", "title": title("grid", "Биржа ломтиков"), "items": main_screen(), "hover": slot_px(4)},
-    {"name": "main-hover-rate", "title": title("grid", "Биржа ломтиков"), "items": main_screen(), "hover": slot_px(50)},
-    {"name": "main-hover-filter", "title": title("grid", "Биржа ломтиков"), "items": main_screen(), "hover": slot_px(47)},
+    {"name": "main", "title": T_S, "items": main_screen("SELL")},
+    {"name": "main-hover-sell", "title": T_S, "items": main_screen("SELL"), "hover": slot_px(1)},
+    {"name": "main-coins", "title": T_C, "items": main_screen("BUY")},
+    {"name": "main-coins-hover", "title": T_C, "items": main_screen("BUY"), "hover": slot_px(2)},
+    {"name": "main-hover-category", "title": T_S, "items": main_screen("SELL"), "hover": slot_px(47)},
+    {"name": "main-hover-rate", "title": T_S, "items": main_screen("SELL"), "hover": slot_px(50)},
     {"name": "deal-buy", "title": title("deal", "Покупка ломтиков"), "items": deal_screen(ORDERS[2], 20), "hover": slot_px(40)},
     {"name": "deal-sell", "title": title("deal", "Продажа ломтиков"), "items": deal_screen(ORDERS[4], 30), "hover": slot_px(31)},
     {"name": "create-sell", "title": title("create", "Новая заявка"), "items": create_screen("SELL", 1240, 50), "hover": slot_px(13)},
     {"name": "create-buy", "title": title("create", "Новая заявка"), "items": create_screen("BUY", 1200, 30), "hover": slot_px(40)},
     {"name": "my", "title": title("grid", "Мои заявки"), "items": my_screen(), "hover": slot_px(1)},
-    {"name": "empty", "title": title("grid", "Биржа ломтиков"), "items": empty_screen()},
+    {"name": "empty", "title": T_C, "items": empty_screen()},
 ]
 json.dump(screens, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(screens), "окон")

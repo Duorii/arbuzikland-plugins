@@ -44,9 +44,19 @@ public final class ExchangeCommand implements CommandExecutor, TabCompleter {
         }
         switch (sub) {
             case "", "открыть", "open" -> new BrowseMenu(plugin, p).open();
+            case "ломтики", "slices" -> {
+                plugin.session(p).filter = fun.arbuzikland.exchange.model.Filter.SLICES;
+                plugin.session(p).page = 0;
+                new BrowseMenu(plugin, p).open();
+            }
+            case "монеты", "coins" -> {
+                plugin.session(p).filter = fun.arbuzikland.exchange.model.Filter.COINS;
+                plugin.session(p).page = 0;
+                new BrowseMenu(plugin, p).open();
+            }
             case "мои", "my" -> new MyOrdersMenu(plugin, p).open();
             case "создать", "create", "new" -> new CreateMenu(plugin, p).open();
-            default -> plugin.send(p, "<#B8A6CC>Команды: <#FFC46B>/биржа</#FFC46B>, <#FFC46B>/биржа мои</#FFC46B>, "
+            default -> plugin.send(p, "<#B8A6CC>Команды: <#FFC46B>/биржа</#FFC46B>, <#FFC46B>/биржа ломтики|монеты</#FFC46B>, <#FFC46B>/биржа мои</#FFC46B>, "
                     + "<#FFC46B>/биржа создать</#FFC46B>");
         }
         return true;
@@ -75,8 +85,10 @@ public final class ExchangeCommand implements CommandExecutor, TabCompleter {
                 }
             }
             case "список", "list" -> {
-                List<Order> all = plugin.service().browse(fun.arbuzikland.exchange.model.Filter.ALL,
-                        fun.arbuzikland.exchange.model.SortMode.NEWEST);
+                List<Order> all = new ArrayList<>();
+                for (fun.arbuzikland.exchange.model.Filter f : fun.arbuzikland.exchange.model.Filter.values()) {
+                    all.addAll(plugin.service().browse(f, fun.arbuzikland.exchange.model.SortMode.NEWEST));
+                }
                 plugin.send(sender, "<#B8A6CC>Заявок: " + all.size());
                 for (Order o : all.subList(0, Math.min(20, all.size()))) {
                     plugin.send(sender, "<#7C6C90>#" + o.id() + " <#FFC46B>" + o.ownerName() + "</#FFC46B> "
@@ -92,7 +104,7 @@ public final class ExchangeCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : List.of("мои", "создать")) {
+            for (String s : List.of("ломтики", "монеты", "мои", "создать")) {
                 if (s.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     out.add(s);
                 }
