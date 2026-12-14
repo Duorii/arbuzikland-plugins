@@ -1,0 +1,19 @@
+type = "EMERALD_ORE"
+alias = "arbuzik-ore"
+description = "Обычный приват"
+restrict_obtaining = false
+
+[region]
+x_radius = 12
+z_radius = 12
+y_radius = -1
+chunk_radius = -1
+flags = ["pvp deny"]
+allow_overlap_unowned_regions = false
+
+[behaviour]
+allow_use_in_crafting = true
+prevent_silk_touch = false
+
+[player]
+prevent_ps_get = true
