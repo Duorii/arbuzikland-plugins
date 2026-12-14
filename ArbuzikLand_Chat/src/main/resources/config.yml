@@ -20,11 +20,12 @@ chat:
   #   always — всем картинки; never — всем текст
   glyphs: auto
 
-  # Как выглядит строка чата. Плейсхолдеры: <icon> — картинка канала, <name> — ник (с подсказкой и
-  # кликом «написать в ЛС»), <message> — сообщение игрока
+  # Как выглядит строка чата. Плейсхолдеры: <icon> — картинка канала, <rank> — значок ранга
+  # (ArbuzikLand_Ranks; у донатных рангов — картинка и название), <name> — ник (с подсказкой и
+  # кликом «написать в ЛС», в цвете из /цвет), <message> — сообщение игрока
   format:
-    global: "<icon> <#f6efff><name></#f6efff><#9b88b0>:</#9b88b0> <#e8e0f3><message>"
-    local: "<icon> <#ffd6ec><name></#ffd6ec><#9b88b0>:</#9b88b0> <#d8cde6><message>"
+    global: "<icon> <rank><#f6efff><name></#f6efff><#9b88b0>:</#9b88b0> <#e8e0f3><message>"
+    local: "<icon> <rank><#ffd6ec><name></#ffd6ec><#9b88b0>:</#9b88b0> <#d8cde6><message>"
   # Текстовые иконки для тех, у кого нет мода
   fallback-icon:
     global: "<#7dff9a>[Г]</#7dff9a>"

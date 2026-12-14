@@ -1,0 +1,37 @@
+name: ArbuzikLand_Ranks
+version: '${version}'
+main: fun.arbuzikland.ranks.ArbuzikRanks
+api-version: '1.21'
+author: Arbuzik Land
+description: Арбузные донат-ранги на LuckPerms — косметика и удобство, без влияния на игру.
+website: https://arbuzikland.fun
+depend: [LuckPerms]
+softdepend: [Essentials]
+
+commands:
+  ranks:
+    description: Арбузные привилегии
+    usage: /<command> [админ ...]
+    aliases: [ранги, донат, donate, привилегии, привилегия]
+  grant:
+    description: Чародей дарит Воина на месяц
+    usage: /<command> <ник>
+    aliases: [подарить]
+  namecolor:
+    description: Цвет ника (с ранга Воин)
+    usage: /<command>
+    aliases: [цветник, цвет]
+
+permissions:
+  arbuzik.ranks.admin:
+    description: Выдавать и забирать ранги, перезагрузка
+    default: op
+  arbuzik.ranks.namecolor:
+    description: Выбирать цвет ника
+    default: false
+  arbuzik.ranks.grant:
+    description: /grant — подарить Воина
+    default: false
+  arbuzik.ranks.joinfull:
+    description: Заходить на заполненный сервер
+    default: op

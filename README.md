@@ -7,6 +7,8 @@ Paper/Purpur 1.21.11, Java 21, Gradle.
 | [ArbuzikLand_Chat](ArbuzikLand_Chat) | Глобальный и локальный чат с иконками-картинками, баннеры-уведомления «Arbuzik Land» по расписанию, приветствие при входе |
 | [ArbuzikLand_Auction](ArbuzikLand_Auction) | Арбузный аукцион: нарисованные меню на 54 ячейки (45 товаров на страницу), страницы, сортировка, 11 категорий, «Мои товары», «Просроченные», выбор количества при покупке |
 | [ArbuzikLand_Hud](ArbuzikLand_Hud) | Данные для арбузного HUD и TAB в моде лаунчера (пакет `arbuzik:hud`), запасной ванильный скорборд/TAB, донат-валюта «ломтики», PvP-статистика, друзья |
+| [ArbuzikLand_Ranks](ArbuzikLand_Ranks) | Донат-ранги на LuckPerms (Крестьянин → Воин → Рыцарь → Колдун → Чародей): выдача с сайта командой, меню `/донат`, значки в чате, цвет ника `/цвет`, подарок Чародея `/grant`, данные для мода |
+| [ArbuzikLand_Exchange](ArbuzikLand_Exchange) | Биржа ломтиков `/exchange`: заявки на продажу и покупку ломтиков за монеты, курс ставит игрок, комиссия 5 %, заявка живёт 12 часов |
 
 ## Сборка
 
@@ -76,3 +78,60 @@ EssentialsXChat тоже форматирует чат — его лучше у�
 Ресурсы лежат в [ArbuzikLand_Auction/resourcepack](ArbuzikLand_Auction/resourcepack) и встроены в мод лаунчера (`client-mod/src/main/resources/assets/arbuzik`),
 поэтому игрокам ничего скачивать не надо. Игрокам без мода (`visuals: auto`) плагин показывает обычные предметы.
 Перерисовать: `cd ArbuzikLand_Auction && python3 tools/gen_art.py <путь к client-mod/src/main/resources>`.
+
+## ArbuzikLand_Ranks
+
+Нужен LuckPerms (5.4+). Ранги — временные группы LuckPerms, поэтому вайп мира их не трогает.
+При запуске плагин сам создаёт группы `voin`, `rycar`, `koldun`, `charodey` (вес, наследование «каждый включает младший»,
+отображаемое имя, текстовый префикс, права из `config.yml`). Ручные права в группах не трогаются.
+
+Ранги продаются **на сайте за рубли**; сайт выдаёт их командой через RCON:
+- `ranks give <ник> <ранг> [дней]` — выдать или продлить (срок прибавляется к оставшемуся; по умолчанию `duration-days: 30`)
+- `ranks take <ник> <ранг>`, `ranks info <ник>`, `ranks reload` (право `arbuzik.ranks.admin` или консоль)
+
+Игрокам:
+- `/донат` (`/ранги`, `/привилегии`) — меню: пять рангов с перками и ценой, «Мой ранг» и срок, ссылка на сайт, цвет ника, подарок
+- `/цвет` — цвет ника в чате (с ранга Воин), 8 цветов и 2 градиента из `name-colors`
+- `/grant <ник>` — Чародей дарит другу Воина на 30 дней, 2 раза в календарный месяц (`grant` в конфиге)
+
+Перки, которые даёт сам плагин или права:
+- значок ранга перед ником в чате (ArbuzikLand_Chat 1.1.0+): картинка из шрифта `arbuzik:ranks` мода, у донатных рангов — ещё и название;
+- `/hat`, `/craft`, `/ec`, дома — права EssentialsX (`essentials.hat`, `essentials.workbench`, `essentials.enderchest`,
+  `essentials.sethome.multiple.<ранг>`). Число домов задаётся в EssentialsX `config.yml`:
+  ```yaml
+  sethome-multiple:
+    default: 2
+    voin: 3
+    rycar: 4
+    charodey: 5
+  ```
+- кастомный приват (изумрудный блок) — право `arbuzik.claims.craft` у Воина (плагин ArbuzikLand_Claims);
+- Чародей заходит на заполненный сервер (`arbuzik.ranks.joinfull`);
+- `arbuzik.style.*` — походка, частицы, переливающийся префикс, круг чар; рисует мод по пакету `arbuzik:ranks`.
+
+Плагин кладёт ранг в PersistentDataContainer игрока (`arbuzikland:rank`, `rank_name`, `rank_glyph`, `rank_color`, `name_color`) —
+так чат и другие плагины видят ранг без зависимости от этого плагина. Моду уходит пакет `arbuzik:ranks`
+(VarInt длина + UTF-8 JSON, как `arbuzik:hud`):
+```json
+{"v":1,"players":{"Арбузик":{"rank":"voin","name":"Воин","glyph":"sword","color":"#7FC8FF","nameColor":"#FF5A6E","styles":["walk"]}}}
+```
+База `plugins/ArbuzikLand_Ranks/ranks.db` (SQLite): журнал выдач, подарки Чародеев (лимит проверяется в базе одной операцией),
+цвета ников, сообщения тем, кто был не в сети. Рисунки меню: `cd ArbuzikLand_Ranks && python3 tools/gen_art.py <client-mod/src/main/resources>`.
+
+## ArbuzikLand_Exchange
+
+Нужны Vault + EssentialsX (монеты) и PlayerPoints (ломтики).
+
+- `/exchange` (`/биржа`, `/обмен`) — окно как у аукциона: 45 заявок на страницу, сортировка по дате и цене, фильтр «продают / покупают»,
+  «Мои заявки», «Создать заявку», курс (лучшие цены), кошелёк. `/биржа создать`, `/биржа мои`, `/биржа перезагрузить` (админ).
+- Заявка на **продажу**: ломтики сразу уходят в заявку. Заявка на **покупку**: в заявку откладываются монеты (количество × курс).
+  Курс (монет за 1 ломтик) игрок ставит сам. Брать можно частями: кнопки −64…+64, «Макс» или число в чат.
+- Комиссия `fee-percent: 5` — монетами с того, кто продаёт ломтики; сгорает.
+- Заявка живёт `order-duration-hours: 12`, у игрока до 5 заявок. Снял или истёк срок — всё возвращается автору, даже если он не в сети;
+  о сделках, пока его не было, он узнает при входе.
+- Всё в памяти и в главном потоке (одну заявку нельзя «съесть» дважды), база `plugins/ArbuzikLand_Exchange/exchange.db` пишется в своём потоке;
+  в ней же история сделок.
+
+Рисунки: шрифт `arbuzik:exchange` (фоны окон) и кнопки `arbuzik:exchange/*`, общие кнопки — из аукциона.
+Перерисовать: `cd ArbuzikLand_Exchange && python3 tools/gen_art.py <client-mod/src/main/resources>`.
+Сборка без jitpack/rosewooddev: `gradle build -Pstubs=<папка с Vault.jar и PlayerPoints.jar>`.
