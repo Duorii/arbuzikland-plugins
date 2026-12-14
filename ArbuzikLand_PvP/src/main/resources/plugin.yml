@@ -1,0 +1,25 @@
+name: ArbuzikLand_PvP
+version: '${version}'
+main: fun.arbuzikland.pvp.ArbuzikPvP
+api-version: '1.21'
+author: Arbuzik Land
+description: Личный PvP-режим, защита новичков, режим боя и «тело» сбежавшего из боя.
+website: https://arbuzikland.fun
+softdepend: [WorldGuard, Essentials]
+
+commands:
+  pvp:
+    description: Включить или выключить PvP
+    usage: /<command> [on|off]
+    aliases: [пвп]
+
+permissions:
+  arbuzik.pvp.use:
+    description: Переключать свой PvP
+    default: true
+  arbuzik.pvp.bypass:
+    description: Команды в режиме боя и вход в мирные зоны
+    default: false
+  arbuzik.pvp.admin:
+    description: /pvp admin — управлять PvP других игроков, перезагрузка
+    default: op

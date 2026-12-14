@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")
@@ -26,11 +26,20 @@ repositories {
     }
 }
 
+// -PlocalLibs=/путь/к/папке/с/jar — собрать без доступа к maven.enginehub.org и Modrinth
+// (WorldGuard, WorldEdit и ProtectionStones берутся из plugins/ тестового сервера).
+val localLibs = providers.gradleProperty("localLibs").orNull
+
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-    compileOnly("com.sk89q.worldguard:worldguard-core:7.0.16") { isTransitive = false }
-    compileOnly("com.sk89q.worldedit:worldedit-core:7.3.19") { isTransitive = false }
-    compileOnly("maven.modrinth:protectionstones:2.10.6") { isTransitive = false }
+    if (localLibs != null) {
+        compileOnly(fileTree(localLibs) { include("worldguard*.jar", "worldedit*.jar", "ProtectionStones*.jar") })
+    } else {
+        compileOnly("com.sk89q.worldguard:worldguard-core:7.0.16") { isTransitive = false }
+        compileOnly("com.sk89q.worldedit:worldedit-core:7.3.19") { isTransitive = false }
+        compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.19") { isTransitive = false }
+        compileOnly("maven.modrinth:protectionstones:2.10.6") { isTransitive = false }
+    }
 }
 
 java {

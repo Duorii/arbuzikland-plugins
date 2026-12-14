@@ -1,0 +1,96 @@
+package fun.arbuzikland.exchange.gui;
+
+import fun.arbuzikland.exchange.ArbuzikExchange;
+import fun.arbuzikland.exchange.util.Text;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+
+import java.util.List;
+
+/**
+ * Меню-сетка: 5 рядов по 9 заявок (45 на страницу) и нижняя панель кнопок.
+ *
+ * <pre>
+ *  0 .. 44                        заявки
+ * 45 46 47 48 49 50 51 52 53     ◀  сорт  фильтр  мои  обновить  курс  создать  кошелёк  ▶
+ * </pre>
+ */
+public abstract class GridMenu<T> extends Menu {
+
+    public static final int PER_PAGE = 45;
+    public static final int PREV = 45;
+    public static final int NEXT = 53;
+
+    protected int page;
+
+    protected GridMenu(ArbuzikExchange plugin, Player viewer, int page) {
+        super(plugin, viewer);
+        this.page = page;
+    }
+
+    @Override
+    protected Background background() {
+        return Background.GRID;
+    }
+
+    protected abstract List<T> entries();
+
+    protected abstract void drawEntry(int slot, T entry);
+
+    protected abstract void drawEmpty();
+
+    protected abstract void drawBar(int page, int pages, int total);
+
+    protected void pageChanged(int page) {}
+
+    @Override
+    protected final void draw() {
+        List<T> all = entries();
+        int pages = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
+        if (page >= pages) {
+            page = pages - 1;
+        }
+        if (page < 0) {
+            page = 0;
+        }
+        int from = page * PER_PAGE;
+        int to = Math.min(all.size(), from + PER_PAGE);
+        for (int i = from; i < to; i++) {
+            drawEntry(i - from, all.get(i));
+        }
+        if (all.isEmpty()) {
+            drawEmpty();
+        }
+
+        final int pageCount = pages;
+        if (page > 0) {
+            set(PREV, Items.button(fancy, Icon.PREV, Items.title("Назад"),
+                    List.of(Text.kv("Страница", (page) + " из " + pageCount, Text.CREAM),
+                            Text.hint("ЛКМ", "листать"), Text.hint("Shift+ЛКМ", "в начало"))),
+                    t -> {
+                        page = t.isShiftClick() ? 0 : page - 1;
+                        turned();
+                    });
+        } else {
+            set(PREV, Items.button(fancy, Icon.PREV_OFF, Items.title("Это первая страница", Text.DIM), List.of()));
+        }
+        if (page < pages - 1) {
+            set(NEXT, Items.button(fancy, Icon.NEXT, Items.title("Дальше"),
+                    List.of(Text.kv("Страница", (page + 2) + " из " + pageCount, Text.CREAM),
+                            Text.hint("ЛКМ", "листать"), Text.hint("Shift+ЛКМ", "в конец"))),
+                    t -> {
+                        page = t.isShiftClick() ? pageCount - 1 : page + 1;
+                        turned();
+                    });
+        } else {
+            set(NEXT, Items.button(fancy, Icon.NEXT_OFF, Items.title("Это последняя страница", Text.DIM), List.of()));
+        }
+        drawBar(page, pages, all.size());
+    }
+
+    private void turned() {
+        pageChanged(page);
+        plugin.sound(viewer, Sound.ITEM_BOOK_PAGE_TURN, 1.1f);
+        refresh();
+    }
+}
