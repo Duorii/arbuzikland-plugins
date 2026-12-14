@@ -322,21 +322,23 @@ public final class FishingService {
         }
         if (rnd.nextBoolean() && plugin.economy().ready()) {
             long coins = rnd.nextLong(s.treasureMin(), s.treasureMax() + 1L);
-            plugin.economy().deposit(p, coins);
-            p.sendMessage(Component.text()
-                    .append(Component.text("✦ На крючке сундучок! ", Text.LAMP))
-                    .append(Component.text("Внутри " + Text.coins(coins) + ".", Text.COIN))
-                    .build());
-        } else {
-            Gear[] baits = {Gear.BAIT_WORM, Gear.BAIT_GRASSHOPPER, Gear.BAIT_FIREFLY, Gear.BAIT_MELON, Gear.BAIT_SHRIMP};
-            Gear g = baits[rnd.nextInt(baits.length)];
-            int n = rnd.nextInt(4, 13);
-            give(p, GearItems.gear(g, n, plugin.models()));
-            p.sendMessage(Component.text()
-                    .append(Component.text("✦ На крючке сундучок! ", Text.LAMP))
-                    .append(Component.text("Внутри: " + g.title() + " ×" + n + ".", Text.CREAM))
-                    .build());
+            if (plugin.economy().deposit(p, coins)) {
+                p.sendMessage(Component.text()
+                        .append(Component.text("✦ На крючке сундучок! ", Text.LAMP))
+                        .append(Component.text("Внутри " + Text.coins(coins) + ".", Text.COIN))
+                        .build());
+                plugin.sound(p, Sound.BLOCK_CHEST_OPEN, 1.4f);
+                return;
+            }
         }
+        Gear[] baits = {Gear.BAIT_WORM, Gear.BAIT_GRASSHOPPER, Gear.BAIT_FIREFLY, Gear.BAIT_MELON, Gear.BAIT_SHRIMP};
+        Gear g = baits[rnd.nextInt(baits.length)];
+        int n = rnd.nextInt(4, 13);
+        give(p, GearItems.gear(g, n, plugin.models()));
+        p.sendMessage(Component.text()
+                .append(Component.text("✦ На крючке сундучок! ", Text.LAMP))
+                .append(Component.text("Внутри: " + g.title() + " ×" + n + ".", Text.CREAM))
+                .build());
         plugin.sound(p, Sound.BLOCK_CHEST_OPEN, 1.4f);
     }
 

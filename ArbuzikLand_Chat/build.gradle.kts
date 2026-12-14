@@ -6,6 +6,7 @@ group = "fun.arbuzikland"
 version = "1.0.0"
 
 repositories {
+    maven("https://repo1.maven.org/maven2/")
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
 }
