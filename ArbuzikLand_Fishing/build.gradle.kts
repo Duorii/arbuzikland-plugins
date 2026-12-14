@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.0.0"
+version = "1.0.1"
 
 repositories {
     // Fallback mirror for Maven Central in case the primary endpoint is temporarily unavailable.

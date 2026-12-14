@@ -102,6 +102,7 @@ public final class FishingListener implements Listener {
     }
 
     private void cast(Player p, FishHook hook) {
+        biteWater.remove(p.getUniqueId());
         ItemStack rod = rodInHand(p);
         RodData data = RodData.of(rod);
         Profile prof = plugin.profile(p);
@@ -126,11 +127,12 @@ public final class FishingListener implements Listener {
 
     private void caught(PlayerFishEvent e, Player p, FishHook hook) {
         e.setCancelled(true);
+        Water w = biteWater.remove(p.getUniqueId());
         ItemStack rod = rodInHand(p);
         if (rod == null) {
+            hook.remove();
             return;
         }
-        Water w = biteWater.remove(p.getUniqueId());
         if (w == null) {
             w = Water.at(hook.getLocation().getBlock(), plugin.settings().caveDepthY());
         }
