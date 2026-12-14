@@ -1,0 +1,20 @@
+name: ArbuzikLand_Claims
+version: '${version}'
+main: fun.arbuzikland.claims.ArbuzikClaims
+api-version: '1.21'
+depend: [WorldGuard, ProtectionStones]
+softdepend: [LuckPerms]
+commands:
+  privat:
+    aliases: [приват]
+    description: Управление приватом, в котором вы стоите
+    permission: arbuzik.claims.menu
+permissions:
+  arbuzik.claims.menu:
+    default: true
+  arbuzik.claims.craft:
+    description: Крафт большого привата
+    default: op
+  protectionstones.limit.5:
+    description: До пяти приватов на игрока
+    default: true

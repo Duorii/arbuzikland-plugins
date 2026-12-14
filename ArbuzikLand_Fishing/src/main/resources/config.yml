@@ -1,0 +1,118 @@
+# ArbuzikLand_Fishing — арбузная рыбалка.
+# Рыба — в fish.yml. После правки: /рыбалка админ перезагрузить
+
+# Рисованные меню и текстуры рыб из мода arbuzik-client:
+#   auto   — только тем, у кого есть мод (он слушает каналы arbuzik:*)
+#   always — всем (если ресурспак раздаётся сервером)
+#   never  — всем обычные предметы
+visuals: auto
+
+# Цена средней особи по редкости (если у рыбы в fish.yml не задано price).
+# Итоговая цена = цена × (0,5 … 1,5 по весу особи) × бонус навыка «Торговец».
+prices:
+  common: 8
+  uncommon: 20
+  rare: 60
+  epic: 180
+  legendary: 800
+# Трофей — особь из верхних 5 % по весу: +25 % к цене и отметка в описании.
+trophy-bonus: 0.25
+
+# Ниже этой высоты и без неба над поплавком — «Пещерные озёра».
+cave-depth-y: 40
+
+# Время ожидания поклёвки (тики). Снасти, навыки и чары сокращают его.
+bite:
+  min-wait-ticks: 120
+  max-wait-ticks: 500
+
+# Подсечка: зелёная зона падает вниз, ПКМ (можно держать) поднимает её.
+# Пока рыба в зоне — шкала улова растёт, вне зоны — падает. Пустая шкала = рыба сорвалась.
+fight:
+  enabled: true
+  start-progress: 0.30
+  gain: 0.014          # прирост шкалы за тик, когда рыба в зоне
+  loss: 0.010          # потеря за тик вне зоны (× сложность редкости, − хватка)
+  push: 0.030          # толчок зоны вверх за один ПКМ (держишь ПКМ — толчки идут сами)
+  gravity: 0.0045      # тяга зоны вниз за тик
+  zone: 0.26           # ширина зоны (доля шкалы), снасти расширяют
+  max-seconds: 45
+
+announce:
+  legendary: true      # легендарная рыба — объявление в чате всем
+  epic: false
+  record: true         # новый рекорд сервера по виду (для редких и выше)
+
+# Клад «Арбузного везения» (и небольшой базовый шанс без чар).
+treasure:
+  base-chance: 0.008
+  coins-min: 40
+  coins-max: 260
+
+# Червяки находятся, когда копаешь траву/землю лопатой или рукой.
+worms:
+  chance: 0.035
+
+# Опыт рыбалки за улов (множитель) и сброс навыков.
+levels:
+  xp-multiplier: 1.0
+skills:
+  reset-cost: 1000
+
+# Лавка рыбака: цена в монетах. 0 — не продаётся (только из данжей).
+shop:
+  float_cork: 150
+  float_melon: 600
+  float_glow: 1800
+  line_thread: 120
+  line_silk: 700
+  line_spider: 2000
+  line_netherite: 0
+  hook_copper: 100
+  hook_iron: 500
+  hook_gold: 1400
+  hook_diamond: 0
+  # приманки — цена за пачку из 16
+  bait_worm: 40
+  bait_bread: 30
+  bait_grasshopper: 90
+  bait_firefly: 160
+  bait_melon: 220
+  bait_shrimp: 260
+  bait_magic: 900
+
+# Книги рыбацких зачарований (и редкие снасти) лежат только в сундуках данжей.
+# Ключ — часть названия таблицы добычи (chests/<...>), значение — шанс положить книгу в сундук.
+dungeon-loot:
+  chance:
+    simple_dungeon: 0.35
+    abandoned_mineshaft: 0.12
+    shipwreck: 0.25
+    buried_treasure: 0.45
+    underwater_ruin: 0.25
+    ancient_city: 0.40
+    trial_chambers: 0.20
+    stronghold: 0.25
+    desert_pyramid: 0.15
+    jungle_temple: 0.25
+    woodland_mansion: 0.35
+    pillager_outpost: 0.12
+    ruined_portal: 0.08
+    end_city_treasure: 0.30
+    bastion: 0.20
+  # шанс, что вместо книги будет редкая снасть (незеритовая леска / алмазный крючок / волшебная наживка)
+  rare-gear-chance: 0.25
+
+tournament:
+  enabled: true
+  timezone: Europe/Warsaw
+  every-hours: 3
+  # сдвиг от полуночи: 60 → турниры в 01:00, 04:00, 07:00 … (не пересекаются с рестартами в 00:00 и 12:00)
+  offset-minutes: 60
+  duration-minutes: 20
+  # total_weight — общий вес улова, biggest — самая тяжёлая рыба, count — количество рыб
+  mode: total_weight
+  min-players: 2
+  announce-before-minutes: [5, 1]
+  prizes: [2000, 1000, 500]
+  participation: 50

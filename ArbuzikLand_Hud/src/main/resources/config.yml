@@ -44,8 +44,21 @@ groups:
   helper:
     display: "<#8ecae6>Хелпер"
     order: 70
+  # донат-ранги ArbuzikLand_Ranks (группы LuckPerms)
+  charodey:
+    display: "<#FF5A6E>Чародей"
+    order: 40
+  koldun:
+    display: "<#C08CFF>Колдун"
+    order: 30
+  rycar:
+    display: "<#FFC46B>Рыцарь"
+    order: 20
+  voin:
+    display: "<#7FC8FF>Воин"
+    order: 10
   default:
-    display: "<#7bd88f>Арбузёнок"
+    display: "<#9BD77A>Крестьянин"
     order: 0
 
 scoreboard:
