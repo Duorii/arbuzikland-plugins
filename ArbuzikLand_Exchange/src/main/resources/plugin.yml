@@ -1,0 +1,23 @@
+name: ArbuzikLand_Exchange
+version: '${version}'
+main: fun.arbuzikland.exchange.ArbuzikExchange
+api-version: '1.21'
+author: Arbuzik Land
+description: Биржа ломтиков — игроки меняют монеты на ломтики друг с другом.
+website: https://arbuzikland.fun
+depend: [Vault, PlayerPoints]
+softdepend: [Essentials]
+
+commands:
+  exchange:
+    description: Биржа ломтиков
+    usage: /<command> [мои|создать]
+    aliases: [биржа, echange, обмен, ex, ломтикбиржа]
+
+permissions:
+  arbuzik.exchange.use:
+    description: Пользоваться биржей
+    default: true
+  arbuzik.exchange.admin:
+    description: Снимать чужие заявки, перезагружать настройки
+    default: op
