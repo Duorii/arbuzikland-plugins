@@ -196,7 +196,8 @@ public final class ChatListener implements Listener {
                         Placeholder.unparsed("radius", String.valueOf((int) st.localRadius())))));
             }
             String name = source.getName();
-            Component nameC = Component.text(name);
+            Component colored = RankBadge.coloredName(source);
+            Component nameC = colored != null ? colored : Component.text(name);
             if (!st.hoverName().isBlank()) {
                 nameC = nameC.hoverEvent(HoverEvent.showText(plugin.parse(st.hoverName(), false, Placeholder.unparsed("player", name))));
             }
@@ -205,9 +206,14 @@ public final class ChatListener implements Listener {
             }
             // <icon> без аргумента — картинка канала; <icon:имя> — картинка по имени (его разбирает ArbuzikChat.icons)
             String fmt = (global ? st.formatGlobal() : st.formatLocal()).replace("<icon>", "<channel_icon>");
+            // значок ранга (ArbuzikLand_Ranks); в старых конфигах без <rank> ставим его перед ником
+            if (!fmt.contains("<rank>")) {
+                fmt = fmt.replaceFirst("<channel_icon> ", "<channel_icon> <rank>");
+            }
             Component line = plugin.parse(fmt, glyphs,
                     Placeholder.component("channel_icon", icon),
                     Placeholder.component("name", nameC),
+                    Placeholder.component("rank", RankBadge.of(source, glyphs)),
                     Placeholder.component("message", highlight(message, viewer, st)));
 
             if (!global && viewer instanceof Player p && !p.getUniqueId().equals(source.getUniqueId())

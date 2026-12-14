@@ -1,0 +1,138 @@
+# ArbuzikLand_Ranks — арбузные привилегии. Ранги хранятся в LuckPerms (временные группы),
+# поэтому вайп мира их не трогает. Покупка — на сайте за рубли.
+#
+# Главное правило Arbuzik Land: донат НЕ влияет на выживание. Только красота и удобство.
+
+# Сколько дней даёт одна покупка ранга. Повторная покупка ПРОДЛЕВАЕТ срок.
+duration-days: 30
+
+# Создать/обновить группы LuckPerms при запуске (вес, наследование, права из perms ниже).
+# Права, которые вы добавили в группы руками, не трогаются — мы только добавляем недостающие.
+setup-luckperms: true
+
+# Часовой пояс для «2 раза в месяц» у /grant и для дат в сообщениях.
+timezone: Europe/Moscow
+
+# Ранги снизу вверх. Каждый включает всё, что есть у предыдущих (наследование групп LuckPerms).
+# Ранги продаются на сайте за рубли; сайт выдаёт их командой (через RCON):
+#   ranks give <ник> <ранг> [дней]      — выдать/продлить (по умолчанию duration-days)
+#   id      — имя группы LuckPerms (латиницей)
+#   name    — как видят игроки
+#   glyph   — значок в префиксе (рисунок в моде): sprout, sword, shield, scroll, rune
+#   color   — цвет названия
+#   price   — цена на сайте в рублях за duration-days (только для меню; 0 — не продаётся)
+#   weight  — вес группы LuckPerms (выше = главнее)
+#   homes   — сколько домов (через EssentialsX: essentials.sethome.multiple.<id>, см. README)
+#   perms   — права, которые получает группа
+#   perks   — строки для меню (описание привилегии)
+ranks:
+  krestyanin:
+    name: Крестьянин
+    default: true          # это группа default в LuckPerms, её не продают
+    glyph: sprout
+    color: "#9BD77A"
+    price: 0
+    weight: 0
+    homes: 2
+    perms: []
+    perks:
+      - "Все механики сервера и тема Esc-меню"
+      - "5 приватов на изумрудной руде"
+      - "2 дома"
+  voin:
+    name: Воин
+    glyph: sword
+    color: "#7FC8FF"
+    price: 99
+    weight: 10
+    homes: 3
+    perms:
+      - essentials.hat
+      - essentials.sethome.multiple.voin
+      - arbuzik.ranks.namecolor
+      - arbuzik.claims.craft
+      - arbuzik.style.walk
+    perks:
+      - "Значок-меч в чате, TAB и над головой"
+      - "Кастомный приват: изумрудный блок, в 2 раза больше"
+      - "Цвет ника на выбор: /цвет"
+      - "/hat — надеть блок на голову"
+      - "Своя походка"
+      - "3 дома"
+  rycar:
+    name: Рыцарь
+    glyph: shield
+    color: "#FFC46B"
+    price: 189
+    weight: 20
+    homes: 4
+    perms:
+      - essentials.workbench
+      - essentials.sethome.multiple.rycar
+      - arbuzik.style.trail
+    perks:
+      - "Значок-щит"
+      - "Частицы за спиной"
+      - "/craft — верстак в кармане"
+      - "4 дома"
+  koldun:
+    name: Колдун
+    glyph: scroll
+    color: "#C08CFF"
+    price: 279
+    weight: 30
+    homes: 4
+    perms:
+      - essentials.enderchest
+      - arbuzik.style.animated
+    perks:
+      - "Значок-свиток, префикс переливается"
+      - "/ec — эндер-сундук в кармане"
+  charodey:
+    name: Чародей
+    glyph: rune
+    color: "#FF5A6E"
+    price: 499
+    weight: 40
+    homes: 5
+    perms:
+      - essentials.sethome.multiple.charodey
+      - arbuzik.ranks.grant
+      - arbuzik.ranks.joinfull
+      - arbuzik.music.use
+      - arbuzik.style.circle
+    perks:
+      - "Значок-руна"
+      - "Круг чар под ногами"
+      - "Свои пластинки: /music"
+      - "/grant — подарить Воина на месяц (2 раза в месяц)"
+      - "Вход на заполненный сервер"
+      - "5 домов"
+
+# Где купить ранг (кнопка в меню /донат).
+shop-url: "https://arbuzikland.fun/donate"
+
+# /grant: какой ранг дарит Чародей, на сколько дней и сколько раз в календарный месяц.
+grant:
+  rank: voin
+  days: 30
+  per-month: 2
+
+# Цвета ника для /цвет (MiniMessage-цвет или градиент).
+name-colors:
+  melon: { name: "Арбузный", value: "#FF5A6E" }
+  rind: { name: "Корочка", value: "#5FD08A" }
+  lamp: { name: "Лампа", value: "#FFC46B" }
+  sky: { name: "Небо", value: "#7FC8FF" }
+  plum: { name: "Слива", value: "#C08CFF" }
+  cream: { name: "Сливки", value: "#FFF1E2" }
+  sunset: { name: "Закат", value: "gradient:#FF5A6E:#FFC46B" }
+  mint: { name: "Мята", value: "gradient:#5FD08A:#7FC8FF" }
+
+# За сколько дней до конца ранга напоминать при входе.
+remind-days: 3
+
+# Рисованные меню (ресурсы в моде arbuzik-client): auto | always | never
+visuals: auto
+sounds: true
+prefix: "<#FF5A6E>Ранги <#7C6C90>» <reset>"
