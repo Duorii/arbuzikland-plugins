@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [ArbuzikLand_Hud, ArbuzikLand_Auction, ArbuzikLand_Chat, ArbuzikLand_Exchange]
+        plugin: [ArbuzikLand_Hud, ArbuzikLand_Auction, ArbuzikLand_Chat, ArbuzikLand_Ranks, ArbuzikLand_Exchange]
     defaults:
       run:
         working-directory: ${{ matrix.plugin }}
@@ -28,7 +28,7 @@ jobs:
       - name: gradle build
         run: |
           set -o pipefail
-          gradle build --no-daemon 2>&1 | tee build.log || {
+          gradle build --no-daemon --refresh-dependencies 2>&1 | tee build.log || {
             # ошибки компиляции — в аннотации, чтобы их было видно без скачивания логов
             grep -E '^/.*\.java:[0-9]+: error:' build.log | head -40 | while IFS= read -r line; do
               file=$(echo "$line" | cut -d: -f1 | sed "s#^$GITHUB_WORKSPACE/##")
