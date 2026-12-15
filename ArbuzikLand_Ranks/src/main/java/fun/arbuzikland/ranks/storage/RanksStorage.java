@@ -98,6 +98,28 @@ public final class RanksStorage {
                         text TEXT NOT NULL,
                         at INTEGER NOT NULL
                     )""");
+            // заказы с сайта (номер транзакции Tebex): повтор той же команды не выдаст дважды,
+            // а невыполнимые заказы помечаются refund — их деньги надо вернуть
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS orders (
+                        order_id TEXT PRIMARY KEY,
+                        kind TEXT NOT NULL,
+                        nick TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        note TEXT,
+                        at INTEGER NOT NULL
+                    )""");
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS transfers (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        from_uuid TEXT NOT NULL,
+                        from_name TEXT NOT NULL,
+                        to_uuid TEXT NOT NULL,
+                        to_name TEXT NOT NULL,
+                        at INTEGER NOT NULL
+                    )""");
+            st.execute("CREATE INDEX IF NOT EXISTS transfers_from ON transfers(from_uuid)");
+            st.execute("CREATE INDEX IF NOT EXISTS transfers_to ON transfers(to_uuid)");
         }
     }
 
@@ -220,6 +242,93 @@ public final class RanksStorage {
                     "INSERT INTO prefs(uuid, name_color) VALUES (?,?) ON CONFLICT(uuid) DO UPDATE SET name_color=excluded.name_color")) {
                 ps.setString(1, uuid.toString());
                 ps.setString(2, color);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    // ---------- заказы с сайта ----------
+
+    public record OrderRow(String order, String kind, String nick, String status, String note, long at) {}
+
+    /**
+     * Занять номер заказа. false — такой заказ уже был (Tebex прислал команду повторно),
+     * кроме заказа со статусом error: его можно повторить, когда починят причину.
+     */
+    public CompletableFuture<Boolean> claimOrder(String order, String kind, String nick) {
+        return async(c -> {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM orders WHERE order_id=? AND status='error'")) {
+                ps.setString(1, order);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT OR IGNORE INTO orders(order_id, kind, nick, status, at) VALUES (?,?,?,'pending',?)")) {
+                ps.setString(1, order);
+                ps.setString(2, kind);
+                ps.setString(3, nick);
+                ps.setLong(4, System.currentTimeMillis());
+                return ps.executeUpdate() == 1;
+            }
+        });
+    }
+
+    /** Итог заказа: done, refund (выполнить нельзя — вернуть деньги) или error (сбой, можно повторить). */
+    public CompletableFuture<Void> finishOrder(String order, String status, String note) {
+        return async(c -> {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE orders SET status=?, note=? WHERE order_id=?")) {
+                ps.setString(1, status);
+                ps.setString(2, note);
+                ps.setString(3, order);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    public CompletableFuture<List<OrderRow>> orders(String status, int limit) {
+        return async(c -> {
+            List<OrderRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT order_id, kind, nick, status, note, at FROM orders WHERE status=? ORDER BY at DESC LIMIT ?")) {
+                ps.setString(1, status);
+                ps.setInt(2, limit);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        out.add(new OrderRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                                rs.getString(5), rs.getLong(6)));
+                    }
+                }
+            }
+            return out;
+        });
+    }
+
+    // ---------- перенос ранга на другой ник ----------
+
+    /** Когда ранг этого игрока последний раз переносили (он отдавал или получал). 0 — ни разу. */
+    public CompletableFuture<Long> lastTransfer(UUID uuid) {
+        return async(c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT MAX(at) FROM transfers WHERE from_uuid=? OR to_uuid=?")) {
+                ps.setString(1, uuid.toString());
+                ps.setString(2, uuid.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getLong(1) : 0L;
+                }
+            }
+        });
+    }
+
+    public CompletableFuture<Void> logTransfer(UUID from, String fromName, UUID to, String toName) {
+        return async(c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO transfers(from_uuid, from_name, to_uuid, to_name, at) VALUES (?,?,?,?,?)")) {
+                ps.setString(1, from.toString());
+                ps.setString(2, fromName);
+                ps.setString(3, to.toString());
+                ps.setString(4, toName);
+                ps.setLong(5, System.currentTimeMillis());
                 ps.executeUpdate();
             }
             return null;

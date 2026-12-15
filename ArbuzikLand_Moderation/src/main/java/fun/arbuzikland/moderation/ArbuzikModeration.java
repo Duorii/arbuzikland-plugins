@@ -38,6 +38,7 @@ public final class ArbuzikModeration extends JavaPlugin {
     private PunishService punish;
     private CheckService checks;
     private SpecService spec;
+    private fun.arbuzikland.moderation.service.BuyoutService buyouts;
 
     @Override
     public void onEnable() {
@@ -57,6 +58,7 @@ public final class ArbuzikModeration extends JavaPlugin {
         punish = new PunishService(this, storage, loaded);
         checks = new CheckService(this, storage, loaded.maxCheckId());
         spec = new SpecService(this);
+        buyouts = new fun.arbuzikland.moderation.service.BuyoutService(this);
 
         getServer().getPluginManager().registerEvents(new GuardListener(this), this);
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
@@ -111,6 +113,7 @@ public final class ArbuzikModeration extends JavaPlugin {
     public PunishService punish() { return punish; }
     public CheckService checks() { return checks; }
     public SpecService spec() { return spec; }
+    public fun.arbuzikland.moderation.service.BuyoutService buyouts() { return buyouts; }
 
     // ---------- для других плагинов ----------
 

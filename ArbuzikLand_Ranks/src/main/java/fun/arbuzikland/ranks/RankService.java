@@ -235,7 +235,7 @@ public final class RankService {
 
     /**
      * Выдать или продлить ранг (покупка на сайте, админ, донат-кейс). Срок прибавляется к оставшемуся.
-     * Будущее завершается в главном потоке.
+     * {@code days <= 0} — навсегда. Будущее завершается в главном потоке.
      */
     public CompletableFuture<GiveResult> give(String name, Rank rank, int days, String source, String by) {
         CompletableFuture<GiveResult> out = new CompletableFuture<>();
@@ -247,7 +247,10 @@ public final class RankService {
             if (uuid == null) {
                 return CompletableFuture.completedFuture(GiveResult.UNKNOWN_PLAYER);
             }
-            return luck.giveTemp(uuid, rank, Duration.ofDays(days)).thenApply(v -> {
+            CompletableFuture<Void> op = days > 0
+                    ? luck.giveTemp(uuid, rank, Duration.ofDays(days))
+                    : luck.giveForever(uuid, rank);
+            return op.thenApply(v -> {
                 plugin.storage().logHistory(uuid, name, rank.id(), days, source, by);
                 Bukkit.getScheduler().runTask(plugin, () -> afterGive(uuid, rank, days, source, by));
                 return GiveResult.OK;
@@ -264,7 +267,7 @@ public final class RankService {
     }
 
     private void afterGive(UUID uuid, Rank rank, int days, String source, String by) {
-        String what = "<" + rank.hex() + ">" + rank.name() + "</" + rank.hex() + "> на " + days + " " + Text.plural(days, "день", "дня", "дней");
+        String what = "<" + rank.hex() + ">" + rank.name() + "</" + rank.hex() + "> " + term(days);
         String text = switch (source) {
             case "grant" -> "<#FFC46B>" + by + " подарил тебе ранг " + what + "! Не забудь сказать спасибо :)";
             case "case" -> "<#5FD08A>Из донат-кейса выпал ранг " + what + "!";
@@ -284,6 +287,11 @@ public final class RankService {
         } else {
             plugin.storage().notice(uuid, text);
         }
+    }
+
+    /** «на 30 дней» или «навсегда». */
+    public static String term(int days) {
+        return days > 0 ? "на " + days + " " + Text.plural(days, "день", "дня", "дней") : "навсегда";
     }
 
     public CompletableFuture<Boolean> take(String name, Rank rank) {

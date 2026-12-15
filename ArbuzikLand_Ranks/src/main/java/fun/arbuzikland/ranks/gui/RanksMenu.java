@@ -75,8 +75,10 @@ public final class RanksMenu extends Menu {
         set(31, Items.button(fancy, Icon.SHOP, Items.title("Купить или продлить", Text.RIND),
                 List.of(Text.gray("Ранги продаются на сайте:"),
                         Text.line(st.shopUrl().replaceFirst("^https?://", ""), Text.LAMP),
-                        Text.gray("Ранг придёт в игру сам за пару секунд,"),
-                        Text.gray("повторная покупка продлевает срок."),
+                        Text.gray("Месяц, 3 месяца со скидкой 15%"),
+                        Text.gray("или навсегда (цена за 3 месяца)."),
+                        Text.gray("Повышение — доплата только разницы."),
+                        Text.gray("Ранг придёт в игру сам за пару секунд."),
                         Component.empty(),
                         Text.hint("ЛКМ", "получить ссылку в чат"))), t -> {
             click();

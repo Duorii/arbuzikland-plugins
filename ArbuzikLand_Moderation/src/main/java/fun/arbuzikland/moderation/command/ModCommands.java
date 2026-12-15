@@ -390,6 +390,33 @@ public final class ModCommands implements CommandExecutor, TabCompleter {
     // ---------------------------------------------------------------- /moderation
 
     private void admin(CommandSender s, String[] a) {
+        if (a.length > 0 && a[0].equalsIgnoreCase("buyout")) {
+            // moderation buyout <ник> <ban|mute> [заказ] — разбан/размут, купленный на сайте (команда от Tebex)
+            if (a.length < 3 || !(a[2].equalsIgnoreCase("ban") || a[2].equalsIgnoreCase("mute"))) {
+                plugin.send(s, "<#B8A6CC>/moderation buyout <ник> <ban|mute> [заказ] — снять наказание, купленное на сайте");
+                return;
+            }
+            String order = a.length > 3 && a[3].matches("[A-Za-z0-9_-]{1,64}") ? a[3] : null;
+            plugin.buyouts().buy(s, a[1], a[2].equalsIgnoreCase("ban") ? PunishType.BAN : PunishType.MUTE, order);
+            return;
+        }
+        if (a.length > 0 && a[0].equalsIgnoreCase("buyouts")) {
+            String status = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "refund";
+            plugin.storage().buyouts(status, 15).whenComplete((list, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
+                if (err != null || list.isEmpty()) {
+                    plugin.send(s, err != null ? "<#FF6B6B>База недоступна." : "<#5FD08A>Выкупов со статусом " + status + " нет.");
+                    return;
+                }
+                plugin.send(s, "<#FFC46B>Выкупы (" + status + "), сезон сейчас " + plugin.buyouts().season() + ":");
+                for (var b : list) {
+                    s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>" + Text.escape(Text.date(b.at())) + " · "
+                            + Text.escape(b.order() == null ? "без заказа" : b.order()) + " · " + Text.escape(b.targetName()) + " · "
+                            + b.type().toLowerCase(Locale.ROOT) + (b.punishmentId() > 0 ? " #" + b.punishmentId() : "")
+                            + "</#FFF1E2> <#B8A6CC>— " + Text.escape(b.note() == null ? "" : b.note())));
+                }
+            }));
+            return;
+        }
         if (a.length > 0 && a[0].equalsIgnoreCase("reload")) {
             plugin.reloadSettings();
             plugin.send(s, "<#5FD08A>Настройки перечитаны: " + plugin.settings().rules().size() + " пунктов правил, "
@@ -454,7 +481,11 @@ public final class ModCommands implements CommandExecutor, TabCompleter {
             }
             case "moderation" -> {
                 if (a.length == 1) {
-                    out.add("reload");
+                    out.addAll(List.of("reload", "buyout", "buyouts"));
+                } else if (a.length == 2 && a[0].equalsIgnoreCase("buyout")) {
+                    players(out);
+                } else if (a.length == 3 && a[0].equalsIgnoreCase("buyout")) {
+                    out.addAll(List.of("ban", "mute"));
                 }
             }
             default -> { }

@@ -2,6 +2,7 @@ package fun.arbuzikland.ranks.command;
 
 import fun.arbuzikland.ranks.ArbuzikRanks;
 import fun.arbuzikland.ranks.RankService;
+import fun.arbuzikland.ranks.ShopService;
 import fun.arbuzikland.ranks.gui.RanksMenu;
 import fun.arbuzikland.ranks.util.Rank;
 import fun.arbuzikland.ranks.util.Role;
@@ -20,7 +21,10 @@ import java.util.Locale;
 /**
  * /ранги — меню привилегий. Для админа и консоли (сайт выдаёт ранги через RCON):
  * <pre>
- * ranks give &lt;ник&gt; &lt;ранг&gt; [дней]   выдать или продлить (срок прибавляется)
+ * ranks give &lt;ник&gt; &lt;ранг&gt; [дней|forever] [заказ]   выдать или продлить (срок прибавляется)
+ * ranks upgrade &lt;ник&gt; &lt;из&gt; &lt;в&gt; &lt;month|forever&gt; [заказ]   повышение с доплатой
+ * ranks transfer &lt;старый&gt; &lt;новый&gt; [заказ]   перенос ранга на другой ник
+ * ranks orders [статус]               заказы с сайта (refund — вернуть деньги)
  * ranks take &lt;ник&gt; &lt;ранг&gt;          забрать
  * ranks info &lt;ник&gt;                  ранг и срок
  * ranks reload                       перечитать config.yml
@@ -56,6 +60,9 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
             case "give", "выдать" -> give(sender, args);
             case "take", "забрать" -> take(sender, args);
             case "info", "инфо" -> info(sender, args);
+            case "upgrade", "повысить" -> upgrade(sender, args);
+            case "transfer", "перенести" -> transfer(sender, args);
+            case "orders", "заказы" -> orders(sender, args);
             case "role", "роль" -> role(sender, args, true);
             case "unrole", "снятьроль" -> role(sender, args, false);
             case "reload", "перезагрузить" -> {
@@ -69,7 +76,10 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
 
     private void help(CommandSender s) {
         plugin.send(s, "<#FFC46B>Команды рангов:");
-        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks give <ник> <ранг> [дней]</#FFF1E2> — выдать или продлить"));
+        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks give <ник> <ранг> [дней|forever] [заказ]</#FFF1E2> — выдать или продлить"));
+        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks upgrade <ник> <из> <в> <month|forever> [заказ]</#FFF1E2> — повышение с доплатой"));
+        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks transfer <старый ник> <новый ник> [заказ]</#FFF1E2> — перенос ранга"));
+        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks orders [refund|error|done]</#FFF1E2> — заказы с сайта"));
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks take <ник> <ранг></#FFF1E2> — забрать"));
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks info <ник></#FFF1E2> — ранг и срок"));
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks role <ник> <роль></#FFF1E2> — выдать роль (" + roleNames() + ")"));
@@ -79,7 +89,7 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
 
     private void give(CommandSender s, String[] args) {
         if (args.length < 3) {
-            plugin.send(s, "<#FFC46B>Так: <#FFF1E2>ranks give <ник> <ранг> [дней]");
+            plugin.send(s, "<#FFC46B>Так: <#FFF1E2>ranks give <ник> <ранг> [дней|forever] [заказ]");
             return;
         }
         Rank r = plugin.settings().rank(args[2]);
@@ -87,30 +97,89 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
             plugin.send(s, "<#FF6B6B>Нет такого ранга: " + args[2] + ". Есть: " + names());
             return;
         }
-        int days = plugin.settings().durationDays();
-        if (args.length >= 4) {
-            try {
-                days = Integer.parseInt(args[3]);
-            } catch (NumberFormatException e) {
-                plugin.send(s, "<#FF6B6B>Дни — это число.");
-                return;
-            }
-            if (days < 1 || days > 3650) {
-                plugin.send(s, "<#FF6B6B>Дней — от 1 до 3650.");
-                return;
-            }
+        Integer days = ShopService.parseDays(args.length >= 4 ? args[3] : null, plugin.settings().durationDays());
+        if (days == null) {
+            plugin.send(s, "<#FF6B6B>Срок — число дней от 1 до 3650 или forever (навсегда).");
+            return;
         }
         final int d = days;
         String name = args[1];
+        String order = ShopService.cleanOrder(args.length >= 5 ? args[4] : null);
         String by = s instanceof Player p ? p.getName() : "Сайт";
-        plugin.service().give(name, r, d, s instanceof Player ? "admin" : "site", by).thenAccept(res -> {
-            switch (res) {
-                case OK -> plugin.send(s, "<#5FD08A>Выдано: " + name + " — <" + r.hex() + ">" + r.name() + "</" + r.hex() + "> на " + d + " дн.");
-                case UNKNOWN_PLAYER -> plugin.send(s, "<#FF6B6B>Игрок " + name + " ни разу не заходил на сервер.");
-                case NOT_FOR_SALE -> plugin.send(s, "<#FF6B6B>Этот ранг выдать нельзя.");
-                case FAILED -> plugin.send(s, "<#FF6B6B>LuckPerms не смог выдать ранг, подробности в консоли.");
+        String source = s instanceof Player ? "admin" : "site";
+        plugin.shop().order(order, "give " + r.id() + " " + (d > 0 ? d + "d" : "forever"), name,
+                () -> plugin.service().give(name, r, d, source, by).thenApply(res -> switch (res) {
+                    case OK -> ShopService.Outcome.done("выдано: " + name + " — " + r.name() + " " + RankService.term(d));
+                    case UNKNOWN_PLAYER -> ShopService.Outcome.refuse("игрок " + name + " ни разу не заходил на сервер");
+                    case NOT_FOR_SALE -> ShopService.Outcome.refuse("этот ранг выдать нельзя");
+                    case FAILED -> ShopService.Outcome.error("LuckPerms не смог выдать ранг, подробности в консоли");
+                })).thenAccept(o -> report(s, o));
+    }
+
+    /** ranks upgrade <ник> <из> <в> <month|forever> [заказ] — повышение с доплатой разницы (сайт). */
+    private void upgrade(CommandSender s, String[] args) {
+        if (args.length < 5) {
+            plugin.send(s, "<#FFC46B>Так: <#FFF1E2>ranks upgrade <ник> <из ранга> <в ранг> <month|forever> [заказ]");
+            return;
+        }
+        Rank from = plugin.settings().rank(args[2]);
+        Rank to = plugin.settings().rank(args[3]);
+        if (from == null || to == null) {
+            plugin.send(s, "<#FF6B6B>Не знаю ранг: " + (from == null ? args[2] : args[3]) + ". Есть: " + names());
+            return;
+        }
+        String term = args[4].toLowerCase(Locale.ROOT);
+        boolean forever = term.equals("forever") || term.equals("навсегда");
+        if (!forever && !term.equals("month") && !term.equals("месяц")) {
+            plugin.send(s, "<#FF6B6B>Срок повышения — month или forever.");
+            return;
+        }
+        String order = ShopService.cleanOrder(args.length >= 6 ? args[5] : null);
+        String name = args[1];
+        plugin.shop().order(order, "upgrade " + from.id() + "→" + to.id() + (forever ? " forever" : " month"), name,
+                () -> plugin.shop().upgrade(name, from, to, forever)).thenAccept(o -> report(s, o));
+    }
+
+    /** ranks transfer <старый ник> <новый ник> [заказ] — перенос ранга (сайт). */
+    private void transfer(CommandSender s, String[] args) {
+        if (args.length < 3) {
+            plugin.send(s, "<#FFC46B>Так: <#FFF1E2>ranks transfer <старый ник> <новый ник> [заказ]");
+            return;
+        }
+        String order = ShopService.cleanOrder(args.length >= 4 ? args[3] : null);
+        plugin.shop().order(order, "transfer → " + args[2], args[1],
+                () -> plugin.shop().transfer(args[1], args[2])).thenAccept(o -> report(s, o));
+    }
+
+    /** ranks orders [refund|error|done] — последние заказы с сайта (по умолчанию те, где надо вернуть деньги). */
+    private void orders(CommandSender s, String[] args) {
+        String status = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "refund";
+        plugin.storage().orders(status, 15).whenComplete((list, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
+            if (err != null) {
+                plugin.send(s, "<#FF6B6B>База рангов недоступна.");
+                return;
             }
-        });
+            if (list.isEmpty()) {
+                plugin.send(s, "<#5FD08A>Заказов со статусом " + status + " нет.");
+                return;
+            }
+            plugin.send(s, "<#FFC46B>Заказы (" + status + "), новые сверху:");
+            java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("dd.MM HH:mm");
+            for (var o : list) {
+                s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>" + f.format(java.time.Instant.ofEpochMilli(o.at()).atZone(plugin.settings().zone()))
+                        + " · " + esc(o.order()) + " · " + esc(o.kind()) + " · " + esc(o.nick()) + "</#FFF1E2>"
+                        + (o.note() == null ? "" : " <#B8A6CC>— " + esc(o.note()))));
+            }
+        }));
+    }
+
+    private static String esc(String v) {
+        return v == null ? "" : v.replace("<", "‹");
+    }
+
+    private void report(CommandSender s, ShopService.Outcome o) {
+        plugin.send(s, (o.ok() ? "<#5FD08A>" : "<#FF6B6B>") + (o.ok() ? "" : o.refund() ? "Не выполнено (вернуть деньги): " : "Сбой: ")
+                + esc(o.message()));
     }
 
     private void take(CommandSender s, String[] args) {
@@ -205,7 +274,7 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
             return out;
         }
         if (args.length == 1) {
-            for (String o : List.of("give", "take", "info", "role", "unrole", "reload")) {
+            for (String o : List.of("give", "upgrade", "transfer", "orders", "take", "info", "role", "unrole", "reload")) {
                 if (o.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     out.add(o);
                 }
@@ -229,7 +298,19 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
                 }
             }
         } else if (args.length == 4) {
-            out.add(String.valueOf(plugin.settings().durationDays()));
+            if (args[0].equalsIgnoreCase("upgrade")) {
+                for (Rank r : plugin.settings().ranks()) {
+                    if (!r.isDefault()) {
+                        out.add(r.id());
+                    }
+                }
+            } else {
+                out.add(String.valueOf(plugin.settings().durationDays()));
+                out.add("forever");
+            }
+        } else if (args.length == 5 && args[0].equalsIgnoreCase("upgrade")) {
+            out.add("month");
+            out.add("forever");
         }
         return out;
     }
