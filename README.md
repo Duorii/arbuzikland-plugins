@@ -10,6 +10,7 @@ Paper/Purpur 1.21.11, Java 21, Gradle.
 | [ArbuzikLand_Exchange](ArbuzikLand_Exchange) | Биржа ломтиков `/exchange` (`/биржа`): игроки меняют монеты на ломтики друг с другом по своему курсу, заявки «продаю»/«покупаю», эскроу, комиссия 5%, заявка до 12 ч, нарисованные меню, SQLite |
 | [ArbuzikLand_Hud](ArbuzikLand_Hud) | Данные для арбузного HUD и TAB в моде лаунчера (пакет `arbuzik:hud`), запасной ванильный скорборд/TAB, донат-валюта «ломтики», PvP-статистика, друзья |
 | [ArbuzikLand_Ranks](ArbuzikLand_Ranks) | Донат-ранги на LuckPerms (Крестьянин → Воин → Рыцарь → Колдун → Чародей): выдача с сайта командой, меню `/донат`, значки в чате, цвет ника `/цвет`, подарок Чародея `/grant`, данные для мода |
+| [ArbuzikLand_Menu](ArbuzikLand_Menu) | Меню навигации `/menu` (`/меню`): рисованное главное меню сервера — аукцион, биржа, рыбалка, приват, PvP, привилегии, друзья, спавн, сайт. Кнопки задаются в `config.yml` |
 | [ArbuzikLand_Moderation](ArbuzikLand_Moderation) | Модерация: проверка на читы (заморозка, окно с кодом AnyDesk или признанием, таймер, журнал), слежка `/spec` в ванише, `/ban` и `/mute` через меню по пунктам правил с лестницей сроков, роли Админ/Модер/Хелпер, SQLite |
 
 ## Сборка
@@ -147,6 +148,23 @@ EssentialsXChat тоже форматирует чат — его лучше у�
 Рисунки: `python3 tools/gen_art.py <arbuzikland_launcher>/client-mod/src/main/resources` — копирует в мод только свои
 файлы (`exchange*`). Скрины: `tools/preview_screens.py out.json` → gametest `ExchangeScreenshots` (env `ARBUZIK_EXCHANGE`).
 Сборка без jitpack/rosewooddev: `gradle build -PlocalLibs=<папка с Vault.jar и PlayerPoints.jar>`.
+
+## ArbuzikLand_Menu
+
+Главное меню сервера `/menu` (`/меню`, `/навигация`, `/nav`). Без обязательных зависимостей: монеты (Vault) и ломтики
+(PlayerPoints) читаются, если они есть, ранг — из PDC игрока (`arbuzikland:rank_name`, его пишет ArbuzikLand_Ranks).
+
+- Одно окно: карточка игрока (голова, ранг, монеты, ломтики, онлайн) и 9 разделов сеткой 3×3:
+  аукцион, биржа, рыбалка / приват, PvP, привилегии / друзья, спавн, сайт. Статистики тут нет — она в Esc-меню мода.
+- `/menu reload` — перечитать `config.yml` (`arbuzik.menu.admin`).
+
+Кнопки в `config.yml`: ячейка, рисунок (`icon`), предмет без мода (`material`), название и описание (MiniMessage с
+`<player> <coins> <slices> <online> <rank>`), действия ЛКМ/ПКМ: `command:ah`, `url:https://…`, `close`.
+`requires-plugin` — если плагина нет на сервере, кнопка серая «Скоро»; `permission` — прячет кнопку без права.
+
+Рисунки: `python3 tools/gen_art.py <arbuzikland_launcher>/client-mod/src/main/resources` — фон окна (шрифт `arbuzik:menu`)
+и кнопки `arbuzik:menu/*`, копирует в мод только свои файлы. Скрины: `tools/preview_screens.py out.json` → gametest
+`AuctionScreenshots` (env `ARBUZIK_AUCTION=out.json`).
 
 ## ArbuzikLand_Moderation
 

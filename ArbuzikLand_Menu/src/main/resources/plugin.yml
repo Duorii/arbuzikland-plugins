@@ -1,0 +1,22 @@
+name: ArbuzikLand_Menu
+version: '${version}'
+main: fun.arbuzikland.menu.ArbuzikMenu
+api-version: '1.21'
+author: Arbuzik Land
+description: Арбузное меню-навигатор /menu — все места и плагины сервера в одном окне.
+website: https://arbuzikland.fun
+softdepend: [Vault, PlayerPoints, Essentials, ArbuzikLand_Core, ArbuzikLand_Ranks]
+
+commands:
+  menu:
+    description: Арбузное меню навигации
+    usage: /<command> [reload]
+    aliases: [меню, навигация, nav, хаб]
+
+permissions:
+  arbuzik.menu.use:
+    description: Открывать меню навигации
+    default: true
+  arbuzik.menu.admin:
+    description: /menu reload — перечитать config.yml
+    default: op
