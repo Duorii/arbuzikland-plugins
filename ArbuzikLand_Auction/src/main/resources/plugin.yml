@@ -6,7 +6,7 @@ author: Arbuzik Land
 description: Арбузный аукцион с нарисованными меню.
 website: https://arbuzikland.fun
 depend: [Vault]
-softdepend: [Essentials]
+softdepend: [Essentials, ArbuzikLand_Core]
 
 commands:
   auction:

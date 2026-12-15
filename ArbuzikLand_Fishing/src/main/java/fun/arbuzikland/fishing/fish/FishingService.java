@@ -1,5 +1,6 @@
 package fun.arbuzikland.fishing.fish;
 
+import fun.arbuzikland.fishing.util.CoreLink;
 import fun.arbuzikland.fishing.ArbuzikFishing;
 import fun.arbuzikland.fishing.model.CollectionEntry;
 import fun.arbuzikland.fishing.model.FishRecord;
@@ -163,6 +164,8 @@ public final class FishingService {
         // профиль и опыт
         int before = prof.level();
         prof.caught(prof.caught() + 1);
+        CoreLink.stat(p.getUniqueId(), "fishing.caught", 1);
+        CoreLink.record(p.getUniqueId(), "fishing.best_grams", Math.round(f.weight() * 1000));
         prof.totalWeight(prof.totalWeight() + f.weight());
         if (f.type().rarity() == Rarity.LEGENDARY) {
             prof.legendaries(prof.legendaries() + 1);
@@ -322,7 +325,7 @@ public final class FishingService {
         }
         if (rnd.nextBoolean() && plugin.economy().ready()) {
             long coins = rnd.nextLong(s.treasureMin(), s.treasureMax() + 1L);
-            if (plugin.economy().deposit(p, coins)) {
+            if (plugin.economy().deposit(p, coins, "рыбалка: сундучок на крючке")) {
                 p.sendMessage(Component.text()
                         .append(Component.text("✦ На крючке сундучок! ", Text.LAMP))
                         .append(Component.text("Внутри " + Text.coins(coins) + ".", Text.COIN))
@@ -400,7 +403,7 @@ public final class FishingService {
         for (int i : taken) {
             p.getInventory().setItem(i, null);
         }
-        if (!plugin.economy().deposit(p, sum)) {
+        if (!plugin.economy().deposit(p, sum, "рыбалка: продажа улова")) {
             // вернуть всё, как было
             for (int i : taken) {
                 p.getInventory().setItem(i, contents[i]);
@@ -412,6 +415,7 @@ public final class FishingService {
         prof.earned(prof.earned() + sum);
         plugin.storage().saveProfile(prof);
         plugin.storage().logSale(p.getUniqueId(), count, sum);
+        CoreLink.stat(p.getUniqueId(), "fishing.earned", sum);
         return new Sale(count, sum);
     }
 }

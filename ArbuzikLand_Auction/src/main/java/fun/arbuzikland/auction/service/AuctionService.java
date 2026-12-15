@@ -1,5 +1,6 @@
 package fun.arbuzikland.auction.service;
 
+import fun.arbuzikland.auction.util.CoreLink;
 import fun.arbuzikland.auction.ArbuzikAuction;
 import fun.arbuzikland.auction.model.Category;
 import fun.arbuzikland.auction.model.Lot;
@@ -228,15 +229,15 @@ public final class AuctionService {
         if (Inventories.space(buyer, sample) < qty) {
             return BuyResult.NO_SPACE;
         }
-        if (!plugin.economy().withdraw(buyer, total)) {
+        if (!plugin.economy().withdraw(buyer, total, "аукцион: покупка лота " + lot.id())) {
             return BuyResult.ECONOMY_ERROR;
         }
         long tax = (long) Math.floor(total * cfg().saleTaxPercent() / 100.0);
         long income = total - tax;
         OfflinePlayer seller = Bukkit.getOfflinePlayer(lot.seller());
-        if (!plugin.economy().deposit(seller, income)) {
+        if (!plugin.economy().deposit(seller, income, "аукцион: продажа лота " + lot.id())) {
             // продавцу не начислилось — возвращаем деньги покупателю, лот не трогаем
-            plugin.economy().deposit(buyer, total);
+            plugin.economy().deposit(buyer, total, "аукцион: возврат за лот " + lot.id());
             plugin.getLogger().warning("Не удалось начислить " + income + " продавцу " + lot.sellerName() + ", покупка отменена");
             return BuyResult.ECONOMY_ERROR;
         }
@@ -255,6 +256,9 @@ public final class AuctionService {
             plugin.send(buyer, "<#FFC46B>Не всё влезло в инвентарь: " + Text.pieces(notFit) + " ждут тебя в «Просроченных».");
         }
         storage.logSale(lot.id(), lot.seller(), buyer.getUniqueId(), buyer.getName(), sample.getType().name(), qty, total, tax);
+        CoreLink.stat(lot.seller(), "auction.sold", qty);
+        CoreLink.stat(lot.seller(), "auction.earned", income);
+        CoreLink.stat(buyer.getUniqueId(), "auction.bought", qty);
 
         Component name = itemName(sample);
         plugin.send(buyer, "<#5FD08A>Куплено: <#FFF1E2><item></#FFF1E2> ×" + Text.num(qty)

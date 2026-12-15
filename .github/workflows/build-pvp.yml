@@ -3,9 +3,9 @@ name: build ArbuzikLand_PvP
 on:
   push:
     branches: [main]
-    paths: ['ArbuzikLand_PvP/**', '.github/workflows/build-pvp.yml']
+    paths: ['ArbuzikLand_PvP/**', 'ArbuzikLand_Core/**', '.github/workflows/build-pvp.yml']
   pull_request:
-    paths: ['ArbuzikLand_PvP/**', '.github/workflows/build-pvp.yml']
+    paths: ['ArbuzikLand_PvP/**', 'ArbuzikLand_Core/**', '.github/workflows/build-pvp.yml']
   workflow_dispatch:
 
 jobs:

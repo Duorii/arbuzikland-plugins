@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")
@@ -29,6 +29,7 @@ val localLibs = providers.gradleProperty("localLibs").orNull
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+    compileOnly("fun.arbuzikland:arbuzikland-api")
     if (localLibs != null) {
         compileOnly(fileTree(localLibs) { include("worldguard*.jar", "worldedit*.jar") })
     } else {

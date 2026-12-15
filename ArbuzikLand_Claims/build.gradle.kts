@@ -32,6 +32,7 @@ val localLibs = providers.gradleProperty("localLibs").orNull
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+    compileOnly("fun.arbuzikland:arbuzikland-api")
     if (localLibs != null) {
         compileOnly(fileTree(localLibs) { include("worldguard*.jar", "worldedit*.jar", "ProtectionStones*.jar") })
     } else {

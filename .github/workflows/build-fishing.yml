@@ -3,9 +3,9 @@ name: build ArbuzikLand_Fishing
 on:
   push:
     branches: [main]
-    paths: ['ArbuzikLand_Fishing/**', '.github/workflows/build-fishing.yml']
+    paths: ['ArbuzikLand_Fishing/**', 'ArbuzikLand_Core/**', '.github/workflows/build-fishing.yml']
   pull_request:
-    paths: ['ArbuzikLand_Fishing/**', '.github/workflows/build-fishing.yml']
+    paths: ['ArbuzikLand_Fishing/**', 'ArbuzikLand_Core/**', '.github/workflows/build-fishing.yml']
   workflow_dispatch:
 
 jobs:
