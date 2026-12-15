@@ -1,0 +1,114 @@
+name: ArbuzikLand_Moderation
+version: '${version}'
+main: fun.arbuzikland.moderation.ArbuzikModeration
+api-version: '1.21'
+author: Arbuzik Land
+description: Проверки на читы, слежка /spec, баны и муты по пунктам правил.
+website: https://arbuzikland.fun
+softdepend: [LuckPerms, Essentials, ArbuzikLand_Chat, ArbuzikLand_Core]
+
+commands:
+  check:
+    description: Проверка игрока на читы
+    usage: /<command> <ник> | clean|stop|time|pause|take <ник> | list | log [ник|#номер]
+    aliases: [проверка, checkcheat]
+    permission: arbuzik.mod.check
+  cs:
+    description: Написать игроку на проверке
+    usage: /<command> <ник> <текст>
+    permission: arbuzik.mod.check
+  spec:
+    description: Слежка за игроком в ванише
+    usage: /<command> [ник]
+    aliases: [слежка, watch]
+    permission: arbuzik.mod.spec
+  ban:
+    description: Забанить по пункту правил
+    usage: /<command> <ник> [пункт] [срок] [заметка]
+    aliases: [бан, tempban]
+    permission: arbuzik.mod.ban
+  mute:
+    description: Замутить по пункту правил
+    usage: /<command> <ник> [пункт] [срок] [заметка]
+    aliases: [мут, tempmute]
+    permission: arbuzik.mod.mute
+  kick:
+    description: Кикнуть игрока
+    usage: /<command> <ник> [причина]
+    aliases: [кик]
+    permission: arbuzik.mod.kick
+  unban:
+    description: Снять бан
+    usage: /<command> <ник> [причина]
+    aliases: [разбан, pardon]
+    permission: arbuzik.mod.unban
+  unmute:
+    description: Снять мут
+    usage: /<command> <ник> [причина]
+    aliases: [размут]
+    permission: arbuzik.mod.unmute
+  history:
+    description: История наказаний игрока
+    usage: /<command> <ник>
+    aliases: [наказания, punishments]
+    permission: arbuzik.mod.history
+  moderation:
+    description: Настройки модерации
+    usage: /<command> [reload]
+    aliases: [mod]
+    permission: arbuzik.mod.reload
+
+permissions:
+  arbuzik.mod.helper:
+    description: Хелпер — мут (до предела роли), кик, история, уведомления
+    default: false
+    children:
+      arbuzik.mod.mute: true
+      arbuzik.mod.unmute: true
+      arbuzik.mod.kick: true
+      arbuzik.mod.history: true
+      arbuzik.mod.notify: true
+  arbuzik.mod.moder:
+    description: Модер — всё хелпера + бан, проверки на читы, слежка
+    default: false
+    children:
+      arbuzik.mod.helper: true
+      arbuzik.mod.ban: true
+      arbuzik.mod.unban: true
+      arbuzik.mod.check: true
+      arbuzik.mod.check.spy: true
+      arbuzik.mod.spec: true
+      arbuzik.mod.vanish.see: true
+  arbuzik.mod.admin:
+    description: Админ — всё модера + навсегда, снятие чужих наказаний, настройки
+    default: op
+    children:
+      arbuzik.mod.moder: true
+      arbuzik.mod.reload: true
+  arbuzik.mod.mute:
+    default: false
+  arbuzik.mod.unmute:
+    default: false
+  arbuzik.mod.kick:
+    default: false
+  arbuzik.mod.history:
+    default: false
+  arbuzik.mod.notify:
+    description: Видеть, кого и за что наказали, с подробностями
+    default: false
+  arbuzik.mod.ban:
+    default: false
+  arbuzik.mod.unban:
+    default: false
+  arbuzik.mod.check:
+    default: false
+  arbuzik.mod.check.spy:
+    description: Видеть переписку на чужих проверках
+    default: false
+  arbuzik.mod.spec:
+    default: false
+  arbuzik.mod.vanish.see:
+    description: Видеть модераторов в ванише
+    default: false
+  arbuzik.mod.reload:
+    default: false
