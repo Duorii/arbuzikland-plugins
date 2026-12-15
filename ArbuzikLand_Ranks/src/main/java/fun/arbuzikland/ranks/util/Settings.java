@@ -14,6 +14,7 @@ import java.util.Map;
 /** Настройки из config.yml, прочитанные один раз (и при /ранги админ перезагрузить). */
 public record Settings(
         List<Rank> ranks,
+        List<Role> roles,
         int durationDays,
         boolean setupLuckPerms,
         ZoneId zone,
@@ -70,6 +71,20 @@ public record Settings(
         for (int i = 0; i < ranks.size(); i++) {
             indexed.add(ranks.get(i).withIndex(i));
         }
+        List<Role> roles = new ArrayList<>();
+        ConfigurationSection ro = c.getConfigurationSection("roles");
+        if (ro != null) {
+            for (String id : ro.getKeys(false)) {
+                ConfigurationSection s = ro.getConfigurationSection(id);
+                if (s == null) {
+                    continue;
+                }
+                TextColor color = TextColor.fromHexString(s.getString("color", "#FFF1E2"));
+                roles.add(new Role(id.toLowerCase(Locale.ROOT), s.getString("name", id), s.getString("glyph", id),
+                        color == null ? Text.CREAM : color, s.getInt("weight", 1000),
+                        s.getString("kind", "media"), roles.size(), s.getStringList("perms")));
+            }
+        }
         Map<String, NameColor> colors = new LinkedHashMap<>();
         ConfigurationSection cs = c.getConfigurationSection("name-colors");
         if (cs != null) {
@@ -91,6 +106,7 @@ public record Settings(
         }
         return new Settings(
                 List.copyOf(indexed),
+                List.copyOf(roles),
                 Math.max(1, c.getInt("duration-days", 30)),
                 c.getBoolean("setup-luckperms", true),
                 zone,
@@ -110,6 +126,18 @@ public record Settings(
             return null;
         }
         for (Rank r : ranks) {
+            if (r.id().equalsIgnoreCase(id) || r.name().equalsIgnoreCase(id)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    public Role role(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (Role r : roles) {
             if (r.id().equalsIgnoreCase(id) || r.name().equalsIgnoreCase(id)) {
                 return r;
             }

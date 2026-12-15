@@ -121,6 +121,75 @@ def _(d, img):
     d.point([(27, 2), (29, 5), (3, 6)], fill=FLAT(LAMP))
 
 
+# ---- роли: персонал и медиа (значки в чате и TAB, U+E015..E01A) ----
+
+@icons.add("emblem_youtube")
+def _(d, img):
+    # красная плашка с белым треугольником «смотреть»
+    d.rounded_rectangle([1, 6, 30, 26], 7, fill=(235, 45, 45, 255))
+    d.rounded_rectangle([1, 6, 30, 12], 6, fill=(255, 90, 90, 255))
+    d.rectangle([3, 11, 28, 13], fill=(235, 45, 45, 255))
+    d.polygon([(12, 10), (12, 22), (22, 16)], fill=WHITE)
+
+
+@icons.add("emblem_tiktok")
+def _(d, img):
+    # нота с голубой и розовой «тенями»
+    def note(dx, dy, col):
+        d.rectangle([16 + dx, 3 + dy, 19 + dx, 22 + dy], fill=col)
+        d.ellipse([7 + dx, 18 + dy, 19 + dx, 29 + dy], fill=col)
+        d.polygon([(19 + dx, 3 + dy), (28 + dx, 8 + dy), (28 + dx, 12 + dy), (19 + dx, 8 + dy)], fill=col)
+    d.rounded_rectangle([1, 1, 30, 30], 7, fill=(24, 22, 30, 255))
+    note(-2, -1, (37, 244, 238, 255))
+    note(2, 1, (254, 44, 85, 255))
+    note(0, 0, WHITE)
+    d.ellipse([10, 20, 16, 26], fill=(24, 22, 30, 255))
+
+
+@icons.add("emblem_twitch")
+def _(d, img):
+    # фиолетовое облачко-экран с двумя «глазками»
+    d.polygon([(4, 2), (29, 2), (29, 20), (22, 27), (16, 27), (11, 31), (11, 27), (4, 27)], fill=(145, 70, 255, 255))
+    d.polygon([(8, 6), (25, 6), (25, 18), (20, 23), (8, 23)], fill=WHITE)
+    d.rectangle([13, 10, 15, 17], fill=(145, 70, 255, 255))
+    d.rectangle([19, 10, 21, 17], fill=(145, 70, 255, 255))
+
+
+@icons.add("emblem_admin")
+def _(d, img):
+    # корона с рубинами
+    d.polygon([(3, 25), (3, 9), (10, 16), (16, 5), (22, 16), (29, 9), (29, 25)], fill=GOLD)
+    d.rectangle([3, 23, 29, 28], fill=DGOLD)
+    d.line([(4, 22), (28, 22)], fill=FLAT((255, 230, 140, 255)))
+    for x in (8, 16, 24):
+        d.ellipse([x - 3, 15, x + 3, 21], fill=(255, 60, 90, 255))
+        d.point([(x - 1, 16)], fill=FLAT(WHITE))
+    for x, y in ((3, 8), (16, 4), (29, 8)):
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 230, 140, 255))
+
+
+@icons.add("emblem_moder")
+def _(d, img):
+    # молоток судьи
+    d.polygon([(4, 27), (7, 30), (20, 17), (17, 14)], fill=BROWN)
+    d.line([(6, 28), (18, 16)], fill=FLAT((190, 125, 70, 255)))
+    d.polygon([(12, 9), (21, 0), (31, 10), (22, 19)], fill=(255, 183, 3, 255))
+    d.polygon([(15, 9), (21, 3), (28, 10), (22, 16)], fill=(255, 214, 90, 255))
+    d.line([(12, 9), (22, 19)], fill=FLAT(DGOLD), width=2)
+    d.line([(21, 0), (31, 10)], fill=FLAT(DGOLD), width=2)
+
+
+@icons.add("emblem_helper")
+def _(d, img):
+    # спасательный круг
+    d.ellipse([2, 2, 30, 30], fill=WHITE)
+    blue = (60, 150, 230, 255)
+    for a in (45, 135, 225, 315):
+        d.pieslice([2, 2, 30, 30], a - 22, a + 22, fill=blue)
+    d.ellipse([10, 10, 22, 22], fill=(0, 0, 0, 0))
+    d.arc([9, 9, 23, 23], 0, 360, fill=FLAT((40, 90, 160, 255)))
+
+
 @icons.add("my_rank")
 def _(d, img):
     d.ellipse([10, 3, 22, 15], fill=(240, 196, 160, 255))
@@ -221,13 +290,78 @@ for k, cols in SWATCHES.items():
 
 
 def add_chat_glyphs():
-    """Значки рангов для чата и TAB в том же шрифте arbuzik:ranks: U+E010..E014, высотой строчной буквы.
+    """Значки рангов для чата и TAB в том же шрифте arbuzik:ranks: U+E010..E01A (ранги, затем роли), высотой строчной буквы.
     Картинки — те же эмблемы 32×32 (в чате при GUI-масштабе 4 они пиксель в пиксель)."""
     path = f"{ROOT}/assets/arbuzik/font/ranks.json"
     data = json.load(open(path, encoding="utf-8"))
-    for k, glyph in enumerate(("sprout", "sword", "shield", "scroll", "rune")):
+    for k, glyph in enumerate(("sprout", "sword", "shield", "scroll", "rune",
+                               "youtube", "tiktok", "twitch", "admin", "moder", "helper")):
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:item/ranks/emblem_{glyph}.png",
                                   "height": 8, "ascent": 7, "chars": [chr(0xE010 + k)]})
+    json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
+
+
+# ---- плашки «значок + название» для чата, ника над головой, TAB и профиля (U+E020..E02A) ----
+# Картинка в 4 раза детальнее пикселя шрифта: высота 40 px = 10 px строки. Ширина ≤ 256 —
+# шире атлас шрифта не рисует. Названия совпадают с config.yml ArbuzikLand_Ranks.
+BADGES = [  # (значок, название, цвет)
+    ("sprout", "КРЕСТЬЯНИН", SPROUT_C), ("sword", "ВОИН", SWORD_C), ("shield", "РЫЦАРЬ", SHIELD_C),
+    ("scroll", "КОЛДУН", SCROLL_C), ("rune", "ЧАРОДЕЙ", RUNE_C),
+    ("youtube", "ЮТУБ", (255, 59, 59, 255)), ("tiktok", "ТИК-ТОК", (37, 244, 238, 255)),
+    ("twitch", "ТВИЧ", (169, 112, 255, 255)), ("admin", "АДМИН", (255, 77, 109, 255)),
+    ("moder", "МОДЕР", (255, 183, 3, 255)), ("helper", "ХЕЛПЕР", (142, 202, 230, 255)),
+]
+BADGE_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "arbuzikland_launcher",
+                          "client-mod", "src", "main", "resources", "assets", "arbuzik-client", "font", "unbounded-cyrillic.ttf")
+
+
+def badge(glyph, title, col):
+    from PIL import ImageFont
+    font_path = os.environ.get("ARBUZIK_BADGE_FONT", BADGE_FONT)
+    f = ImageFont.truetype(font_path, 19)
+    # в кириллическом подмножестве нет дефиса — берём его из латинского
+    fl = ImageFont.truetype(font_path.replace("cyrillic", "latin"), 19)
+    parts = [(ch, fl if ch in "-" else f) for ch in title]
+    tw = sum(ff.getlength(ch) for ch, ff in parts)
+    H = 40
+    W = min(256, int(44 + tw + 14))
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    dark = (24, 18, 32, 255)
+    top, bot = mix(dark, col, 0.62), mix(dark, col, 0.32)
+    # тело плашки: вертикальный градиент, светлый кант и блик сверху
+    d.rounded_rectangle([0, 1, W - 1, H - 2], 13, fill=mix(col, (255, 255, 255, 255), 0.25))
+    body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(body)
+    for y in range(H):
+        t = y / (H - 1)
+        bd.line([(0, y), (W, y)], fill=mix(top, bot, t))
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([3, 4, W - 4, H - 5], 10, fill=255)
+    img.paste(body, (0, 0), mask)
+    d.rounded_rectangle([7, 6, W - 8, 9], 2, fill=alpha((255, 255, 255, 255), 0.18))
+    # значок в тёмном кружке слева
+    d.ellipse([3, 3, 37, 37], fill=mix(dark, col, 0.18), outline=mix(col, (255, 255, 255, 255), 0.25), width=2)
+    ic = icons.items["emblem_" + glyph].convert("RGBA").resize((26, 26), Image.NEAREST)
+    img.alpha_composite(ic, (7, 7))
+    # название с тенью
+    x, y = 44, (H - 23) // 2 - 1
+    for ch, ff in parts:
+        d.text((x + 2, y + 2), ch, font=ff, fill=(10, 6, 16, 200))
+        d.text((x, y), ch, font=ff, fill=(255, 250, 244, 255))
+        x += ff.getlength(ch)
+    return img
+
+
+def add_badges():
+    path = f"{ROOT}/assets/arbuzik/font/ranks.json"
+    data = json.load(open(path, encoding="utf-8"))
+    out = f"{ROOT}/assets/arbuzik/textures/font/ranks"
+    os.makedirs(out, exist_ok=True)
+    for k, (glyph, title, col) in enumerate(BADGES):
+        badge(glyph, title, col).save(f"{out}/badge_{glyph}.png")
+        data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/badge_{glyph}.png",
+                                  "height": 10, "ascent": 8, "chars": [chr(0xE020 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
@@ -237,6 +371,7 @@ if __name__ == "__main__":
     save_backgrounds(ROOT, "ranks", [("ranks", bg_ranks()), ("colors", bg_colors())])
     save_icons(ROOT, "ranks", icons)
     add_chat_glyphs()
+    add_badges()
     save_pack(ROOT, "Arbuzik Land — привилегии", icons.items["emblem_rune"])
     if len(sys.argv) > 1:
         copy_to_mod(ROOT, sys.argv[1], ["font/ranks.json", "textures/font/ranks", "textures/item/ranks",

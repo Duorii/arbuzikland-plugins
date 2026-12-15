@@ -4,6 +4,7 @@ import fun.arbuzikland.ranks.ArbuzikRanks;
 import fun.arbuzikland.ranks.RankService;
 import fun.arbuzikland.ranks.gui.RanksMenu;
 import fun.arbuzikland.ranks.util.Rank;
+import fun.arbuzikland.ranks.util.Role;
 import fun.arbuzikland.ranks.util.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -55,6 +56,8 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
             case "give", "выдать" -> give(sender, args);
             case "take", "забрать" -> take(sender, args);
             case "info", "инфо" -> info(sender, args);
+            case "role", "роль" -> role(sender, args, true);
+            case "unrole", "снятьроль" -> role(sender, args, false);
             case "reload", "перезагрузить" -> {
                 plugin.reloadSettings();
                 plugin.send(sender, "<#5FD08A>Настройки рангов перечитаны.");
@@ -69,6 +72,8 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks give <ник> <ранг> [дней]</#FFF1E2> — выдать или продлить"));
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks take <ник> <ранг></#FFF1E2> — забрать"));
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks info <ник></#FFF1E2> — ранг и срок"));
+        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks role <ник> <роль></#FFF1E2> — выдать роль (" + roleNames() + ")"));
+        s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks unrole <ник> <роль></#FFF1E2> — снять роль"));
         s.sendMessage(Text.mm("<#7C6C90> • <#FFF1E2>ranks reload</#FFF1E2> — перечитать config.yml"));
     }
 
@@ -143,6 +148,46 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
                 }));
     }
 
+    private void role(CommandSender s, String[] args, boolean give) {
+        if (args.length < 3) {
+            plugin.send(s, "<#FFC46B>Так: <#FFF1E2>ranks " + (give ? "role" : "unrole") + " <ник> <роль></#FFF1E2> (" + roleNames() + ")");
+            return;
+        }
+        Role r = plugin.settings().role(args[2]);
+        if (r == null) {
+            plugin.send(s, "<#FF6B6B>Нет такой роли: " + args[2] + ". Есть: " + roleNames());
+            return;
+        }
+        RankService svc = plugin.service();
+        svc.resolve(args[1]).thenCompose(uuid -> {
+            if (uuid == null) {
+                return java.util.concurrent.CompletableFuture.completedFuture(false);
+            }
+            return (give ? svc.luck().giveRole(uuid, r) : svc.luck().takeRole(uuid, r)).thenApply(v -> true);
+        }).whenComplete((ok, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
+            if (err != null || ok == null || !ok) {
+                plugin.send(s, err != null ? "<#FF6B6B>LuckPerms не смог, подробности в консоли." : "<#FF6B6B>Игрок " + args[1] + " ни разу не заходил на сервер.");
+                if (err != null) {
+                    plugin.getLogger().warning("Роль " + r.id() + " для " + args[1] + ": " + err);
+                }
+                return;
+            }
+            plugin.send(s, "<#5FD08A>" + args[1] + ": роль <" + r.hex() + ">" + r.name() + "</" + r.hex() + "> " + (give ? "выдана." : "снята."));
+            Player p = Bukkit.getPlayerExact(args[1]);
+            if (p != null) {
+                svc.refresh(p, false);
+            }
+        }));
+    }
+
+    private String roleNames() {
+        List<String> out = new ArrayList<>();
+        for (Role r : plugin.settings().roles()) {
+            out.add(r.id());
+        }
+        return String.join(", ", out);
+    }
+
     private String names() {
         List<String> out = new ArrayList<>();
         for (Rank r : plugin.settings().ranks()) {
@@ -160,7 +205,7 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
             return out;
         }
         if (args.length == 1) {
-            for (String o : List.of("give", "take", "info", "reload")) {
+            for (String o : List.of("give", "take", "info", "role", "unrole", "reload")) {
                 if (o.startsWith(args[0].toLowerCase(Locale.ROOT))) {
                     out.add(o);
                 }
@@ -171,6 +216,12 @@ public final class RanksCommand implements CommandExecutor, TabCompleter {
                     out.add(p.getName());
                 }
             });
+        } else if (args.length == 3 && (args[0].equalsIgnoreCase("role") || args[0].equalsIgnoreCase("unrole"))) {
+            for (Role r : plugin.settings().roles()) {
+                if (r.id().startsWith(args[2].toLowerCase(Locale.ROOT))) {
+                    out.add(r.id());
+                }
+            }
         } else if (args.length == 3 && !args[0].toLowerCase(Locale.ROOT).startsWith("info")) {
             for (Rank r : plugin.settings().ranks()) {
                 if (!r.isDefault() && r.id().startsWith(args[2].toLowerCase(Locale.ROOT))) {
