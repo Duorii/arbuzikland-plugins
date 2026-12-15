@@ -54,7 +54,7 @@ commands:
     permission: arbuzik.mod.history
   moderation:
     description: Настройки модерации
-    usage: /<command> [reload]
+    usage: /<command> [reload | buyout <ник> <ban|mute> [заказ] | buyouts [refund|done]]
     aliases: [mod]
     permission: arbuzik.mod.reload
 

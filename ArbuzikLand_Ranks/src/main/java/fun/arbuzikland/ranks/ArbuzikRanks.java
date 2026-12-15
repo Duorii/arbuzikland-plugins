@@ -45,6 +45,7 @@ public final class ArbuzikRanks extends JavaPlugin implements Listener {
     private RanksStorage storage;
     private LuckHook luck;
     private RankService service;
+    private ShopService shop;
     private ChatPrompt prompts;
 
     @Override
@@ -66,6 +67,7 @@ public final class ArbuzikRanks extends JavaPlugin implements Listener {
         }
         luck = new LuckHook(this);
         service = new RankService(this, luck);
+        shop = new ShopService(this);
         storage.loadColors().thenAccept(colors -> Bukkit.getScheduler().runTask(this, () -> {
             service.loadColors(colors);
             Bukkit.getOnlinePlayers().forEach(p -> service.refresh(p, false));
@@ -137,6 +139,7 @@ public final class ArbuzikRanks extends JavaPlugin implements Listener {
     public Settings settings() { return settings; }
     public RanksStorage storage() { return storage; }
     public RankService service() { return service; }
+    public ShopService shop() { return shop; }
     public ChatPrompt prompts() { return prompts; }
 
     // ---------- сообщения и звуки ----------

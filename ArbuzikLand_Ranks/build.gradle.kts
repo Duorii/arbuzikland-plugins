@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.2.0"
+version = "1.4.0"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")
