@@ -2,6 +2,7 @@ package fun.arbuzikland.ranks;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import fun.arbuzikland.ranks.core.CoreLink;
 import fun.arbuzikland.ranks.hook.LuckHook;
 import fun.arbuzikland.ranks.util.Rank;
 import fun.arbuzikland.ranks.util.Role;
@@ -129,6 +130,9 @@ public final class RankService {
             pdc.set(KEY_NAME_COLOR, PersistentDataType.STRING, s().nameColors().get(color).value());
         } else {
             pdc.remove(KEY_NAME_COLOR);
+        }
+        if (before != null && before.rank() != null && r != null && before.rank().index() != r.index()) {
+            CoreLink.rankChanged(p, before.rank(), r);
         }
         if (announce && before != null && before.rank() != null && r != null && before.rank().index() != r.index()) {
             if (r.index() > before.rank().index()) {

@@ -5,7 +5,7 @@
 
 | Сервис | Интерфейс | Кто даёт |
 |---|---|---|
-| Ранги и роли | `RanksApi` (`RankInfo`, `RoleInfo`) | ArbuzikLand_Ranks *(подключается следующим шагом)* |
+| Ранги и роли | `RanksApi` (`RankInfo`, `RoleInfo`) | ArbuzikLand_Ranks |
 | Бой и личный PvP | `CombatApi` | ArbuzikLand_PvP |
 | Приваты | `ClaimsApi` (`ClaimInfo`) | ArbuzikLand_Claims |
 | Ваниш / заморозка / мут | `ModerationApi` | ArbuzikLand_Moderation *(в работе)* |

@@ -85,6 +85,7 @@ public final class ArbuzikRanks extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(prompts, this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, RankService.MOD_CHANNEL);
+        fun.arbuzikland.ranks.core.CoreLink.init(this);
 
         register("ranks", new RanksCommand(this));
         register("grant", new GrantCommand(this));
