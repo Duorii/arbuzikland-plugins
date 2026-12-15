@@ -3,7 +3,7 @@ version: '${version}'
 main: fun.arbuzikland.claims.ArbuzikClaims
 api-version: '1.21'
 depend: [WorldGuard, ProtectionStones]
-softdepend: [LuckPerms]
+softdepend: [LuckPerms, ArbuzikLand_Core]
 commands:
   privat:
     aliases: [приват]

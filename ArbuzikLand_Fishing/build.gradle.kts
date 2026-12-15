@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.0.1"
+version = "1.1.0"
 
 repositories {
     // Fallback mirror for Maven Central in case the primary endpoint is temporarily unavailable.
@@ -18,6 +18,7 @@ repositories {
 val localLibs = providers.gradleProperty("localLibs").orNull
 
 dependencies {
+    compileOnly("fun.arbuzikland:arbuzikland-api")
     if (localLibs != null) {
         compileOnly(fileTree(localLibs) { include("*.jar") })
     } else {

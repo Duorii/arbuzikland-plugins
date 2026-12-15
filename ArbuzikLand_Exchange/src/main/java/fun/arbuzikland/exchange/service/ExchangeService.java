@@ -1,5 +1,6 @@
 package fun.arbuzikland.exchange.service;
 
+import fun.arbuzikland.exchange.util.CoreLink;
 import fun.arbuzikland.exchange.ArbuzikExchange;
 import fun.arbuzikland.exchange.model.Filter;
 import fun.arbuzikland.exchange.model.Order;
@@ -303,6 +304,10 @@ public final class ExchangeService {
             recent.removeLast();
         }
         storage.insertTrade(t);
+        CoreLink.stat(tid, "exchange.deals", 1);
+        CoreLink.stat(o.owner(), "exchange.deals", 1);
+        CoreLink.stat(tid, "exchange.slices", qty);
+        CoreLink.stat(o.owner(), "exchange.slices", qty);
         plugin.sound(taker, Sound.ENTITY_PLAYER_LEVELUP, 1.6f);
         plugin.refreshOpenMenus();
         return Result.OK;

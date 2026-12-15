@@ -1,5 +1,6 @@
 package fun.arbuzikland.pvp;
 
+import fun.arbuzikland.pvp.core.CoreLink;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -69,6 +70,7 @@ public final class ArbuzikPvP extends JavaPlugin implements TabCompleter {
             cmd.setExecutor(this);
             cmd.setTabCompleter(this);
         }
+        CoreLink.init(this);
         // игроки, которые уже в сети (запуск плагина на ходу)
         for (Player p : Bukkit.getOnlinePlayers()) pvp.get(p);
 
@@ -158,6 +160,7 @@ public final class ArbuzikPvP extends JavaPlugin implements TabCompleter {
             return;
         }
         Player online = Bukkit.getPlayer(d.id);
+        boolean before = d.canFight();
         switch (args[2].toLowerCase(Locale.ROOT)) {
             case "on" -> { d.pvp = true; d.protectLeftMs = 0; }
             case "off" -> d.pvp = false;
@@ -173,8 +176,10 @@ public final class ArbuzikPvP extends JavaPlugin implements TabCompleter {
                 return;
             }
         }
+        boolean fightBefore = before;
         storage.savePlayer(d);
         storage.event(d.id, d.name, "admin_" + args[2].toLowerCase(Locale.ROOT), s.getName());
+        if (fightBefore != d.canFight()) CoreLink.pvpToggled(d.id, d.canFight(), "ADMIN");
         Text.send(s, "<cream><n></cream>: PvP <p>, защита <t>.",
                 Placeholder.unparsed("n", d.name),
                 Placeholder.parsed("p", d.pvp ? "<melon>вкл</melon>" : "<rind>выкл</rind>"),

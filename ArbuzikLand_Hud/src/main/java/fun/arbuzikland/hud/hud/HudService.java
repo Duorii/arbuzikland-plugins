@@ -1,5 +1,11 @@
 package fun.arbuzikland.hud.hud;
 
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.format.ShadowColor;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import java.util.Map;
 import fun.arbuzikland.hud.ArbuzikHud;
 import fun.arbuzikland.hud.util.Messages;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
@@ -9,11 +15,9 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -30,7 +34,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -205,6 +208,63 @@ public final class HudService {
             }
         }
         plugin.bridge().tick();
+        nametags();
+    }
+
+    // ---------------------------------------------------------------- ник над головой
+
+    private static final String TEAM_PREFIX = "arbz_";
+
+    /**
+     * Над головой: плашка ранга/роли картинкой перед ником. Делается командами скорборда
+     * (префикс команды), поэтому видна всем без отдельного пакета; картинка — шрифт мода.
+     * У каждого игрока свой скорборд (для HUD) — команды заводим в каждом.
+     */
+    private void nametags() {
+        if (!plugin.getConfig().getBoolean("nametags.enabled", true)) {
+            return;
+        }
+        java.util.Set<Scoreboard> boards = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            boards.add(p.getScoreboard());
+        }
+        Map<String, Component> prefixes = new HashMap<>();
+        for (Player t : Bukkit.getOnlinePlayers()) {
+            prefixes.put(t.getName(), nametagPrefix(t));
+        }
+        for (Scoreboard board : boards) {
+            for (org.bukkit.scoreboard.Team team : new ArrayList<>(board.getTeams())) {
+                if (team.getName().startsWith(TEAM_PREFIX) && !prefixes.containsKey(team.getName().substring(TEAM_PREFIX.length()))) {
+                    team.unregister();
+                }
+            }
+            prefixes.forEach((name, prefix) -> {
+                org.bukkit.scoreboard.Team team = board.getTeam(TEAM_PREFIX + name);
+                if (team == null) {
+                    team = board.registerNewTeam(TEAM_PREFIX + name);
+                }
+                if (!prefix.equals(team.prefix())) {
+                    team.prefix(prefix);
+                }
+                if (!team.hasEntry(name)) {
+                    team.addEntry(name);
+                }
+            });
+        }
+    }
+
+    /** Плашка над головой: картинка ранга/роли и пробел; у Крестьянина — только росток. */
+    public Component nametagPrefix(Player player) {
+        String glyph = rankIcon(player);
+        Character c = glyph == null ? null : RANK_GLYPHS.get(glyph);
+        if (c == null) {
+            return Component.empty();
+        }
+        boolean basic = "sprout".equals(glyph);
+        char ch = basic ? c : (char) (c + 0x10); // U+E020.. — плашки «значок + название»
+        return Component.text(String.valueOf(ch)).font(RANK_FONT).color(NamedTextColor.WHITE)
+                .shadowColor(ShadowColor.none())
+                .append(Component.text(" ").font(Key.key("minecraft", "default")));
     }
 
     private void animate() {
@@ -273,7 +333,7 @@ public final class HudService {
         ZonedDateTime now = ZonedDateTime.now(zone);
         return TagResolver.resolver(
                 Placeholder.unparsed("player", player.getName()),
-                Placeholder.component("rank", rank(player)),
+                Placeholder.component("rank", rankBadge(player)),
                 Placeholder.unparsed("coins", Messages.money(plugin.vault().balance(player))),
                 Placeholder.unparsed("slices", slices < 0 ? "…" : Messages.number(slices)),
                 Placeholder.unparsed("online", String.valueOf(Bukkit.getOnlinePlayers().size())),
@@ -300,7 +360,7 @@ public final class HudService {
 
     /** Место в TAB: больше — выше. */
     public int order(Player player) {
-        return groupOrder(plugin.vault().primaryGroup(player));
+        return groupOrder(rankKey(player));
     }
 
     /** У игрока стоит мод лаунчера: он сам рисует HUD и TAB, ванильные прячем. */
@@ -318,8 +378,81 @@ public final class HudService {
         }
     }
 
+    // ---- ранги и роли из ArbuzikLand_Ranks (он кладёт их в PDC игрока) ----
+    private static final NamespacedKey PDC_RANK = new NamespacedKey("arbuzikland", "rank");
+    private static final NamespacedKey PDC_RANK_GLYPH = new NamespacedKey("arbuzikland", "rank_glyph");
+    private static final NamespacedKey PDC_ROLE = new NamespacedKey("arbuzikland", "role");
+    private static final NamespacedKey PDC_ROLE_GLYPH = new NamespacedKey("arbuzikland", "role_glyph");
+    /** Картинки значков — шрифт arbuzik:ranks из мода (см. ArbuzikLand_Ranks/tools/gen_art.py). */
+    private static final Key RANK_FONT = Key.key("arbuzik", "ranks");
+    private static final Map<String, Character> RANK_GLYPHS = Map.ofEntries(
+            Map.entry("sprout", '\uE010'), Map.entry("sword", '\uE011'), Map.entry("shield", '\uE012'),
+            Map.entry("scroll", '\uE013'), Map.entry("rune", '\uE014'),
+            Map.entry("youtube", '\uE015'), Map.entry("tiktok", '\uE016'), Map.entry("twitch", '\uE017'),
+            Map.entry("admin", '\uE018'), Map.entry("moder", '\uE019'), Map.entry("helper", '\uE01A'));
+
+    /**
+     * Ключ раздела groups: роль (Админ, Ютуб…), иначе донат-ранг из ArbuzikLand_Ranks,
+     * иначе основная группа LuckPerms. Ранг по умолчанию — раздел default.
+     */
+    public String rankKey(Player player) {
+        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        ConfigurationSection groups = plugin.getConfig().getConfigurationSection("groups");
+        for (NamespacedKey k : new NamespacedKey[]{PDC_ROLE, PDC_RANK}) {
+            String id = pdc.get(k, PersistentDataType.STRING);
+            if (id != null && groups != null && groups.isConfigurationSection(id)) {
+                return id;
+            }
+        }
+        return plugin.vault().primaryGroup(player);
+    }
+
+    /** Имя картинки значка (sword, moder…) или null: роль важнее ранга, потом icon из groups. */
+    public String rankIcon(Player player) {
+        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        String g = pdc.get(PDC_ROLE_GLYPH, PersistentDataType.STRING);
+        if (g == null) {
+            g = pdc.get(PDC_RANK_GLYPH, PersistentDataType.STRING);
+        }
+        if (g == null) {
+            g = plugin.getConfig().getString("groups." + rankKey(player) + ".icon");
+        }
+        return g == null || g.isBlank() ? null : g;
+    }
+
+    /** Ранг картинкой-плашкой (значок + название) для ванильного TAB и скорборда; без значка — текстом. */
+    public Component rankBadge(Player player) {
+        String glyph = rankIcon(player);
+        Character c = glyph == null ? null : RANK_GLYPHS.get(glyph);
+        if (c == null) {
+            return rank(player);
+        }
+        return Component.text(String.valueOf((char) (c + 0x10))).font(RANK_FONT).color(NamedTextColor.WHITE)
+                .shadowColor(ShadowColor.none());
+    }
+
+    private static final NamespacedKey PDC_ROLE_NAME = new NamespacedKey("arbuzikland", "role_name");
+    private static final NamespacedKey PDC_ROLE_COLOR = new NamespacedKey("arbuzikland", "role_color");
+    private static final NamespacedKey PDC_RANK_NAME = new NamespacedKey("arbuzikland", "rank_name");
+    private static final NamespacedKey PDC_RANK_COLOR = new NamespacedKey("arbuzikland", "rank_color");
+
     public Component rank(Player player) {
-        String group = plugin.vault().primaryGroup(player);
+        // роль или донат-ранг из ArbuzikLand_Ranks — его имя и цвет важнее старого конфига
+        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        String key = rankKey(player);
+        ConfigurationSection gs = plugin.getConfig().getConfigurationSection("groups");
+        boolean configured = gs != null && gs.isConfigurationSection(key) && !"default".equals(key);
+        if (!configured) {
+            for (NamespacedKey[] k : new NamespacedKey[][]{{PDC_ROLE_NAME, PDC_ROLE_COLOR}, {PDC_RANK_NAME, PDC_RANK_COLOR}}) {
+                String name = pdc.get(k[0], PersistentDataType.STRING);
+                if (name != null) {
+                    net.kyori.adventure.text.format.TextColor col =
+                            net.kyori.adventure.text.format.TextColor.fromHexString(pdc.getOrDefault(k[1], PersistentDataType.STRING, "#FFFFFF"));
+                    return Component.text(name, col == null ? NamedTextColor.WHITE : col);
+                }
+            }
+        }
+        String group = key;
         ConfigurationSection groups = plugin.getConfig().getConfigurationSection("groups");
         if (groups != null && groups.isConfigurationSection(group)) {
             return Messages.MM.deserialize(groups.getString(group + ".display", group));

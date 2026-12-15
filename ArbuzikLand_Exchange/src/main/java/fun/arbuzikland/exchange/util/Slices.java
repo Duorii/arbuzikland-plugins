@@ -32,10 +32,12 @@ public final class Slices {
     }
 
     public boolean ready() {
+        if (CoreLink.slices()) return true;
         return bridge != null && bridge.api() != null;
     }
 
     public long balance(UUID id) {
+        if (CoreLink.slices()) return CoreLink.balance(id, true);
         try {
             return ready() ? bridge.api().look(id) : 0;
         } catch (RuntimeException e) {
@@ -47,6 +49,7 @@ public final class Slices {
         if (amount == 0) {
             return true;
         }
+        if (CoreLink.slices()) return amount > 0 && CoreLink.take(id, true, amount, CoreLink.SOURCE);
         try {
             return ready() && amount > 0 && bridge.api().look(id) >= amount && bridge.api().take(id, amount);
         } catch (RuntimeException e) {
@@ -58,6 +61,7 @@ public final class Slices {
         if (amount == 0) {
             return true;
         }
+        if (CoreLink.slices()) return amount > 0 && CoreLink.give(id, true, amount, CoreLink.SOURCE);
         try {
             return ready() && amount > 0 && bridge.api().give(id, amount);
         } catch (RuntimeException e) {

@@ -1,0 +1,21 @@
+name: ArbuzikLand_Core
+version: '${version}'
+main: fun.arbuzikland.core.ArbuzikCore
+api-version: '1.21'
+author: Arbuzik Land
+description: Общий API плагинов Арбузика — ранги, бой, приваты, кошелёк, статистика, канал к моду.
+website: https://arbuzikland.fun
+softdepend: [Vault, Essentials, PlayerPoints]
+# остальные ArbuzikLand_* грузятся после ядра (у них softdepend: [ArbuzikLand_Core])
+
+commands:
+  arbuzik:
+    description: Состояние ядра и общая статистика
+    usage: /<command> [статус|стат <ник>|топ <ключ>|перезагрузить]
+    aliases: [арбузик, core]
+    permission: arbuzik.core.admin
+
+permissions:
+  arbuzik.core.admin:
+    description: /arbuzik — состояние ядра, статистика игроков
+    default: op

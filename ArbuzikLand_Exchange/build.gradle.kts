@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -17,6 +17,7 @@ repositories {
 val localLibs = providers.gradleProperty("localLibs").orNull
 
 dependencies {
+    compileOnly("fun.arbuzikland:arbuzikland-api")
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     if (localLibs != null) {
         compileOnly(fileTree(localLibs) { include("*.jar") })

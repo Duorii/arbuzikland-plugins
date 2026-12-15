@@ -37,22 +37,36 @@ public final class Economy {
     }
 
     public boolean ready() {
-        return bridge != null;
+        return CoreLink.coins() || bridge != null;
     }
 
     public double balance(OfflinePlayer p) {
+        if (CoreLink.coins()) return CoreLink.balance(p.getUniqueId(), false);
         return bridge == null ? 0 : bridge.balance(p);
     }
 
     public boolean has(OfflinePlayer p, long amount) {
+        if (CoreLink.coins()) return amount <= 0 || CoreLink.balance(p.getUniqueId(), false) >= amount;
         return bridge != null && bridge.balance(p) + 1e-6 >= amount;
     }
 
     public boolean withdraw(OfflinePlayer p, long amount) {
+        return withdraw(p, amount, CoreLink.SOURCE);
+    }
+
+    /** reason — для журнала ядра (если ядро стоит). */
+    public boolean withdraw(OfflinePlayer p, long amount, String reason) {
+        if (CoreLink.coins()) return CoreLink.take(p.getUniqueId(), false, amount, reason);
         return bridge != null && bridge.withdraw(p, amount);
     }
 
     public boolean deposit(OfflinePlayer p, long amount) {
+        return deposit(p, amount, CoreLink.SOURCE);
+    }
+
+    /** reason — для журнала ядра (если ядро стоит). */
+    public boolean deposit(OfflinePlayer p, long amount, String reason) {
+        if (CoreLink.coins()) return CoreLink.give(p.getUniqueId(), false, amount, reason);
         return bridge != null && bridge.deposit(p, amount);
     }
 

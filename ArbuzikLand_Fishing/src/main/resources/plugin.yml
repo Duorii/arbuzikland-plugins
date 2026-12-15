@@ -6,7 +6,7 @@ author: Arbuzik Land
 description: Арбузная рыбалка — рыба по биомам, подсечка, снасти, навыки, коллекция и турниры.
 website: https://arbuzikland.fun
 depend: [Vault]
-softdepend: [Essentials]
+softdepend: [Essentials, ArbuzikLand_Core]
 
 commands:
   fishing:

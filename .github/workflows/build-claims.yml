@@ -3,9 +3,9 @@ name: build ArbuzikLand_Claims
 on:
   push:
     branches: [main]
-    paths: ['ArbuzikLand_Claims/**', '.github/workflows/build-claims.yml']
+    paths: ['ArbuzikLand_Claims/**', 'ArbuzikLand_Core/**', '.github/workflows/build-claims.yml']
   pull_request:
-    paths: ['ArbuzikLand_Claims/**', '.github/workflows/build-claims.yml']
+    paths: ['ArbuzikLand_Claims/**', 'ArbuzikLand_Core/**', '.github/workflows/build-claims.yml']
   workflow_dispatch:
 
 jobs:

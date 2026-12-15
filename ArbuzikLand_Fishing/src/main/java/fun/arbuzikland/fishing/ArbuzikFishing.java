@@ -11,6 +11,7 @@ import fun.arbuzikland.fishing.model.FishRecord;
 import fun.arbuzikland.fishing.skill.Profile;
 import fun.arbuzikland.fishing.storage.FishingStorage;
 import fun.arbuzikland.fishing.tournament.TournamentManager;
+import fun.arbuzikland.fishing.util.CoreLink;
 import fun.arbuzikland.fishing.util.Economy;
 import fun.arbuzikland.fishing.util.Keys;
 import fun.arbuzikland.fishing.util.Settings;
@@ -65,6 +66,7 @@ public final class ArbuzikFishing extends JavaPlugin {
             return;
         }
 
+        CoreLink.init(this);
         economy = new Economy(this);
         service = new FishingService(this);
         fights = new FightManager(this);
