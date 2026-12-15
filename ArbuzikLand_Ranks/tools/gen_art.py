@@ -2,7 +2,7 @@
 
 Запуск из ArbuzikLand_Ranks/:  python3 tools/gen_art.py [путь к client-mod/src/main/resources]
 Значки рангов: Крестьянин — росток, Воин — меч, Рыцарь — щит, Колдун — кристалл (id scroll), Чародей — руна.
-Значки — пиксельные 9×9 из pixel_emblems.py (читаются в чате при любом масштабе).
+Плашки и значки вырезаются из референса юзера: tools/ref_plates.py.
 """
 import json
 import math
@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from arbuz_art import *  # noqa: E402,F401,F403
-from pixel_emblems import SPRITES, ICON, H as PH, sprite, plate  # noqa: E402
+import ref_plates  # noqa: E402  # noqa: E402
 
 ROOT = "resourcepack"
 
@@ -299,17 +299,15 @@ def add_chat_glyphs():
     for k, glyph in enumerate(("sprout", "sword", "shield", "scroll", "rune",
                                "youtube", "tiktok", "twitch", "admin", "moder", "helper")):
         os.makedirs(f"{ROOT}/assets/arbuzik/textures/font/ranks", exist_ok=True)
-        ic = Image.new("RGBA", (PH, PH), (0, 0, 0, 0))
-        ic.alpha_composite(sprite(glyph), ((PH - ICON) // 2, (PH - ICON) // 2))
-        ic.save(f"{ROOT}/assets/arbuzik/textures/font/ranks/icon_{glyph}.png")
+        ref_plates.icon(glyph).save(f"{ROOT}/assets/arbuzik/textures/font/ranks/icon_{glyph}.png")
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/icon_{glyph}.png",
                                   "height": 9, "ascent": 7, "chars": [chr(0xE010 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
 # ---- плашки для чата, ника над головой, TAB и профиля (U+E020..E02A) ----
-# По референсу юзера (2026-12-15): рамка со скосами, тёмное поле, значок внутри и крупное
-# светлое название. Картинка 18 px = 9 px строки (ровно ×2). Ширина ≤ 256.
+# Вырезаны прямо из референса юзера (tools/ref/plates_reference.png, «точь-в-точь»):
+# высота 36 px = 9 px строки. Ширина ≤ 256 — шире атлас шрифта не рисует.
 BADGES = [  # (значок, название на плашке, рамка, поле) — цвета с референса юзера
     ("sprout", "КРЕСТЬЯНИН", (150, 150, 62), (66, 52, 28)),
     ("sword", "ВОИН", (196, 104, 52), (92, 48, 26)),
@@ -326,8 +324,8 @@ BADGES = [  # (значок, название на плашке, рамка, п�
 
 
 def badge(glyph, title, frame, field):
-    """Пиксельная плашка по референсу: рамка со скосами, тёмное поле, значок и название."""
-    return plate(title, frame, field, glyph)
+    """Плашка, вырезанная из референса юзера (ref_plates.py), высотой 36 px = 9 px строки."""
+    return ref_plates.plate(glyph)
 
 
 def add_badges():
@@ -343,8 +341,8 @@ def add_badges():
 
 
 # значки в меню и в чате — те же пиксельные, что в плашках
-for _g in SPRITES:
-    icons.put("emblem_" + _g, sprite(_g, 3))
+for _g in ref_plates.CELLS:
+    icons.put("emblem_" + _g, ref_plates.icon(_g))
 
 
 if __name__ == "__main__":
