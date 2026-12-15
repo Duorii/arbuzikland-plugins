@@ -116,6 +116,21 @@ public final class ModStorage {
                         event TEXT NOT NULL
                     )""");
             st.execute("CREATE INDEX IF NOT EXISTS idx_check_log ON check_log(check_id)");
+            // разбан/размут, купленный на сайте: раз за сезон; refund — выполнить нельзя, деньги вернуть
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS buyouts (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        order_id TEXT UNIQUE,
+                        target TEXT,
+                        target_name TEXT NOT NULL,
+                        type TEXT NOT NULL,
+                        punishment_id INTEGER,
+                        season TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        note TEXT,
+                        at INTEGER NOT NULL
+                    )""");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_buyouts_target ON buyouts(target, season)");
             // проверки, которые шли во время падения сервера, — закрываем
             st.execute("UPDATE checks SET result='CANCELLED', ended_at=started_at WHERE result='RUNNING'");
         }
@@ -301,6 +316,74 @@ public final class ModStorage {
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         out.add(rs.getLong(1) + "\t" + rs.getString(2) + "\t" + rs.getString(3));
+                    }
+                }
+            }
+            return out;
+        });
+    }
+
+    // ---------------------------------------------------------------- выкуп наказаний
+
+    public record BuyoutRow(String order, String targetName, String type, long punishmentId, String status, String note, long at) {}
+
+    /** Был ли уже такой заказ (повтор команды от магазина). */
+    public CompletableFuture<Boolean> buyoutOrderSeen(String order) {
+        return query(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM buyouts WHERE order_id=?")) {
+                ps.setString(1, order);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next();
+                }
+            }
+        });
+    }
+
+    /** Сколько раз игрок уже выкупал наказание в этом сезоне. */
+    public CompletableFuture<Integer> buyoutsInSeason(UUID target, String season) {
+        return query(c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*) FROM buyouts WHERE target=? AND season=? AND status='done'")) {
+                ps.setString(1, target.toString());
+                ps.setString(2, season);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            }
+        });
+    }
+
+    public void insertBuyout(String order, UUID target, String targetName, PunishType type, long punishmentId,
+                             String season, String status, String note) {
+        write(c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT OR IGNORE INTO buyouts(order_id, target, target_name, type, punishment_id, season, status, note, at)"
+                            + " VALUES (?,?,?,?,?,?,?,?,?)")) {
+                ps.setString(1, order);
+                ps.setString(2, target == null ? null : target.toString());
+                ps.setString(3, targetName);
+                ps.setString(4, type.name());
+                ps.setLong(5, punishmentId);
+                ps.setString(6, season);
+                ps.setString(7, status);
+                ps.setString(8, note);
+                ps.setLong(9, System.currentTimeMillis());
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    public CompletableFuture<List<BuyoutRow>> buyouts(String status, int limit) {
+        return query(c -> {
+            List<BuyoutRow> out = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT order_id, target_name, type, punishment_id, status, note, at FROM buyouts WHERE status=? ORDER BY id DESC LIMIT ?")) {
+                ps.setString(1, status);
+                ps.setInt(2, limit);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        out.add(new BuyoutRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getLong(4),
+                                rs.getString(5), rs.getString(6), rs.getLong(7)));
                     }
                 }
             }

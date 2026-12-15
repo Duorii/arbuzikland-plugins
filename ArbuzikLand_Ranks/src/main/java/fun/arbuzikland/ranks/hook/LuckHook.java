@@ -220,6 +220,64 @@ public final class LuckHook {
                 TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING));
     }
 
+    /**
+     * Выдать ранг навсегда. Временные выдачи этого же ранга больше не нужны — убираем их,
+     * чтобы в /ранги не висел «остаток» у вечного ранга.
+     */
+    public CompletableFuture<Void> giveForever(UUID uuid, Rank rank) {
+        return lp.getUserManager().modifyUser(uuid, u -> {
+            u.data().clear(NodeType.INHERITANCE.predicate(
+                    n -> n.getGroupName().equalsIgnoreCase(rank.group()) && n.hasExpiry()));
+            u.data().add(InheritanceNode.builder(rank.group()).build());
+        });
+    }
+
+    /** Есть ли у игрока этот ранг навсегда (прямая выдача без срока). Работает и для тех, кто не в сети. */
+    public CompletableFuture<Boolean> hasForever(UUID uuid, Rank rank) {
+        return lp.getUserManager().loadUser(uuid).thenApply(u -> u.getNodes(NodeType.INHERITANCE).stream()
+                .anyMatch(n -> n.getGroupName().equalsIgnoreCase(rank.group()) && !n.hasExpiry()));
+    }
+
+    /**
+     * Перенести все купленные ранги (наши группы, кроме default) с одного игрока на другого.
+     * Временные переходят с оставшимся сроком (если у получателя такой уже есть — сроки складываются),
+     * вечные — навсегда. У отправителя эти ранги снимаются. @return сколько выдач перенесено (0 — нечего).
+     */
+    public CompletableFuture<Integer> moveRanks(UUID from, UUID to, Settings s) {
+        return lp.getUserManager().loadUser(from).thenCompose(src -> {
+            Instant now = Instant.now();
+            List<InheritanceNode> nodes = src.getNodes(NodeType.INHERITANCE).stream()
+                    .filter(n -> {
+                        Rank r = s.rank(n.getGroupName());
+                        return r != null && !r.isDefault() && (!n.hasExpiry() || n.getExpiry().isAfter(now));
+                    })
+                    .toList();
+            if (nodes.isEmpty()) {
+                return CompletableFuture.completedFuture(0);
+            }
+            return lp.getUserManager().loadUser(to)
+                    .thenCompose(dst -> lp.getUserManager().modifyUser(to, u -> {
+                        for (InheritanceNode n : nodes) {
+                            if (n.hasExpiry()) {
+                                Duration left = Duration.between(Instant.now(), n.getExpiry());
+                                if (!left.isNegative() && !left.isZero()) {
+                                    u.getData(DataType.NORMAL).add(n.toBuilder().expiry(left).build(),
+                                            TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING);
+                                }
+                            } else {
+                                u.data().add(n);
+                            }
+                        }
+                    }))
+                    .thenCompose(v -> lp.getUserManager().modifyUser(from, u -> {
+                        for (InheritanceNode n : nodes) {
+                            u.data().remove(n);
+                        }
+                    }))
+                    .thenApply(v -> nodes.size());
+        });
+    }
+
     /** Убрать у игрока выдачу ранга (временную и постоянную). */
     public CompletableFuture<Void> take(UUID uuid, Rank rank) {
         return lp.getUserManager().modifyUser(uuid, u -> u.data().clear(

@@ -35,9 +35,20 @@ public record Settings(
         int reopenSeconds,
         String anydeskUrl,
         Set<String> checkAllowed,
-        int followDistance) {
+        int followDistance,
+        Buyout buyout) {
 
     public enum VisualMode { AUTO, ALWAYS, NEVER }
+
+    /**
+     * Снятие наказания за деньги (разбан/размут на сайте).
+     * @param season метка сезона: «auto» — календарный месяц, иначе своя метка (меняйте после вайпа)
+     */
+    public record Buyout(boolean enabled, String season, int perSeason, Set<String> banRules, Set<String> muteRules) {
+        public Set<String> rules(PunishType type) {
+            return type == PunishType.BAN ? banRules : muteRules;
+        }
+    }
 
     public static Settings from(FileConfiguration c, Logger log) {
         VisualMode visuals;
@@ -107,7 +118,13 @@ public record Settings(
                 Math.max(3, c.getInt("check.reopen-seconds", 15)),
                 c.getString("check.anydesk-url", "https://anydesk.com/ru/downloads"),
                 lower(c.getStringList("check.allowed-commands")),
-                Math.max(8, c.getInt("spec.follow-distance", 48)));
+                Math.max(8, c.getInt("spec.follow-distance", 48)),
+                new Buyout(
+                        c.getBoolean("buyout.enabled", true),
+                        c.getString("buyout.season", "auto"),
+                        Math.max(0, c.getInt("buyout.per-season", 1)),
+                        Set.copyOf(c.getStringList("buyout.ban-rules")),
+                        Set.copyOf(c.getStringList("buyout.mute-rules"))));
     }
 
     private static long limit(String raw, Logger log, String role) {
