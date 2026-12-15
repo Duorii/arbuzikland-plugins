@@ -6,7 +6,7 @@ author: Arbuzik Land
 description: Арбузные донат-ранги на LuckPerms — косметика и удобство, без влияния на игру.
 website: https://arbuzikland.fun
 depend: [LuckPerms]
-softdepend: [Essentials]
+softdepend: [Essentials, ArbuzikLand_Core]
 
 commands:
   ranks:

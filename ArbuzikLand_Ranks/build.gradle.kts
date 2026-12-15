@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "fun.arbuzikland"
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")
@@ -14,6 +14,7 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     compileOnly("net.luckperms:api:5.4")
+    compileOnly("fun.arbuzikland:arbuzikland-api")
 }
 
 java {
