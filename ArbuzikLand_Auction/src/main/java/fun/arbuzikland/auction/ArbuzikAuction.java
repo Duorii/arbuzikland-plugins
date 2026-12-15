@@ -8,6 +8,7 @@ import fun.arbuzikland.auction.model.Category;
 import fun.arbuzikland.auction.model.SortMode;
 import fun.arbuzikland.auction.service.AuctionService;
 import fun.arbuzikland.auction.storage.AuctionStorage;
+import fun.arbuzikland.auction.util.CoreLink;
 import fun.arbuzikland.auction.util.Economy;
 import fun.arbuzikland.auction.util.Settings;
 import fun.arbuzikland.auction.util.Text;
@@ -54,6 +55,7 @@ public final class ArbuzikAuction extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         settings = Settings.from(getConfig());
+        CoreLink.init(this);
         economy = new Economy(this);
         storage = new AuctionStorage(new File(getDataFolder(), "auction.db"), getLogger());
         try {

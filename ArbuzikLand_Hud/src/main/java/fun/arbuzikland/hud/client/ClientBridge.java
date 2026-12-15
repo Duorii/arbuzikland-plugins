@@ -123,6 +123,7 @@ public final class ClientBridge implements Listener, PluginMessageListener {
         Component rank = plugin.hud().rank(p);
         o.addProperty("rank", plain(rank));
         o.addProperty("rankColor", color(rank));
+        icon(o, p);
         o.addProperty("subscription", "");
         o.addProperty("subscriptionColor", "");
 
@@ -161,6 +162,7 @@ public final class ClientBridge implements Listener, PluginMessageListener {
                 Component r = plugin.hud().rank(on);
                 e.addProperty("rank", plain(r));
                 e.addProperty("rankColor", color(r));
+                icon(e, on);
             }
             friends.add(e);
         }
@@ -175,6 +177,7 @@ public final class ClientBridge implements Listener, PluginMessageListener {
             Component r = plugin.hud().rank(other);
             e.addProperty("rank", plain(r));
             e.addProperty("rankColor", color(r));
+            icon(e, other);
             e.addProperty("order", plugin.hud().order(other));
             e.addProperty("friend", fs.areFriends(p.getUniqueId(), other.getUniqueId()));
             players.add(other.getName(), e);
@@ -254,7 +257,16 @@ public final class ClientBridge implements Listener, PluginMessageListener {
     }
 
     private static String plain(Component c) {
-        return PlainTextComponentSerializer.plainText().serialize(c).trim();
+        // значки шрифтом мода (U+E000..F8FF) в тексте ранга не нужны: мод рисует значок по rankIcon
+        return PlainTextComponentSerializer.plainText().serialize(c).replaceAll("[\\uE000-\\uF8FF]", "").trim();
+    }
+
+    /** Значок ранга/роли для мода: имя картинки arbuzik:textures/item/ranks/emblem_<rankIcon>.png. */
+    private void icon(JsonObject o, Player p) {
+        String icon = plugin.hud().rankIcon(p);
+        if (icon != null) {
+            o.addProperty("rankIcon", icon);
+        }
     }
 
     /** Первый цвет, найденный в компоненте (для градиента — цвет первой буквы). */

@@ -71,7 +71,7 @@ public final class ArbuzikRanks extends JavaPlugin implements Listener {
             Bukkit.getOnlinePlayers().forEach(p -> service.refresh(p, false));
         }));
         if (settings.setupLuckPerms()) {
-            luck.setup(settings);
+            luck.setup(settings).thenCompose(v -> luck.setupRoles(settings));
         }
         luck.onRecalculate(uuid -> Bukkit.getScheduler().runTask(this, () -> {
             Player p = Bukkit.getPlayer(uuid);
@@ -128,7 +128,7 @@ public final class ArbuzikRanks extends JavaPlugin implements Listener {
         reloadConfig();
         settings = Settings.from(getConfig());
         if (settings.setupLuckPerms()) {
-            luck.setup(settings);
+            luck.setup(settings).thenCompose(v -> luck.setupRoles(settings));
         }
         getServer().getOnlinePlayers().forEach(p -> service.refresh(p, false));
     }

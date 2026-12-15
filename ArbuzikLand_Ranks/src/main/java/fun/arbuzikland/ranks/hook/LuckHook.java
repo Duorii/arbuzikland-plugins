@@ -1,6 +1,7 @@
 package fun.arbuzikland.ranks.hook;
 
 import fun.arbuzikland.ranks.util.Rank;
+import fun.arbuzikland.ranks.util.Role;
 import fun.arbuzikland.ranks.util.Settings;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
@@ -97,6 +98,60 @@ public final class LuckHook {
             log.warning("Не удалось настроить группы LuckPerms: " + t);
             return null;
         });
+    }
+
+    /**
+     * Группы ролей (персонал, медиа): вес, имя и права из config.yml (только дописываем).
+     * Вес ролей выше донатных, чтобы основной группой LuckPerms была роль.
+     */
+    public CompletableFuture<Void> setupRoles(Settings s) {
+        CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
+        for (Role r : s.roles()) {
+            chain = chain.thenCompose(v -> lp.getGroupManager().createAndLoadGroup(r.group()))
+                    .thenCompose(g -> {
+                        boolean changed = single(g, WeightNode.builder(r.weight()).build());
+                        changed |= single(g, DisplayNameNode.builder(r.name()).build());
+                        for (String perm : r.perms()) {
+                            changed |= add(g, Node.builder(perm).build());
+                        }
+                        if (changed) {
+                            log.info("LuckPerms: группа роли «" + r.group() + "» дополнена (" + r.name() + ")");
+                            return lp.getGroupManager().saveGroup(g);
+                        }
+                        return CompletableFuture.completedFuture(null);
+                    });
+        }
+        return chain.exceptionally(t -> {
+            log.warning("Не удалось настроить группы ролей LuckPerms: " + t);
+            return null;
+        });
+    }
+
+    /** Главная роль онлайн-игрока (первая по порядку в config.yml) или null. */
+    public Role role(UUID uuid, Settings s) {
+        User u = lp.getUserManager().getUser(uuid);
+        if (u == null || s.roles().isEmpty()) {
+            return null;
+        }
+        Role best = null;
+        for (Group g : u.getInheritedGroups(u.getQueryOptions())) {
+            Role r = s.role(g.getName());
+            if (r != null && (best == null || r.priority() < best.priority())) {
+                best = r;
+            }
+        }
+        return best;
+    }
+
+    /** Выдать роль навсегда. */
+    public CompletableFuture<Void> giveRole(UUID uuid, Role role) {
+        return lp.getUserManager().modifyUser(uuid, u -> u.data().add(InheritanceNode.builder(role.group()).build()));
+    }
+
+    /** Убрать роль. */
+    public CompletableFuture<Void> takeRole(UUID uuid, Role role) {
+        return lp.getUserManager().modifyUser(uuid, u -> u.data().clear(
+                NodeType.INHERITANCE.predicate(n -> n.getGroupName().equalsIgnoreCase(role.group()))));
     }
 
     /** Узел, который у группы может быть только один (вес, имя): заменить, если отличается. */

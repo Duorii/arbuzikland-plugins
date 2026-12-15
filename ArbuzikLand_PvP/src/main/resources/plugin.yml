@@ -5,7 +5,7 @@ api-version: '1.21'
 author: Arbuzik Land
 description: Личный PvP-режим, защита новичков, режим боя и «тело» сбежавшего из боя.
 website: https://arbuzikland.fun
-softdepend: [WorldGuard, Essentials]
+softdepend: [WorldGuard, Essentials, ArbuzikLand_Core]
 
 commands:
   pvp:

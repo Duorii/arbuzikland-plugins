@@ -13,6 +13,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import fun.arbuzikland.pvp.core.CoreLink;
+
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -80,6 +82,7 @@ public final class CombatManager implements Listener {
         t.opponent = opponent.getUniqueId();
         t.opponentName = opponent.getName();
         if (fresh) {
+            CoreLink.combatStart(p, opponent, total);
             p.sendActionBar(Text.mm("<melon>⚔ Режим боя!</melon> <cream>Команды недоступны <lamp><s></lamp>, не выходи из игры.",
                     Placeholder.unparsed("s", Text.duration(total))));
             p.playSound(p, Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.8f, 0.7f);
@@ -89,8 +92,14 @@ public final class CombatManager implements Listener {
 
     /** Выйти из боя (смерть, конец отсчёта, админ). */
     public void untag(Player p, boolean notify) {
+        untag(p, notify, "OTHER");
+    }
+
+    /** reason для ArbuzikLand_Core: TIMEOUT, DEATH, QUIT, OTHER. */
+    void untag(Player p, boolean notify, String reason) {
         Tag t = tags.remove(p.getUniqueId());
         if (t == null) return;
+        CoreLink.combatEnd(p, reason);
         if (t.bar != null) {
             p.hideBossBar(t.bar);
         }
@@ -120,7 +129,7 @@ public final class CombatManager implements Listener {
             }
         }
         for (Player p : ended) {
-            untag(p, true);
+            untag(p, true, "TIMEOUT");
         }
     }
 
@@ -169,7 +178,11 @@ public final class CombatManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent e) {
-        untag(e.getEntity(), false);
+        untag(e.getEntity(), false, "DEATH");
+        Player killer = e.getEntity().getKiller();
+        if (killer != null && !killer.equals(e.getEntity())) {
+            CoreLink.kill(killer.getUniqueId(), e.getEntity().getUniqueId());
+        }
     }
 
     /** Выход в бою — оставить тело (если сервер не выключается). Раньше, чем Tag пропадёт. */
@@ -180,6 +193,7 @@ public final class CombatManager implements Listener {
         String opponent = opponentName(p);
         Tag t = tags.remove(p.getUniqueId());
         if (t != null && t.bar != null) p.hideBossBar(t.bar);
+        if (tagged) CoreLink.combatEnd(p, "QUIT");
         if (tagged && !Bukkit.isStopping() && !p.isDead() && !plugin.pvp().disabledIn(p.getWorld())) {
             plugin.bodies().leave(p, opponent);
         }

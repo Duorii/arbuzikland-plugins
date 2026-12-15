@@ -1,5 +1,6 @@
 package fun.arbuzikland.pvp;
 
+import fun.arbuzikland.pvp.core.CoreLink;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -116,6 +117,7 @@ public final class PvpService implements Listener {
             if (d.protectLeftMs == 0) {
                 d.pvp = cfg().pvpAfterProtection();
                 plugin.storage().savePlayer(d);
+                CoreLink.pvpToggled(d.id, d.pvp, "PROTECTION_END");
                 plugin.storage().event(d.id, d.name, "protection_end", d.pvp ? "pvp on" : "pvp off");
                 Text.send(p, "Защита новичка закончилась — теперь ты настоящий житель Арбузика! PvP "
                         + (d.pvp ? "<melon>включён</melon>, выключить: <lamp>/pvp off</lamp>." : "<rind>выключен</rind>, включить: <lamp>/pvp on</lamp>."));
@@ -160,6 +162,7 @@ public final class PvpService implements Listener {
             d.lastToggleMs = now;
             plugin.storage().savePlayer(d);
             plugin.storage().event(d.id, d.name, "protection_off", "снял сам");
+            CoreLink.pvpToggled(d.id, true, "PROTECTION_REMOVED");
             Text.send(p, "Защита снята, PvP <melon>включён</melon>. Удачи в бою, герой!");
             p.playSound(p, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1f, 1f);
             return;
@@ -184,6 +187,7 @@ public final class PvpService implements Listener {
         d.lastToggleMs = now;
         plugin.storage().savePlayer(d);
         plugin.storage().event(d.id, d.name, on ? "pvp_on" : "pvp_off", null);
+        CoreLink.pvpToggled(d.id, on, "COMMAND");
         if (on) {
             Text.send(p, "PvP <melon>включён</melon>: теперь можно сражаться с теми, у кого он тоже включён.");
             p.playSound(p, Sound.ITEM_ARMOR_EQUIP_IRON, 1f, 0.9f);
