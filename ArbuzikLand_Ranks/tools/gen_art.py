@@ -1,7 +1,8 @@
 """Рисует ресурсы меню привилегий: фоны окон (шрифт arbuzik:ranks) и кнопки ranks/*.
 
 Запуск из ArbuzikLand_Ranks/:  python3 tools/gen_art.py [путь к client-mod/src/main/resources]
-Значки рангов: Крестьянин — росток, Воин — меч, Рыцарь — щит, Колдун — свиток, Чародей — руна.
+Значки рангов: Крестьянин — росток, Воин — меч, Рыцарь — щит, Колдун — кристалл (id scroll), Чародей — руна.
+Значки — пиксельные 9×9 из pixel_emblems.py (читаются в чате при любом масштабе).
 """
 import json
 import math
@@ -13,6 +14,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from arbuz_art import *  # noqa: E402,F401,F403
+from pixel_emblems import SPRITES, SIZE as PX, SCALE as PXS, sprite  # noqa: E402
 
 ROOT = "resourcepack"
 
@@ -291,19 +293,20 @@ for k, cols in SWATCHES.items():
 
 def add_chat_glyphs():
     """Значки рангов для чата и TAB в том же шрифте arbuzik:ranks: U+E010..E01A (ранги, затем роли), высотой строчной буквы.
-    Картинки — те же эмблемы 32×32 (в чате при GUI-масштабе 4 они пиксель в пиксель)."""
+    Картинки — пиксельные значки 9×9 (×4), один пиксель значка = один пиксель строки."""
     path = f"{ROOT}/assets/arbuzik/font/ranks.json"
     data = json.load(open(path, encoding="utf-8"))
     for k, glyph in enumerate(("sprout", "sword", "shield", "scroll", "rune",
                                "youtube", "tiktok", "twitch", "admin", "moder", "helper")):
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:item/ranks/emblem_{glyph}.png",
-                                  "height": 8, "ascent": 7, "chars": [chr(0xE010 + k)]})
+                                  "height": PX, "ascent": PX - 2, "chars": [chr(0xE010 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
-# ---- плашки «значок + название» для чата, ника над головой, TAB и профиля (U+E020..E02A) ----
-# Картинка в 4 раза детальнее пикселя шрифта: высота 40 px = 10 px строки. Ширина ≤ 256 —
-# шире атлас шрифта не рисует. Названия совпадают с config.yml ArbuzikLand_Ranks.
+# ---- плашки для чата, ника над головой, TAB и профиля (U+E020..E02A) ----
+# Высота 9 px строки, картинка в 4 раза детальнее (36 px). Ранги и медиа: крупный пиксельный
+# значок слева + плашка с названием. Персонал (Админ, Модер, Хелпер): только плашка с фоном
+# и названием (просьба юзера). Ширина ≤ 256 — шире атлас шрифта не рисует.
 BADGES = [  # (значок, название, цвет)
     ("sprout", "КРЕСТЬЯНИН", SPROUT_C), ("sword", "ВОИН", SWORD_C), ("shield", "РЫЦАРЬ", SHIELD_C),
     ("scroll", "КОЛДУН", SCROLL_C), ("rune", "ЧАРОДЕЙ", RUNE_C),
@@ -311,6 +314,7 @@ BADGES = [  # (значок, название, цвет)
     ("twitch", "ТВИЧ", (169, 112, 255, 255)), ("admin", "АДМИН", (255, 77, 109, 255)),
     ("moder", "МОДЕР", (255, 183, 3, 255)), ("helper", "ХЕЛПЕР", (142, 202, 230, 255)),
 ]
+STAFF = {"admin", "moder", "helper"}
 BADGE_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "arbuzikland_launcher",
                           "client-mod", "src", "main", "resources", "assets", "arbuzik-client", "font", "unbounded-cyrillic.ttf")
 
@@ -318,38 +322,39 @@ BADGE_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."
 def badge(glyph, title, col):
     from PIL import ImageFont
     font_path = os.environ.get("ARBUZIK_BADGE_FONT", BADGE_FONT)
-    f = ImageFont.truetype(font_path, 19)
+    f = ImageFont.truetype(font_path, 18)
     # в кириллическом подмножестве нет дефиса — берём его из латинского
-    fl = ImageFont.truetype(font_path.replace("cyrillic", "latin"), 19)
+    fl = ImageFont.truetype(font_path.replace("cyrillic", "latin"), 18)
     parts = [(ch, fl if ch in "-" else f) for ch in title]
     tw = sum(ff.getlength(ch) for ch, ff in parts)
-    H = 40
-    W = min(256, int(44 + tw + 14))
+    H = PX * PXS
+    staff = glyph in STAFF
+    x0 = 0 if staff else H - 10          # плашка начинается под правым краем значка
+    W = min(256, int(x0 + (12 if staff else 16) + tw + 12))
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     dark = (24, 18, 32, 255)
-    top, bot = mix(dark, col, 0.62), mix(dark, col, 0.32)
-    # тело плашки: вертикальный градиент, светлый кант и блик сверху
-    d.rounded_rectangle([0, 1, W - 1, H - 2], 13, fill=mix(col, (255, 255, 255, 255), 0.25))
+    top, bot = mix(dark, col, 0.78), mix(dark, col, 0.50)
+    # тело: тёмный контур, светлый кант, вертикальный градиент цвета роли, блик сверху
+    d.rounded_rectangle([x0, 2, W - 1, H - 3], 10, fill=dark)
+    d.rounded_rectangle([x0 + 2, 4, W - 3, H - 5], 8, fill=mix(col, (255, 255, 255, 255), 0.35))
     body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     bd = ImageDraw.Draw(body)
     for y in range(H):
-        t = y / (H - 1)
-        bd.line([(0, y), (W, y)], fill=mix(top, bot, t))
+        bd.line([(0, y), (W, y)], fill=mix(top, bot, y / (H - 1)))
     mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([3, 4, W - 4, H - 5], 10, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle([x0 + 4, 6, W - 5, H - 7], 6, fill=255)
     img.paste(body, (0, 0), mask)
-    d.rounded_rectangle([7, 6, W - 8, 9], 2, fill=alpha((255, 255, 255, 255), 0.18))
-    # значок в тёмном кружке слева
-    d.ellipse([3, 3, 37, 37], fill=mix(dark, col, 0.18), outline=mix(col, (255, 255, 255, 255), 0.25), width=2)
-    ic = icons.items["emblem_" + glyph].convert("RGBA").resize((26, 26), Image.NEAREST)
-    img.alpha_composite(ic, (7, 7))
-    # название с тенью
-    x, y = 44, (H - 23) // 2 - 1
+    d.rounded_rectangle([x0 + 8, 8, W - 9, 10], 1, fill=alpha((255, 255, 255, 255), 0.22))
+    # название с тёмной тенью — белое, жирное
+    x, y = x0 + (12 if staff else 16), (H - 22) // 2
     for ch, ff in parts:
-        d.text((x + 2, y + 2), ch, font=ff, fill=(10, 6, 16, 200))
-        d.text((x, y), ch, font=ff, fill=(255, 250, 244, 255))
+        for dx, dy in ((2, 2), (1, 2), (2, 1)):
+            d.text((x + dx, y + dy), ch, font=ff, fill=(14, 8, 20, 230))
+        d.text((x, y), ch, font=ff, fill=(255, 252, 246, 255))
         x += ff.getlength(ch)
+    if not staff:
+        img.alpha_composite(sprite(glyph), (0, 0))
     return img
 
 
@@ -361,8 +366,13 @@ def add_badges():
     for k, (glyph, title, col) in enumerate(BADGES):
         badge(glyph, title, col).save(f"{out}/badge_{glyph}.png")
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/badge_{glyph}.png",
-                                  "height": 10, "ascent": 8, "chars": [chr(0xE020 + k)]})
+                                  "height": PX, "ascent": PX - 2, "chars": [chr(0xE020 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
+
+
+# значки в меню и в чате — те же пиксельные, что в плашках
+for _g in SPRITES:
+    icons.put("emblem_" + _g, sprite(_g))
 
 
 if __name__ == "__main__":
