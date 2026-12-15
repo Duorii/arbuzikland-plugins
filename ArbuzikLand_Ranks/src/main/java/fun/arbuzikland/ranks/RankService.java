@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fun.arbuzikland.ranks.hook.LuckHook;
 import fun.arbuzikland.ranks.util.Rank;
+import fun.arbuzikland.ranks.util.Role;
 import fun.arbuzikland.ranks.util.Settings;
 import fun.arbuzikland.ranks.util.Text;
 import org.bukkit.Bukkit;
@@ -44,6 +45,10 @@ public final class RankService {
     public static final NamespacedKey KEY_GLYPH = new NamespacedKey("arbuzikland", "rank_glyph");
     public static final NamespacedKey KEY_COLOR = new NamespacedKey("arbuzikland", "rank_color");
     public static final NamespacedKey KEY_NAME_COLOR = new NamespacedKey("arbuzikland", "name_color");
+    public static final NamespacedKey KEY_ROLE = new NamespacedKey("arbuzikland", "role");
+    public static final NamespacedKey KEY_ROLE_NAME = new NamespacedKey("arbuzikland", "role_name");
+    public static final NamespacedKey KEY_ROLE_GLYPH = new NamespacedKey("arbuzikland", "role_glyph");
+    public static final NamespacedKey KEY_ROLE_COLOR = new NamespacedKey("arbuzikland", "role_color");
 
     /** Перки-«стили» для мода: право → имя стиля в пакете. */
     private static final Map<String, String> STYLES = Map.of(
@@ -107,6 +112,18 @@ public final class RankService {
             pdc.set(KEY_GLYPH, PersistentDataType.STRING, r.glyph());
             pdc.set(KEY_COLOR, PersistentDataType.STRING, r.hex());
         }
+        Role role = luck.role(p.getUniqueId(), s());
+        if (role != null) {
+            pdc.set(KEY_ROLE, PersistentDataType.STRING, role.id());
+            pdc.set(KEY_ROLE_NAME, PersistentDataType.STRING, role.name());
+            pdc.set(KEY_ROLE_GLYPH, PersistentDataType.STRING, role.glyph());
+            pdc.set(KEY_ROLE_COLOR, PersistentDataType.STRING, role.hex());
+        } else {
+            pdc.remove(KEY_ROLE);
+            pdc.remove(KEY_ROLE_NAME);
+            pdc.remove(KEY_ROLE_GLYPH);
+            pdc.remove(KEY_ROLE_COLOR);
+        }
         String color = nameColors.get(p.getUniqueId());
         if (color != null && p.hasPermission("arbuzik.ranks.namecolor") && s().nameColors().containsKey(color)) {
             pdc.set(KEY_NAME_COLOR, PersistentDataType.STRING, s().nameColors().get(color).value());
@@ -135,7 +152,8 @@ public final class RankService {
 
     /**
      * {@code {"v":1,"players":{"Ник":{"rank":"voin","name":"Воин","glyph":"sword","color":"#7FC8FF",
-     * "nameColor":"#FF5A6E","styles":["walk"]}}}} — всем, у кого есть мод, при любом изменении.
+     * "nameColor":"#FF5A6E","styles":["walk"],
+     * "role":"moder","roleName":"Модер","roleGlyph":"moder","roleColor":"#FFB703"}}}} (role — если есть) — всем, у кого есть мод, при любом изменении.
      */
     public void broadcast() {
         JsonObject root = new JsonObject();
@@ -152,6 +170,13 @@ public final class RankService {
             o.addProperty("name", r.name());
             o.addProperty("glyph", r.glyph());
             o.addProperty("color", r.hex());
+            Role role = luck.role(p.getUniqueId(), s());
+            if (role != null) {
+                o.addProperty("role", role.id());
+                o.addProperty("roleName", role.name());
+                o.addProperty("roleGlyph", role.glyph());
+                o.addProperty("roleColor", role.hex());
+            }
             String nc = p.getPersistentDataContainer().get(KEY_NAME_COLOR, PersistentDataType.STRING);
             if (nc != null) {
                 o.addProperty("nameColor", nc);

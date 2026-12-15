@@ -31,6 +31,9 @@ season:
 # Как называть ранги. Ключ — группа LuckPerms (через Vault).
 # order — порядок в TAB: чем больше число, тем выше игрок в списке.
 # Группы, которых здесь нет, берут префикс из LuckPerms.
+# Если стоит ArbuzikLand_Ranks, сначала смотрим роль игрока, потом донат-ранг, и перед
+# названием рисуем значок (шрифт мода arbuzik:ranks). Без него значок можно задать
+# полем icon: sprout, sword, shield, scroll, rune, admin, moder, helper, youtube, tiktok, twitch.
 groups:
   owner:
     display: "<gradient:#ff4d6d:#ff8fa3><b>Владелец</b></gradient>"
@@ -44,6 +47,16 @@ groups:
   helper:
     display: "<#8ecae6>Хелпер"
     order: 70
+  # медиа-роли (ArbuzikLand_Ranks: ranks role <ник> youtube|tiktok|twitch)
+  youtube:
+    display: "<#FF3B3B>Ютуб"
+    order: 60
+  tiktok:
+    display: "<#25F4EE>Тик-Ток"
+    order: 55
+  twitch:
+    display: "<#A970FF>Твич"
+    order: 50
   # донат-ранги ArbuzikLand_Ranks (группы LuckPerms)
   charodey:
     display: "<#FF5A6E>Чародей"
@@ -60,6 +73,11 @@ groups:
   default:
     display: "<#9BD77A>Крестьянин"
     order: 0
+
+# Над головой игрока: плашка ранга или роли картинкой (шрифт мода) перед ником.
+# Делается командами скорборда «arbz_<ник>». Выключите, если ники красит другой плагин.
+nametags:
+  enabled: true
 
 scoreboard:
   enabled: true
