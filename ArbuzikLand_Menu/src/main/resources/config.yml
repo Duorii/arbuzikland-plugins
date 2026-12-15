@@ -9,19 +9,18 @@
 #
 # Действие кнопки (left — ЛКМ, right — ПКМ, если не задано — как ЛКМ):
 #   command:ah            — игрок выполняет команду (без «/»), окно закрывается
-#   menu:warps            — открыть окно варпов   (menu:stats — статистика, menu:main — главное)
+#   menu:main             — открыть главное окно заново
 #   url:https://…         — прислать в чат ссылку, по которой можно кликнуть
 #   close                 — просто закрыть меню
 #
 # icon — рисунок из мода arbuzik-client (assets/arbuzik/items/menu/<icon>.json).
-#   Готовые: auction exchange fishing claim pvp donate friends stats spawn warps site
-#            warp_spawn warp_market warp_arena warp_farm warp_nether warp_end warp_event warp_pin
+#   Готовые: auction exchange fishing claim pvp donate friends spawn site
 # material — предмет для игроков без мода (и для visuals: never).
 # requires-plugin — если плагина нет на сервере, кнопка серая с подписью «Скоро».
 # permission — если у игрока нет права, кнопку не видно.
 #
-# Фон окна нарисован под ячейки по умолчанию (главное: 19 21 23 25 / 29 31 33 / 37 39 41 43,
-# варпы: 20 22 24 / 29 31 33 / 38 40 42). Ставь кнопки в эти ячейки, тогда они лягут в рамки.
+# Фон окна нарисован под ячейки по умолчанию: 20 22 24 / 29 31 33 / 38 40 42.
+# Ставь кнопки в эти ячейки, тогда они лягут в рамки.
 
 # auto — рисунки только у игроков с модом arbuzik-client; always — всем; never — никому.
 visuals: auto
@@ -31,10 +30,8 @@ sounds: true
 
 titles:
   main: "Навигация"
-  warps: "Варпы"
-  stats: "Статистика сезона"
 
-# Карточка игрока сверху (ячейка 4). ЛКМ — статистика.
+# Карточка игрока сверху (ячейка 4).
 profile:
   slot: 4
   name: "<#FFC46B><player>"
@@ -44,12 +41,10 @@ profile:
     - "<#B8A6CC>Ломтики: <#FF7A8C><slices>"
     - ""
     - "<#B8A6CC>Сейчас на сервере: <#5FD08A><online>"
-  action: "menu:stats"
-  hint: "моя статистика"
 
 buttons:
   auction:
-    slot: 19
+    slot: 20
     icon: auction
     material: GOLD_INGOT
     name: "<#FFC46B>Аукцион"
@@ -62,7 +57,7 @@ buttons:
     hint: "открыть аукцион"
     requires-plugin: ArbuzikLand_Auction
   exchange:
-    slot: 21
+    slot: 22
     icon: exchange
     material: MELON_SLICE
     name: "<#FF7A8C>Биржа ломтиков"
@@ -75,7 +70,7 @@ buttons:
     hint: "открыть биржу"
     requires-plugin: ArbuzikLand_Exchange
   fishing:
-    slot: 23
+    slot: 24
     icon: fishing
     material: FISHING_ROD
     name: "<#7FC8FF>Рыбалка"
@@ -88,7 +83,7 @@ buttons:
     hint: "меню рыбалки"
     requires-plugin: ArbuzikLand_Fishing
   claim:
-    slot: 25
+    slot: 29
     icon: claim
     material: EMERALD_ORE
     name: "<#5FD08A>Мой приват"
@@ -102,7 +97,7 @@ buttons:
     hint: "настроить приват"
     requires-plugin: ArbuzikLand_Claims
   pvp:
-    slot: 29
+    slot: 31
     icon: pvp
     material: IRON_SWORD
     name: "<#FF6B6B>PvP-режим"
@@ -116,7 +111,7 @@ buttons:
     right-hint: "выключить"
     requires-plugin: ArbuzikLand_PvP
   donate:
-    slot: 31
+    slot: 33
     icon: donate
     material: NETHER_STAR
     name: "<#C08CFF>Привилегии"
@@ -130,7 +125,7 @@ buttons:
     hint: "посмотреть ранги"
     requires-plugin: ArbuzikLand_Ranks
   friends:
-    slot: 33
+    slot: 38
     icon: friends
     material: CAKE
     name: "<#FF5A6E>Друзья"
@@ -141,18 +136,8 @@ buttons:
     left: "command:friends"
     hint: "список друзей"
     requires-plugin: ArbuzikLand_Hud
-  stats:
-    slot: 37
-    icon: stats
-    material: BOOK
-    name: "<#FFC46B>Статистика"
-    lore:
-      - "<gray>Сколько наиграл, прошёл,"
-      - "<gray>победил и поймал за сезон."
-    left: "menu:stats"
-    hint: "моя статистика"
   spawn:
-    slot: 39
+    slot: 40
     icon: spawn
     material: RED_BED
     name: "<#5FD08A>На спавн"
@@ -160,18 +145,8 @@ buttons:
       - "<gray>Домой, на арбузную площадь."
     left: "command:spawn"
     hint: "телепорт"
-  warps:
-    slot: 41
-    icon: warps
-    material: COMPASS
-    name: "<#7FC8FF>Варпы"
-    lore:
-      - "<gray>Рынок, арена, фермы и порталы —"
-      - "<gray>быстрые точки сервера."
-    left: "menu:warps"
-    hint: "выбрать варп"
   site:
-    slot: 43
+    slot: 42
     icon: site
     material: MAP
     name: "<#FF5A6E>Сайт arbuzikland.fun"
@@ -181,74 +156,6 @@ buttons:
     left: "url:https://arbuzikland.fun"
     hint: "ссылка в чат"
 
-# Окно «Варпы». Команды — EssentialsX (/warp имя). Поменяй имена на свои варпы.
-warps:
-  spawn:
-    slot: 20
-    icon: warp_spawn
-    material: RED_BED
-    name: "<#5FD08A>Спавн"
-    lore:
-      - "<gray>Арбузная площадь и порталы."
-    hint: "телепорт"
-    left: "command:spawn"
-  market:
-    slot: 22
-    icon: warp_market
-    material: EMERALD
-    name: "<#FFC46B>Рынок"
-    lore:
-      - "<gray>Лавки игроков у спавна."
-    hint: "телепорт"
-    left: "command:warp market"
-  arena:
-    slot: 24
-    icon: warp_arena
-    material: IRON_SWORD
-    name: "<#FF6B6B>Арена"
-    lore:
-      - "<gray>Честные дуэли. PvP включится"
-      - "<gray>только на арене."
-    hint: "телепорт"
-    left: "command:warp arena"
-  farm:
-    slot: 29
-    icon: warp_farm
-    material: WHEAT
-    name: "<#9BD77A>Общая ферма"
-    lore:
-      - "<gray>Пшеница, морковь и арбузы —"
-      - "<gray>бери, сколько нужно, и сажай обратно."
-    hint: "телепорт"
-    left: "command:warp farm"
-  nether:
-    slot: 31
-    icon: warp_nether
-    material: NETHERRACK
-    name: "<#FF8A5B>Портал в Незер"
-    lore:
-      - "<gray>Общий портал у спавна."
-    hint: "телепорт"
-    left: "command:warp nether"
-  end:
-    slot: 33
-    icon: warp_end
-    material: ENDER_EYE
-    name: "<#C08CFF>Край"
-    lore:
-      - "<gray>Портал в Край — когда"
-      - "<gray>дракон будет готов к встрече."
-    hint: "телепорт"
-    left: "command:warp end"
-  event:
-    slot: 40
-    icon: warp_event
-    material: FIREWORK_ROCKET
-    name: "<#FF5A6E>Ивенты"
-    lore:
-      - "<gray>Место праздников и конкурсов."
-    hint: "телепорт"
-    left: "command:warp event"
 
 messages:
   no-permission: "<#FF6B6B>Это меню тебе пока недоступно."

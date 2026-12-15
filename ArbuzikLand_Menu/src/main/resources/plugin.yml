@@ -10,7 +10,7 @@ softdepend: [Vault, PlayerPoints, Essentials, ArbuzikLand_Core, ArbuzikLand_Rank
 commands:
   menu:
     description: Арбузное меню навигации
-    usage: /<command> [варпы|статистика|reload]
+    usage: /<command> [reload]
     aliases: [меню, навигация, nav, хаб]
 
 permissions:

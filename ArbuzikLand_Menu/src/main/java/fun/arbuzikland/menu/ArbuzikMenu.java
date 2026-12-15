@@ -3,8 +3,6 @@ package fun.arbuzikland.menu;
 import fun.arbuzikland.menu.gui.MainMenu;
 import fun.arbuzikland.menu.gui.Menu;
 import fun.arbuzikland.menu.gui.MenuListener;
-import fun.arbuzikland.menu.gui.StatsMenu;
-import fun.arbuzikland.menu.gui.WarpsMenu;
 import fun.arbuzikland.menu.util.Hooks;
 import fun.arbuzikland.menu.util.Settings;
 import fun.arbuzikland.menu.util.Settings.Action;
@@ -24,7 +22,7 @@ import java.util.Locale;
 
 /**
  * ArbuzikLand_Menu — арбузное меню навигации /menu. Все разделы сервера в одном рисованном окне:
- * аукцион, биржа, рыбалка, приват, PvP, привилегии, друзья, статистика, спавн, варпы и сайт.
+ * аукцион, биржа, рыбалка, приват, PvP, привилегии, друзья, спавн и сайт.
  * Кнопки и их команды задаются в config.yml; рисунки — в моде arbuzik-client (шрифт arbuzik:menu).
  */
 public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
@@ -45,8 +43,7 @@ public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
             cmd.setExecutor(this);
             cmd.setTabCompleter(this);
         }
-        getLogger().info("Меню навигации готово: " + settings.buttons().size() + " кнопок, "
-                + settings.warps().size() + " варпов.");
+        getLogger().info("Меню навигации готово: " + settings.buttons().size() + " кнопок.");
     }
 
     @Override
@@ -81,7 +78,7 @@ public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
             settings = new Settings(getConfig(), getLogger());
             hooks.connect();
             sender.sendMessage(Text.mm(settings.message("reloaded", "<green>Меню перезагружено: <count> кнопок."),
-                    Placeholder.unparsed("count", String.valueOf(settings.buttons().size() + settings.warps().size()))));
+                    Placeholder.unparsed("count", String.valueOf(settings.buttons().size()))));
             return true;
         }
         if (!(sender instanceof Player p)) {
@@ -92,12 +89,7 @@ public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
             p.sendMessage(Text.mm(settings.message("no-permission", "<red>Нет прав.")));
             return true;
         }
-        String page = switch (sub) {
-            case "варпы", "warps", "warp" -> "warps";
-            case "статистика", "stats", "стата" -> "stats";
-            default -> "main";
-        };
-        page(p, page).open();
+        new MainMenu(this, p).open();
         sound(p, Sound.BLOCK_NOTE_BLOCK_CHIME, 1.6f);
         return true;
     }
@@ -107,7 +99,7 @@ public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
         if (args.length != 1) {
             return List.of();
         }
-        List<String> all = new ArrayList<>(List.of("варпы", "статистика"));
+        List<String> all = new ArrayList<>();
         if (sender.hasPermission("arbuzik.menu.admin")) {
             all.add("reload");
         }
@@ -118,20 +110,12 @@ public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
 
     // ================================================================= действия кнопок
 
-    private Menu page(Player p, String name) {
-        return switch (name) {
-            case "warps" -> new WarpsMenu(this, p);
-            case "stats" -> new StatsMenu(this, p);
-            default -> new MainMenu(this, p);
-        };
-    }
-
-    /** Открыть окно со следующего тика (внутри события клика так безопаснее). */
-    public void open(Player p, String name) {
+    /** Открыть главное окно со следующего тика (внутри события клика так безопаснее). */
+    public void open(Player p) {
         click(p);
         getServer().getScheduler().runTask(this, () -> {
             if (p.isOnline()) {
-                page(p, name).open();
+                new MainMenu(this, p).open();
             }
         });
     }
@@ -141,7 +125,7 @@ public final class ArbuzikMenu extends JavaPlugin implements TabExecutor {
             return;
         }
         switch (a.type()) {
-            case MENU -> open(p, a.value());
+            case MENU -> open(p);
             case CLOSE -> {
                 click(p);
                 getServer().getScheduler().runTask(this, () -> p.closeInventory());

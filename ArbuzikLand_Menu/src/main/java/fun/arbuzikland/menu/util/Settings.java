@@ -56,11 +56,8 @@ public final class Settings {
     private final VisualMode visuals;
     private final boolean sounds;
     private final String titleMain;
-    private final String titleWarps;
-    private final String titleStats;
     private final Button profile;
     private final List<Button> buttons;
-    private final List<Button> warps;
     private final FileConfiguration cfg;
 
     public Settings(FileConfiguration cfg, Logger log) {
@@ -74,8 +71,6 @@ public final class Settings {
         visuals = v;
         sounds = cfg.getBoolean("sounds", true);
         titleMain = cfg.getString("titles.main", "Навигация");
-        titleWarps = cfg.getString("titles.warps", "Варпы");
-        titleStats = cfg.getString("titles.stats", "Статистика сезона");
 
         ConfigurationSection ps = cfg.getConfigurationSection("profile");
         profile = ps == null ? null : new Button("profile", ps.getInt("slot", 4), "profile", Material.PLAYER_HEAD,
@@ -83,7 +78,6 @@ public final class Settings {
                 Action.parse(ps.getString("action"), log, "profile"), null,
                 ps.getString("hint", ""), "", null, null);
         buttons = readButtons(cfg.getConfigurationSection("buttons"), log, "buttons");
-        warps = readButtons(cfg.getConfigurationSection("warps"), log, "warps");
     }
 
     private static List<Button> readButtons(ConfigurationSection root, Logger log, String path) {
@@ -121,11 +115,8 @@ public final class Settings {
     public VisualMode visuals() { return visuals; }
     public boolean sounds() { return sounds; }
     public String titleMain() { return titleMain; }
-    public String titleWarps() { return titleWarps; }
-    public String titleStats() { return titleStats; }
     public Button profile() { return profile; }
     public List<Button> buttons() { return buttons; }
-    public List<Button> warps() { return warps; }
 
     public String message(String key, String def) {
         return cfg.getString("messages." + key, def);

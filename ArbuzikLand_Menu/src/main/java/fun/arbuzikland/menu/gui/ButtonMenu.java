@@ -73,11 +73,4 @@ public abstract class ButtonMenu extends Menu {
         Plugin p = Bukkit.getPluginManager().getPlugin(b.requiresPlugin());
         return p != null && p.isEnabled();
     }
-
-    /** Кнопка «Назад» в нижнем ряду. */
-    protected void backButton() {
-        set(49, Items.button(fancy, "back", Material.ARROW, Text.line("Назад", Text.CREAM),
-                        List.of(Text.line("В главное меню", Text.MUTED), Component.empty(), Text.hint("ЛКМ", "вернуться"))),
-                t -> plugin.open(viewer, "main"));
-    }
 }

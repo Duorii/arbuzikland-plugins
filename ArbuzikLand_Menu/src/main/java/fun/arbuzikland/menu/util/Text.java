@@ -83,29 +83,4 @@ public final class Text {
     public static Component mm(String raw, TagResolver... resolvers) {
         return MM.deserialize(raw, resolvers).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
-
-    /** «2 ч 15 мин», «3 д 4 ч», «12 мин». */
-    public static String duration(long seconds) {
-        long minutes = seconds / 60;
-        long days = minutes / 1440;
-        long hours = minutes % 1440 / 60;
-        long mins = minutes % 60;
-        if (days > 0) {
-            return days + " д " + hours + " ч";
-        }
-        if (hours > 0) {
-            return hours + " ч " + mins + " мин";
-        }
-        return mins + " мин";
-    }
-
-    /** Метры → «850 м» или «12,4 км». */
-    public static String distance(long cm) {
-        long m = cm / 100;
-        if (m < 1000) {
-            return m + " м";
-        }
-        long tenths = m / 100;
-        return num(tenths / 10) + "," + (tenths % 10) + " км";
-    }
 }

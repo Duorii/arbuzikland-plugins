@@ -12,9 +12,7 @@ import net.kyori.adventure.text.format.TextDecoration;
  * аукциона и биржи (assets/arbuzik/font/menu.json, рисует tools/gen_art.py).
  */
 public enum Background {
-    MAIN('', ''),
-    WARPS('', ''),
-    STATS('', '');
+    MAIN('', '');
 
     public static final Key FONT = Key.key("arbuzik", "menu");
     private static final String START = "";    // -8: от места заголовка к левому краю окна
