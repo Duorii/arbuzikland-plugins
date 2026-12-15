@@ -52,7 +52,7 @@ public final class CheckMenu extends Menu {
                 Text.line("а просьба показать, что всё честно.", Text.MUTED),
                 Component.empty(),
                 Text.line("Ходить, драться и писать команды нельзя,", Text.MUTED),
-                Text.line("а вот головой крутить — сколько угодно 🙂", Text.MUTED),
+                Text.line("а вот головой крутить — сколько угодно", Text.MUTED),
                 Component.empty(),
                 Text.line("Выход с сервера = бан.", Text.BAD))));
 

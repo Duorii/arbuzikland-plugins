@@ -129,7 +129,7 @@ public final class CheckService {
             return target.getName() + " уже на проверке.";
         }
         if (sender instanceof Player p && p.getUniqueId().equals(target.getUniqueId())) {
-            return "Себя проверять не нужно 🙂";
+            return "Себя проверять не нужно";
         }
         if (plugin.punish().isStaff(target) && !(plugin.settings().role(sender) != null && plugin.settings().role(sender).removeOthers())) {
             return "Персонал проверяет только админ.";
@@ -304,7 +304,7 @@ public final class CheckService {
         end(c, CheckResult.CLEAN, staff);
         if (target != null) {
             target.showTitle(Title.title(Component.text("Проверка пройдена", Text.RIND, TextDecoration.BOLD),
-                    Component.text("Спасибо за терпение — хорошей игры! 🍉", Text.CREAM)));
+                    Component.text("Спасибо за терпение — хорошей игры!", Text.CREAM)));
             plugin.sound(target, Sound.ENTITY_PLAYER_LEVELUP, 1.2f);
         }
     }

@@ -87,7 +87,7 @@ public final class PunishService {
             return "Ты не в команде модерации.";
         }
         if (sender instanceof Player p && p.getUniqueId().equals(target.id())) {
-            return "Себя наказывать не нужно — мы и так тебя любим 🍉";
+            return "Себя наказывать не нужно — мы и так тебя любим";
         }
         boolean superior = role.removeOthers();
         if (target.online() != null && isStaff(target.online()) && !superior) {
@@ -225,7 +225,7 @@ public final class PunishService {
         storage.markRemoved(p.id(), now, by, removed.removedReason());
         Player online = Bukkit.getPlayer(target);
         if (online != null && type == PunishType.MUTE) {
-            plugin.send(online, "<#5FD08A>С тебя сняли мут. Чат снова твой — пиши по-доброму 🍉");
+            plugin.send(online, "<#5FD08A>С тебя сняли мут. Чат снова твой — пиши по-доброму");
         }
         plugin.staffBroadcast("<#FFF1E2>" + Text.escape(p.targetName()) + "</#FFF1E2> <#B8A6CC>— "
                 + (type == PunishType.BAN ? "бан" : "мут") + " #" + p.id() + " снял " + Text.escape(by)
@@ -248,7 +248,7 @@ public final class PunishService {
                 map.remove(p.target(), p);
                 Player online = Bukkit.getPlayer(p.target());
                 if (online != null && p.type() == PunishType.MUTE) {
-                    plugin.send(online, "<#5FD08A>Мут закончился — можно снова писать в чат. С возвращением! 🍉");
+                    plugin.send(online, "<#5FD08A>Мут закончился — можно снова писать в чат. С возвращением!");
                 }
                 Bukkit.getPluginManager().callEvent(new PunishmentRemovedEvent(p, true));
             }
@@ -286,7 +286,7 @@ public final class PunishService {
             case MUTE -> "Мут";
         };
         var b = Component.text()
-                .append(Component.text("🍉 Arbuzik Land", Text.MELON, TextDecoration.BOLD))
+                .append(Component.text("Arbuzik Land", Text.MELON, TextDecoration.BOLD))
                 .append(Component.newline()).append(Component.newline())
                 .append(Component.text(head, Text.CREAM, TextDecoration.BOLD))
                 .append(Component.newline()).append(Component.newline())

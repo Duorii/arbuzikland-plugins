@@ -191,7 +191,7 @@ public final class ModCommands implements CommandExecutor, TabCompleter {
                     }
                     plugin.send(s, "<#FFF1E2>История " + Text.escape(target.name()) + "</#FFF1E2> <#7C6C90>(" + list.size() + ", новые сверху)");
                     if (list.isEmpty()) {
-                        s.sendMessage(Component.text("  Чистая история — ни одного наказания 🍉", Text.RIND));
+                        s.sendMessage(Component.text("  Чистая история — ни одного наказания", Text.RIND));
                     }
                     long now = System.currentTimeMillis();
                     for (Punishment p : list) {

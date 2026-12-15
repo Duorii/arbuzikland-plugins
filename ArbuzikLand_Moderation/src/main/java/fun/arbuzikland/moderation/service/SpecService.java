@@ -57,7 +57,7 @@ public final class SpecService {
     /** @return текст ошибки или null. */
     public String start(Player mod, Player target) {
         if (mod.equals(target)) {
-            return "За собой следить не нужно 🙂";
+            return "За собой следить не нужно";
         }
         if (plugin.checks().frozen(mod.getUniqueId())) {
             return "Ты сам на проверке.";
@@ -105,7 +105,7 @@ public final class SpecService {
             }
             Player target = Bukkit.getPlayer(e.getValue().target());
             if (target == null) {
-                mod.sendActionBar(Component.text("👁 " + e.getValue().targetName() + " вышел с сервера · /spec — вернуться", Text.MUTED));
+                mod.sendActionBar(Component.text("◉ " + e.getValue().targetName() + " вышел с сервера · /spec — вернуться", Text.MUTED));
                 continue;
             }
             if (mod.getGameMode() != GameMode.SPECTATOR) {
@@ -120,7 +120,7 @@ public final class SpecService {
             double hp = target.getHealth();
             var max = target.getAttribute(Attribute.MAX_HEALTH);
             String health = String.format(Locale.ROOT, "%.0f/%.0f", hp, max == null ? 20.0 : max.getValue());
-            mod.sendActionBar(Component.text("👁 ", Text.MELON)
+            mod.sendActionBar(Component.text("◉ ", Text.MELON)
                     .append(Component.text(target.getName(), Text.CREAM))
                     .append(Component.text(" · " + (mod.getSpectatorTarget() != null ? "его глазами" : Math.round(dist) + " м"), Text.MUTED))
                     .append(Component.text(" · ❤ " + health, Text.BAD))
