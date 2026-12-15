@@ -95,7 +95,7 @@ ranks:
       - essentials.enderchest
       - arbuzik.style.animated
     perks:
-      - "Значок-свиток, префикс переливается"
+      - "Значок-кристаллы, префикс переливается"
       - "/ec — эндер-сундук в кармане"
   charodey:
     name: Чародей
@@ -121,7 +121,7 @@ ranks:
 # Где купить ранг (кнопка в меню /донат).
 # Роли: персонал и медиа. Это постоянные группы LuckPerms (имя группы = ключ), выдаются
 #   ranks role <ник> <роль>  /  ranks unrole <ник> <роль>  (или lp user <ник> parent add <роль>).
-# Значок роли стоит в чате, TAB и в профиле ПЕРЕД значком ранга. Если ролей несколько —
+# Плашка роли стоит в чате, TAB и в профиле ПЕРЕД значком ранга. Если ролей несколько —
 # показывается первая по порядку ниже. perms — права группы (дописываются, ничего не удаляется);
 # остальные права персонала настройте в LuckPerms сами.
 #   glyph — значок: admin, moder, helper, youtube, tiktok, twitch
@@ -134,35 +134,77 @@ roles:
     color: "#FF4D6D"
     kind: staff
     weight: 1300
-    perms: [arbuzik.mod.admin]
+    perms:
+      - arbuzik.mod.admin         # всё модера + /modreload
+      - arbuzik.chat.admin
+      - arbuzik.chat.spy
+      - arbuzik.chat.bypass
+      - arbuzik.ranks.admin
+      - arbuzik.ranks.joinfull
+      - arbuzik.auction.admin
+      - arbuzik.exchange.admin
+      - arbuzik.fishing.admin
+      - arbuzik.menu.admin
+      - arbuzik.pvp.admin
+      - arbuzik.pvp.bypass
+      - arbuzik.slices.admin
+      - arbuzik.hud.reload
+      - arbuzik.restart.admin
+      - arbuzik.core.admin
+      - essentials.*
+      - coreprotect.*
+      - protectionstones.admin
+      - worldguard.region.*
+      - worldedit.*
   moder:
-    name: "Модер"
+    name: "Модератор"
     glyph: moder
     color: "#FFB703"
     kind: staff
     weight: 1200
-    perms: [arbuzik.mod.moder]
+    perms:
+      - arbuzik.mod.moder         # всё хелпера + /ban /unban /check /spec
+      - arbuzik.chat.spy
+      - arbuzik.chat.bypass       # без задержки в глобальном чате
+      - arbuzik.ranks.joinfull
+      - arbuzik.pvp.bypass
+      - essentials.socialspy
+      - essentials.tp
+      - essentials.tphere
+      - essentials.vanish
+      - essentials.invsee
+      - coreprotect.inspect
+      - coreprotect.lookup
+      - coreprotect.rollback
+      - coreprotect.restore
+      - worldguard.region.info
   helper:
     name: "Хелпер"
     glyph: helper
     color: "#8ECAE6"
     kind: staff
     weight: 1100
-    perms: [arbuzik.mod.helper]
+    perms:
+      - arbuzik.mod.helper        # /mute /unmute /kick /history, уведомления
+      - arbuzik.chat.spy          # видит локальный чат по всему миру
+      - arbuzik.ranks.joinfull    # заходит на полный сервер
+      - essentials.socialspy      # видит личные сообщения
+      - coreprotect.inspect       # /co i — кто сломал блок
+      - coreprotect.lookup
   youtube:
-    name: "Ютуб"
+    name: "YouTube"
     glyph: youtube
     color: "#FF3B3B"
     kind: media
     weight: 1030
   tiktok:
-    name: "Тик-Ток"
+    name: "TikTok"
     glyph: tiktok
     color: "#25F4EE"
     kind: media
     weight: 1020
   twitch:
-    name: "Твич"
+    name: "Twitch"
     glyph: twitch
     color: "#A970FF"
     kind: media
