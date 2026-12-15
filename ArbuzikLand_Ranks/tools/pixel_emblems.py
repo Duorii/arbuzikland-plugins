@@ -75,31 +75,32 @@ SPRITES = {
         ..SSSSS..
         .........
     """, {"S": (150, 132, 170, 255), "s": (104, 88, 124, 255), "K": (255, 70, 100, 255)}),
-    # Ютуб — красная кнопка «плей»
+    # Ютуб — красная плашка с белым треугольником «плей»
     "youtube": ("""
         .........
-        ..RRRRR..
+        .........
+        .RRRRRRR.
         .RRWRRRR.
         .RRWWRRR.
         .RRWWWRR.
         .RRWWRRR.
         .RRWRRRR.
-        ..RRRRR..
-        .........
-    """, {"R": (255, 50, 50, 255), "W": (255, 255, 255, 255)}),
-    # Тик-Ток — нота; голубая и красная тень дорисовываются в sprite()
+        .RRRRRRR.
+    """, {"R": (255, 40, 40, 255), "W": (255, 255, 255, 255)}),
+    # Тик-Ток — тёмная плитка с нотой: голубая тень слева, розовая справа
     "tiktok": ("""
         .........
-        .....WW..
-        .....WWW.
-        .....W.W.
-        .....W...
-        ..WWWW...
-        .WWWWW...
-        ..WWW....
-        .........
-    """, {"W": (255, 255, 255, 255)}),
-    # Твич — фиолетовое облачко с двумя чёрточками
+        .KKKKKKK.
+        .KKKcWKK.
+        .KKKcWWK.
+        .KKKcWrW.
+        .KcWWWrK.
+        .cWWWWrK.
+        .KcWWrKK.
+        .KKKKKKK.
+    """, {"K": (34, 34, 42, 255), "W": (255, 255, 255, 255), "c": (37, 244, 238, 255),
+          "r": (254, 44, 85, 255)}),
+    # Твич — фиолетовое облачко с двумя чёрточками и хвостиком
     "twitch": ("""
         .........
         .PPPPPPP.
@@ -109,8 +110,8 @@ SPRITES = {
         .PPPPPPP.
         .PPPPPP..
         .PP......
-        .........
-    """, {"P": (169, 112, 255, 255), "W": (255, 255, 255, 255)}),
+        .P.......
+    """, {"P": (145, 70, 255, 255), "W": (255, 255, 255, 255)}),
     # Админ — корона
     "admin": ("""
         .........
@@ -157,16 +158,6 @@ def sprite(name, scale=SCALE):
     assert len(rows) == SIZE and all(len(r) == SIZE for r in rows), name
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     filled = {(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != "."}
-    if name == "tiktok":  # фирменный сдвиг цветов: голубой влево-вверх, красный вправо-вниз
-        rows = [list(r) for r in rows]
-        for (x, y) in sorted(filled):
-            for (dx, dy, c) in ((-1, 0, "c"), (1, 1, "r")):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < SIZE and 0 <= ny < SIZE and rows[ny][nx] == ".":
-                    rows[ny][nx] = c
-        rows = ["".join(r) for r in rows]
-        pal = dict(pal, c=(37, 244, 238, 255), r=(254, 44, 85, 255))
-        filled = {(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != "."}
     for y, r in enumerate(rows):
         for x, ch in enumerate(r):
             if ch != ".":
@@ -174,3 +165,73 @@ def sprite(name, scale=SCALE):
             elif any((x + dx, y + dy) in filled for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 img.putpixel((x, y), OUTLINE)
     return img.resize((SIZE * scale, SIZE * scale), Image.NEAREST)
+
+
+# ---- пиксельный шрифт для плашек: заглавные буквы 5 px высотой ----
+FONT = {
+    "А": [".#.", "#.#", "###", "#.#", "#.#"],
+    "Б": ["###", "#..", "##.", "#.#", "##."],
+    "В": ["##.", "#.#", "##.", "#.#", "##."],
+    "Д": [".###.", ".#.#.", ".#.#.", "#####", "#...#"],
+    "Е": ["###", "#..", "##.", "#..", "###"],
+    "И": ["#..#", "#..#", "#.##", "##.#", "#..#"],
+    "Й": [".##.", "....", "#..#", "#.##", "##.#"],
+    "К": ["#..#", "#.#.", "##..", "#.#.", "#..#"],
+    "Л": [".###", ".#.#", ".#.#", ".#.#", "##.#"],
+    "М": ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+    "Н": ["#..#", "#..#", "####", "#..#", "#..#"],
+    "О": [".##.", "#..#", "#..#", "#..#", ".##."],
+    "П": ["####", "#..#", "#..#", "#..#", "#..#"],
+    "Р": ["###.", "#..#", "###.", "#...", "#..."],
+    "С": [".###", "#...", "#...", "#...", ".###"],
+    "Т": ["###", ".#.", ".#.", ".#.", ".#."],
+    "У": ["#..#", "#..#", ".###", "...#", "###."],
+    "Х": ["#..#", "#..#", ".##.", "#..#", "#..#"],
+    "Ц": ["#.#.", "#.#.", "#.#.", "####", "...#"],
+    "Ч": ["#..#", "#..#", ".###", "...#", "...#"],
+    "Ы": ["#...#", "#...#", "##..#", "#.#.#", "##..#"],
+    "Ь": ["#...", "#...", "###.", "#..#", "###."],
+    "Ю": ["#.##.", "#.#.#", "###.#", "#.#.#", "#.##."],
+    "Я": [".###", "#..#", ".###", ".#.#", "#..#"],
+    "-": ["...", "...", "###", "...", "..."],
+}
+
+
+def text_width(s):
+    return sum(len(FONT[ch][0]) for ch in s) + len(s) - 1
+
+
+def _shade(c, k):
+    """k > 0 — светлее, k < 0 — темнее."""
+    t = (255, 255, 255) if k > 0 else (0, 0, 0)
+    k = abs(k)
+    return tuple(round(c[i] + (t[i] - c[i]) * k) for i in range(3)) + (255,)
+
+
+def plate(title, col, icon=None, scale=SCALE):
+    """Плашка 9 px высотой: [значок 9×9] + рамка с пиксельным названием. Без значка — только плашка."""
+    tw = text_width(title)
+    pw = tw + 6                      # рамка 1 + отступ 2 + текст + отступ 2 + рамка 1
+    x0 = SIZE + 1 if icon else 0
+    img = Image.new("RGBA", (x0 + pw, SIZE), (0, 0, 0, 0))
+    body, light, dark = _shade(col, -0.22), _shade(col, 0.15), _shade(col, -0.5)
+    for x in range(pw):
+        for y in range(SIZE):
+            edge = x in (0, pw - 1) or y in (0, SIZE - 1)
+            corner = x in (0, pw - 1) and y in (0, SIZE - 1)
+            if corner:
+                continue
+            c = OUTLINE if edge else light if y == 1 else dark if y == SIZE - 2 else body
+            img.putpixel((x0 + x, y), c)
+    # текст: белые пиксельные буквы (без тени — при штрихе в 1 px тень их слепляет)
+    tx = x0 + 3
+    for ch in title:
+        g = FONT[ch]
+        for gy, row in enumerate(g):
+            for gx, p in enumerate(row):
+                if p == "#":
+                    img.putpixel((tx + gx, 2 + gy), (255, 255, 255, 255))
+        tx += len(g[0]) + 1
+    if icon:
+        img.alpha_composite(sprite(icon, 1), (0, 0))
+    return img.resize((img.width * scale, img.height * scale), Image.NEAREST)

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from arbuz_art import *  # noqa: E402,F401,F403
-from pixel_emblems import SPRITES, SIZE as PX, SCALE as PXS, sprite  # noqa: E402
+from pixel_emblems import SPRITES, SIZE as PX, SCALE as PXS, sprite, plate  # noqa: E402
 
 ROOT = "resourcepack"
 
@@ -293,20 +293,21 @@ for k, cols in SWATCHES.items():
 
 def add_chat_glyphs():
     """Значки рангов для чата и TAB в том же шрифте arbuzik:ranks: U+E010..E01A (ранги, затем роли), высотой строчной буквы.
-    Картинки — пиксельные значки 9×9 (×4), один пиксель значка = один пиксель строки."""
+    Картинки — пиксельные значки 9×9 в масштабе 1:1 (font/ranks/icon_*.png): не мылятся при любом GUI-масштабе."""
     path = f"{ROOT}/assets/arbuzik/font/ranks.json"
     data = json.load(open(path, encoding="utf-8"))
     for k, glyph in enumerate(("sprout", "sword", "shield", "scroll", "rune",
                                "youtube", "tiktok", "twitch", "admin", "moder", "helper")):
-        data["providers"].append({"type": "bitmap", "file": f"arbuzik:item/ranks/emblem_{glyph}.png",
+        os.makedirs(f"{ROOT}/assets/arbuzik/textures/font/ranks", exist_ok=True)
+        sprite(glyph, 1).save(f"{ROOT}/assets/arbuzik/textures/font/ranks/icon_{glyph}.png")
+        data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/icon_{glyph}.png",
                                   "height": PX, "ascent": PX - 2, "chars": [chr(0xE010 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
 # ---- плашки для чата, ника над головой, TAB и профиля (U+E020..E02A) ----
-# Высота 9 px строки, картинка в 4 раза детальнее (36 px). Ранги и медиа: крупный пиксельный
-# значок слева + плашка с названием. Персонал (Админ, Модер, Хелпер): только плашка с фоном
-# и названием (просьба юзера). Ширина ≤ 256 — шире атлас шрифта не рисует.
+# Пиксель-арт 1:1, высота 9 px = 9 px строки: при любом целом масштабе интерфейса пиксель в пиксель: пиксельный значок слева + плашка
+# в рамке с пиксельными буквами. Персонал (Админ, Модер, Хелпер): только плашка (просьба юзера).
 BADGES = [  # (значок, название, цвет)
     ("sprout", "КРЕСТЬЯНИН", SPROUT_C), ("sword", "ВОИН", SWORD_C), ("shield", "РЫЦАРЬ", SHIELD_C),
     ("scroll", "КОЛДУН", SCROLL_C), ("rune", "ЧАРОДЕЙ", RUNE_C),
@@ -315,47 +316,11 @@ BADGES = [  # (значок, название, цвет)
     ("moder", "МОДЕР", (255, 183, 3, 255)), ("helper", "ХЕЛПЕР", (142, 202, 230, 255)),
 ]
 STAFF = {"admin", "moder", "helper"}
-BADGE_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "arbuzikland_launcher",
-                          "client-mod", "src", "main", "resources", "assets", "arbuzik-client", "font", "unbounded-cyrillic.ttf")
 
 
 def badge(glyph, title, col):
-    from PIL import ImageFont
-    font_path = os.environ.get("ARBUZIK_BADGE_FONT", BADGE_FONT)
-    f = ImageFont.truetype(font_path, 18)
-    # в кириллическом подмножестве нет дефиса — берём его из латинского
-    fl = ImageFont.truetype(font_path.replace("cyrillic", "latin"), 18)
-    parts = [(ch, fl if ch in "-" else f) for ch in title]
-    tw = sum(ff.getlength(ch) for ch, ff in parts)
-    H = PX * PXS
-    staff = glyph in STAFF
-    x0 = 0 if staff else H - 10          # плашка начинается под правым краем значка
-    W = min(256, int(x0 + (12 if staff else 16) + tw + 12))
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    dark = (24, 18, 32, 255)
-    top, bot = mix(dark, col, 0.78), mix(dark, col, 0.50)
-    # тело: тёмный контур, светлый кант, вертикальный градиент цвета роли, блик сверху
-    d.rounded_rectangle([x0, 2, W - 1, H - 3], 10, fill=dark)
-    d.rounded_rectangle([x0 + 2, 4, W - 3, H - 5], 8, fill=mix(col, (255, 255, 255, 255), 0.35))
-    body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(body)
-    for y in range(H):
-        bd.line([(0, y), (W, y)], fill=mix(top, bot, y / (H - 1)))
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([x0 + 4, 6, W - 5, H - 7], 6, fill=255)
-    img.paste(body, (0, 0), mask)
-    d.rounded_rectangle([x0 + 8, 8, W - 9, 10], 1, fill=alpha((255, 255, 255, 255), 0.22))
-    # название с тёмной тенью — белое, жирное
-    x, y = x0 + (12 if staff else 16), (H - 22) // 2
-    for ch, ff in parts:
-        for dx, dy in ((2, 2), (1, 2), (2, 1)):
-            d.text((x + dx, y + dy), ch, font=ff, fill=(14, 8, 20, 230))
-        d.text((x, y), ch, font=ff, fill=(255, 252, 246, 255))
-        x += ff.getlength(ch)
-    if not staff:
-        img.alpha_composite(sprite(glyph), (0, 0))
-    return img
+    """Пиксельная плашка (pixel_emblems.plate): рамка, светлый и тёмный кант, пиксельные буквы с тенью."""
+    return plate(title, col, None if glyph in STAFF else glyph, scale=1)
 
 
 def add_badges():
