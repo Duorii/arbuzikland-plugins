@@ -9,6 +9,7 @@ Paper/Purpur 1.21.11, Java 21, Gradle.
 | [ArbuzikLand_Exchange](ArbuzikLand_Exchange) | Биржа ломтиков `/exchange` (`/биржа`): игроки меняют монеты на ломтики друг с другом по своему курсу, заявки «продаю»/«покупаю», эскроу, комиссия 5%, заявка до 12 ч, нарисованные меню, SQLite |
 | [ArbuzikLand_Hud](ArbuzikLand_Hud) | Данные для арбузного HUD и TAB в моде лаунчера (пакет `arbuzik:hud`), запасной ванильный скорборд/TAB, донат-валюта «ломтики», PvP-статистика, друзья |
 | [ArbuzikLand_Ranks](ArbuzikLand_Ranks) | Донат-ранги на LuckPerms (Крестьянин → Воин → Рыцарь → Колдун → Чародей): выдача с сайта командой, меню `/донат`, значки в чате, цвет ника `/цвет`, подарок Чародея `/grant`, данные для мода |
+| [ArbuzikLand_Menu](ArbuzikLand_Menu) | Меню навигации `/menu` (`/меню`): рисованный хаб со всеми разделами сервера — аукцион, биржа, рыбалка, приват, PvP, привилегии, друзья, статистика сезона, спавн, варпы, сайт. Кнопки задаются в `config.yml` |
 
 ## Сборка
 
@@ -139,3 +140,21 @@ EssentialsXChat тоже форматирует чат — его лучше у�
 Рисунки: `python3 tools/gen_art.py <arbuzikland_launcher>/client-mod/src/main/resources` — копирует в мод только свои
 файлы (`exchange*`). Скрины: `tools/preview_screens.py out.json` → gametest `ExchangeScreenshots` (env `ARBUZIK_EXCHANGE`).
 Сборка без jitpack/rosewooddev: `gradle build -PlocalLibs=<папка с Vault.jar и PlayerPoints.jar>`.
+
+## ArbuzikLand_Menu
+
+Меню навигации `/menu` (`/меню`, `/навигация`, `/nav`). Без обязательных зависимостей: монеты (Vault) и ломтики
+(PlayerPoints) читаются, если они есть, ранг — из PDC игрока (`arbuzikland:rank_name`, его пишет ArbuzikLand_Ranks).
+
+- Главное окно: карточка игрока (голова, ранг, монеты, ломтики, онлайн; клик — статистика) и 11 кнопок разделов.
+- `/menu варпы` — окно варпов (по умолчанию `/spawn` и `/warp <имя>` EssentialsX — имена поменяй на свои).
+- `/menu статистика` — статистика сезона из ванильной статистики мира: время, путь, мобы, PvP, смерти, рыба, торговля, разведение.
+- `/menu reload` — перечитать `config.yml` (`arbuzik.menu.admin`).
+
+Кнопки в `config.yml`: ячейка, рисунок (`icon`), предмет без мода (`material`), название и описание (MiniMessage с
+`<player> <coins> <slices> <online> <rank>`), действия ЛКМ/ПКМ: `command:ah`, `menu:warps`, `url:https://…`, `close`.
+`requires-plugin` — если плагина нет на сервере, кнопка серая «Скоро»; `permission` — прячет кнопку без права.
+
+Рисунки: `python3 tools/gen_art.py <arbuzikland_launcher>/client-mod/src/main/resources` — фоны окон (шрифт `arbuzik:menu`)
+и 30 кнопок `arbuzik:menu/*`, копирует в мод только свои файлы. Скрины: `tools/preview_screens.py out.json` → gametest
+`AuctionScreenshots` (env `ARBUZIK_AUCTION=out.json`).
