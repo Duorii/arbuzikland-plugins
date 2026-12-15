@@ -1,173 +1,224 @@
-"""Пиксельные значки рангов и ролей 9×9.
+"""Пиксельные плашки и значки рангов и ролей (по референсу юзера от 2026-12-15).
 
-Рисуются по клеткам, как буквы шрифта Minecraft: в чате один пиксель значка = один пиксель
-строки, поэтому значок не мылится ни при каком масштабе интерфейса. Тёмный контур
-добавляется сам вокруг закрашенных клеток. В файлы значки идут увеличенными в SCALE раз.
+Плашка: тёмный контур со скошенными углами, цветная рамка с кантом, тёмное поле,
+значок внутри слева и крупное светлое название пиксельным шрифтом.
+Картинка 18 px высотой = 9 px строки чата, ровно ×2: при GUI-масштабе 2 и 4 пиксель
+в пиксель, при 3 пиксели только повторяются (ни один не выпадает).
+
+Id значков исторические: sword = Воин (рисуется шлем), shield = Рыцарь (рисуется меч),
+scroll = Колдун (кристаллы), rune = Чародей (руна).
 """
 from PIL import Image
 
-SIZE = 9
-SCALE = 4
-OUTLINE = (28, 18, 32, 255)
+ICON = 12          # значок 12×12
+H = 18             # высота плашки
+OUTLINE = (24, 16, 22, 255)
+TEXT = (250, 236, 206, 255)
 
-# ---- рисунки: '.' пусто, буква — цвет из палитры значка ----
+# ---- значки: '.' пусто, буква — цвет из палитры; контур дорисовывается сам ----
 SPRITES = {
-    # Крестьянин — росток из земли
     "sprout": ("""
-        .........
-        .LL...LL.
-        LLLL.LLLL
-        .LDLgLDL.
-        ...LgL...
-        ....g....
-        ....g....
-        .BBBBBBB.
-        BbBBbBBbB
-    """, {"L": (150, 226, 96, 255), "D": (74, 160, 60, 255), "g": (96, 180, 70, 255),
-          "B": (150, 96, 60, 255), "b": (112, 70, 44, 255)}),
-    # Воин — меч остриём вверх-вправо
+        ............
+        ........LLL.
+        .LLL...LLLL.
+        LLLLL.LLLDL.
+        LDDLLgLDLL..
+        .LLDDgDLL...
+        ...LLgL.....
+        .....g......
+        .....g......
+        ...BBgBB....
+        .BBBBBBBBB..
+        BbBBbBBbBBb.
+    """, {"L": (130, 214, 80, 255), "D": (70, 150, 50, 255), "g": (90, 170, 60, 255),
+          "B": (150, 100, 60, 255), "b": (110, 70, 42, 255)}),
+    # Воин — шлем гоплита
     "sword": ("""
-        .........
-        ......WW.
-        .....WSW.
-        ....WSW..
-        .Y.WSW...
-        ..YSW....
-        ..HYY....
-        .H...Y...
-        .........
-    """, {"W": (235, 245, 255, 255), "S": (140, 180, 215, 255), "Y": (255, 200, 70, 255),
-          "H": (130, 84, 52, 255)}),
-    # Рыцарь — щит с крестом
+        ....OOOO....
+        ..OOooOOOO..
+        .OooOOOOOOO.
+        .OoOOOOOOOO.
+        OOOOOOOOOOOO
+        OOkkkkkkkkOO
+        OOOOOkkOOOOO
+        .OOOOkkOOOO.
+        .OOOOkkOOOO.
+        .OOO.kk.OOO.
+        ..OO....OO..
+        ............
+    """, {"O": (214, 120, 52, 255), "o": (250, 180, 110, 255), "k": (40, 22, 14, 255)}),
+    # Рыцарь — меч по диагонали
     "shield": ("""
-        .........
-        .YYYYYYY.
-        .YRRWRRY.
-        .YRRWRRY.
-        .YWWWWWY.
-        .YRRWRRY.
-        ..YRWRY..
-        ...YWY...
-        ....Y....
-    """, {"Y": (255, 196, 80, 255), "R": (200, 70, 60, 255), "W": (255, 240, 210, 255)}),
-    # Колдун — кристалл (просьба юзера: посох или кристалл)
+        ..........WW
+        .........WWS
+        ........WWS.
+        .......WWS..
+        ......WWS...
+        .....WWS....
+        .Y..WWS.....
+        ..YWWS......
+        ...YS.......
+        ..HYY.......
+        .HH..Y......
+        HH..........
+    """, {"W": (235, 240, 248, 255), "S": (150, 165, 185, 255), "Y": (220, 170, 70, 255),
+          "H": (130, 84, 52, 255)}),
+    # Колдун — друза кристаллов
     "scroll": ("""
-        ....H....
-        ...HLP...
-        ..HLPPD..
-        ..LPPDD..
-        ..PPPDD..
-        ..PPDDD..
-        ...PDD...
-        ....D....
-        .........
-    """, {"H": (255, 240, 255, 255), "L": (225, 190, 255, 255), "P": (180, 120, 255, 255),
-          "D": (120, 70, 200, 255)}),
-    # Чародей — рунный камень со светящейся руной
+        .....L......
+        ....LLP.....
+        ....LPPD....
+        .L..LPPD..L.
+        LLP.LPPD.LLP
+        LPPDLPPDLLPD
+        LPPDLPPDLPPD
+        .PPDLPPD.PD.
+        .PD.LPPD.PD.
+        ..D..PD..D..
+        ............
+        ............
+    """, {"L": (220, 180, 255, 255), "P": (160, 100, 240, 255), "D": (100, 55, 175, 255)}),
+    # Чародей — светящаяся руна-ромб
     "rune": ("""
-        .........
-        ..SSSSS..
-        .SKsKsKS.
-        .SsKKKsS.
-        .SssKssS.
-        .SssKssS.
-        .SssKssS.
-        ..SSSSS..
-        .........
-    """, {"S": (150, 132, 170, 255), "s": (104, 88, 124, 255), "K": (255, 70, 100, 255)}),
-    # Ютуб — красная плашка с белым треугольником «плей»
+        .....CC.....
+        ....CwwC....
+        ...C....C...
+        ..C..CC..C..
+        .C..CwwC..C.
+        CwC.w..w.CwC
+        CwC.w..w.CwC
+        .C..CwwC..C.
+        ..C..CC..C..
+        ...C....C...
+        ....CwwC....
+        .....CC.....
+    """, {"C": (70, 230, 230, 255), "w": (210, 255, 255, 255)}),
     "youtube": ("""
-        .........
-        .........
-        .RRRRRRR.
-        .RRWRRRR.
-        .RRWWRRR.
-        .RRWWWRR.
-        .RRWWRRR.
-        .RRWRRRR.
-        .RRRRRRR.
-    """, {"R": (255, 40, 40, 255), "W": (255, 255, 255, 255)}),
-    # Тик-Ток — тёмная плитка с нотой: голубая тень слева, розовая справа
-    "tiktok": ("""
-        .........
-        .KKKKKKK.
-        .KKKcWKK.
-        .KKKcWWK.
-        .KKKcWrW.
-        .KcWWWrK.
-        .cWWWWrK.
-        .KcWWrKK.
-        .KKKKKKK.
-    """, {"K": (34, 34, 42, 255), "W": (255, 255, 255, 255), "c": (37, 244, 238, 255),
-          "r": (254, 44, 85, 255)}),
-    # Твич — фиолетовое облачко с двумя чёрточками и хвостиком
+        ............
+        ............
+        .RRRRRRRRRR.
+        RRRRRRRRRRRR
+        RRRRWRRRRRRR
+        RRRRWWWRRRRR
+        RRRRWWWWRRRR
+        RRRRWWWRRRRR
+        RRRRWRRRRRRR
+        RRRRRRRRRRRR
+        .RRRRRRRRRR.
+        ............
+    """, {"R": (235, 40, 40, 255), "W": (255, 255, 255, 255)}),
     "twitch": ("""
-        .........
-        .PPPPPPP.
-        .PPPPPPP.
-        .PPWPWPP.
-        .PPWPWPP.
-        .PPPPPPP.
-        .PPPPPP..
-        .PP......
-        .P.......
+        ............
+        PPPPPPPPPPP.
+        PWWWWWWWWWP.
+        PWWPWWPWWWP.
+        PWWPWWPWWWP.
+        PWWPWWPWWWP.
+        PWWWWWWWWWP.
+        PWWWWWWWWPP.
+        PPPPWPPPPP..
+        ...PWP......
+        ...PP.......
+        ............
     """, {"P": (145, 70, 255, 255), "W": (255, 255, 255, 255)}),
-    # Админ — корона
+    # Тик-Ток — нота; голубая и розовая тени дорисовываются в _rows()
+    "tiktok": ("""
+        ............
+        ......WW....
+        ......WWW...
+        ......WWWW..
+        ......WW.WW.
+        ......WW....
+        ......WW....
+        ..WWWWWW....
+        .WWWWWWW....
+        .WWWWWWW....
+        ..WWWWW.....
+        ............
+    """, {"W": (255, 255, 255, 255)}),
     "admin": ("""
-        .........
-        .........
-        .Y..Y..Y.
-        .YY.Y.YY.
-        .YYYYYYY.
-        .YRYYYRY.
-        .YYYYYYY.
-        .........
-        .........
-    """, {"Y": (255, 205, 60, 255), "R": (255, 77, 109, 255)}),
-    # Модер — молот
+        ............
+        Y....Y....Y.
+        YY..YYY..YY.
+        YYY.YYY.YYY.
+        YYYYYYYYYYY.
+        YYYYYRYYYYY.
+        YYYYRRRYYYY.
+        YYYYYRYYYYY.
+        ydydydydydy.
+        YYYYYYYYYYY.
+        ............
+        ............
+    """, {"Y": (255, 205, 60, 255), "y": (255, 235, 150, 255), "d": (200, 140, 30, 255),
+          "R": (220, 30, 50, 255)}),
+    # Модератор — щит с галочкой
     "moder": ("""
-        .........
-        .GGGGGGG.
-        .GgGGGgG.
-        .GGGGGGG.
-        ....B....
-        ....B....
-        ....B....
-        ....B....
-        .........
-    """, {"G": (255, 183, 3, 255), "g": (200, 130, 0, 255), "B": (140, 90, 56, 255)}),
-    # Хелпер — знак вопроса в круге
+        .SSSSSSSSSS.
+        .SBBBBBBBBS.
+        .SBBBBBBBWS.
+        .SBBBBBBWWS.
+        .SBWBBBWWBS.
+        .SBWWBWWBBS.
+        .SBBWWWBBBS.
+        ..SBBWBBBS..
+        ..SBBBBBBS..
+        ...SBBBBS...
+        ....SBBS....
+        .....SS.....
+    """, {"S": (200, 215, 235, 255), "B": (50, 120, 230, 255), "W": (255, 255, 255, 255)}),
+    # Хелпер — облачко с вопросом
     "helper": ("""
-        .........
-        ..BBBBB..
-        .BBWWWBB.
-        .BWBBBWB.
-        .BBBBWBB.
-        .BBBWBBB.
-        .BBBBBBB.
-        ..BBWBB..
-        .........
-    """, {"B": (90, 170, 220, 255), "W": (255, 255, 255, 255)}),
+        ............
+        ..CCCCCCC...
+        .CCCKKKCCC..
+        .CCKCCCKCC..
+        .CCCCCCKCC..
+        .CCCCCKCCC..
+        .CCCCKCCCC..
+        .CCCCCCCCC..
+        ..CCCKCCC...
+        ..CC........
+        .C..........
+        ............
+    """, {"C": (245, 230, 200, 255), "K": (70, 45, 30, 255)}),
 }
 
+NO_OUTLINE = {"rune"}     # светящаяся руна — без тёмного контура
 
-def sprite(name, scale=SCALE):
-    """Значок name как картинка (SIZE*scale)², с контуром."""
+
+def _rows(name):
     art, pal = SPRITES[name]
     rows = [r.strip() for r in art.strip().splitlines()]
-    assert len(rows) == SIZE and all(len(r) == SIZE for r in rows), name
-    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    assert len(rows) == ICON and all(len(r) == ICON for r in rows), name
+    if name == "tiktok":  # фирменный сдвиг цветов: голубой влево-вверх, розовый вправо-вниз
+        filled = {(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != "."}
+        rows = [list(r) for r in rows]
+        for (x, y) in sorted(filled):
+            for dx, dy, c in ((-1, -1, "c"), (1, 1, "r")):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < ICON and 0 <= ny < ICON and rows[ny][nx] == ".":
+                    rows[ny][nx] = c
+        rows = ["".join(r) for r in rows]
+        pal = dict(pal, c=(37, 244, 238, 255), r=(254, 44, 85, 255))
+    return rows, pal
+
+
+def sprite(name, scale=1):
+    """Значок name: 12×12 (×scale) с контуром."""
+    rows, pal = _rows(name)
+    img = Image.new("RGBA", (ICON, ICON), (0, 0, 0, 0))
     filled = {(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != "."}
     for y, r in enumerate(rows):
         for x, ch in enumerate(r):
             if ch != ".":
                 img.putpixel((x, y), pal[ch])
-            elif any((x + dx, y + dy) in filled for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            elif name not in NO_OUTLINE and any(
+                    (x + dx, y + dy) in filled for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 img.putpixel((x, y), OUTLINE)
-    return img.resize((SIZE * scale, SIZE * scale), Image.NEAREST)
+    return img.resize((ICON * scale, ICON * scale), Image.NEAREST)
 
 
-# ---- пиксельный шрифт для плашек: заглавные буквы 5 px высотой ----
+# ---- пиксельный шрифт 5 px (в плашке увеличен ×2) ----
 FONT = {
     "А": [".#.", "#.#", "###", "#.#", "#.#"],
     "Б": ["###", "#..", "##.", "#.#", "##."],
@@ -194,6 +245,20 @@ FONT = {
     "Ю": ["#.##.", "#.#.#", "###.#", "#.#.#", "#.##."],
     "Я": [".###", "#..#", ".###", ".#.#", "#..#"],
     "-": ["...", "...", "###", "...", "..."],
+    # латиница для YouTube / Twitch / TikTok
+    "Y": ["#.#", "#.#", ".#.", ".#.", ".#."],
+    "T": ["###", ".#.", ".#.", ".#.", ".#."],
+    "K": ["#..#", "#.#.", "##..", "#.#.", "#..#"],
+    "o": ["...", ".#.", "#.#", "#.#", ".#."],
+    "u": ["...", "#.#", "#.#", "#.#", ".##"],
+    "b": ["#..", "##.", "#.#", "#.#", "##."],
+    "e": ["...", ".#.", "###", "#..", ".##"],
+    "w": [".....", "#...#", "#.#.#", "#.#.#", ".#.#."],
+    "i": ["#", ".", "#", "#", "#"],
+    "t": [".#.", "###", ".#.", ".#.", "..#"],
+    "c": ["...", ".##", "#..", "#..", ".##"],
+    "h": ["#..", "#..", "##.", "#.#", "#.#"],
+    "k": ["#..", "#.#", "##.", "#.#", "#.#"],
 }
 
 
@@ -208,30 +273,53 @@ def _shade(c, k):
     return tuple(round(c[i] + (t[i] - c[i]) * k) for i in range(3)) + (255,)
 
 
-def plate(title, col, icon=None, scale=SCALE):
-    """Плашка 9 px высотой: [значок 9×9] + рамка с пиксельным названием. Без значка — только плашка."""
-    tw = text_width(title)
-    pw = tw + 6                      # рамка 1 + отступ 2 + текст + отступ 2 + рамка 1
-    x0 = SIZE + 1 if icon else 0
-    img = Image.new("RGBA", (x0 + pw, SIZE), (0, 0, 0, 0))
-    body, light, dark = _shade(col, -0.22), _shade(col, 0.15), _shade(col, -0.5)
-    for x in range(pw):
-        for y in range(SIZE):
-            edge = x in (0, pw - 1) or y in (0, SIZE - 1)
-            corner = x in (0, pw - 1) and y in (0, SIZE - 1)
-            if corner:
+def plate(title, frame, field, icon=None):
+    """Плашка 18 px: контур со скосами, рамка frame с кантом, поле field, значок и название."""
+    S = 2                                   # буквы шрифта ×2
+    tw = text_width(title) * S
+    left = 3 + 2 + (ICON + 3 if icon else 2)
+    W = left + tw + 1 + 6
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hi, mid, lo = _shade(frame, 0.30), frame, _shade(frame, -0.30)
+    edge = _shade(frame, -0.72)
+    for y in range(H):
+        for x in range(W):
+            cx, cy = min(x, W - 1 - x), min(y, H - 1 - y)
+            if cx + cy < 2:                 # скос углов
                 continue
-            c = OUTLINE if edge else light if y == 1 else dark if y == SIZE - 2 else body
-            img.putpixel((x0 + x, y), c)
-    # текст: белые пиксельные буквы (без тени — при штрихе в 1 px тень их слепляет)
-    tx = x0 + 3
-    for ch in title:
-        g = FONT[ch]
-        for gy, row in enumerate(g):
-            for gx, p in enumerate(row):
-                if p == "#":
-                    img.putpixel((tx + gx, 2 + gy), (255, 255, 255, 255))
-        tx += len(g[0]) + 1
+            d = min(cx, cy)
+            if d == 0 or cx + cy == 2:
+                c = edge
+            elif d <= 2:
+                if cy <= cx:                # верх/низ рамки
+                    c = hi if y < H // 2 else lo
+                else:                       # бока
+                    c = mid if d == 1 else (hi if x < W // 2 else lo)
+            else:
+                c = field
+            img.putpixel((x, y), c)
+    # заклёпки в углах рамки
+    for (x, y) in ((2, 2), (W - 3, 2), (2, H - 3), (W - 3, H - 3)):
+        img.putpixel((x, y), _shade(frame, 0.55))
+    # лёгкая фактура поля
+    tex = _shade(field, -0.18)
+    for y in range(3, H - 3):
+        for x in range(3, W - 3):
+            if (x * 7 + y * 13) % 23 == 0:
+                img.putpixel((x, y), tex)
     if icon:
-        img.alpha_composite(sprite(icon, 1), (0, 0))
-    return img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+        img.alpha_composite(sprite(icon), (5, 3))
+    # название: светлые буквы ×2 с тенью на пиксель вниз-вправо
+    shadow = _shade(field, -0.6)
+    for color, off in ((shadow, 1), (TEXT, 0)):
+        tx = left
+        for ch in title:
+            g = FONT[ch]
+            for gy, row in enumerate(g):
+                for gx, p in enumerate(row):
+                    if p == "#":
+                        for sy in range(S):
+                            for sx in range(S):
+                                img.putpixel((tx + gx * S + sx + off, 4 + gy * S + sy + off), color)
+            tx += (len(g[0]) + 1) * S
+    return img

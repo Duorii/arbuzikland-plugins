@@ -86,7 +86,7 @@ ranks:
       - essentials.enderchest
       - arbuzik.style.animated
     perks:
-      - "Значок-кристалл, префикс переливается"
+      - "Значок-кристаллы, префикс переливается"
       - "/ec — эндер-сундук в кармане"
   charodey:
     name: Чародей
@@ -112,7 +112,7 @@ ranks:
 # Где купить ранг (кнопка в меню /донат).
 # Роли: персонал и медиа. Это постоянные группы LuckPerms (имя группы = ключ), выдаются
 #   ranks role <ник> <роль>  /  ranks unrole <ник> <роль>  (или lp user <ник> parent add <роль>).
-# Плашка роли стоит в чате, TAB и в профиле ПЕРЕД значком ранга (у персонала — только фон и название). Если ролей несколько —
+# Плашка роли стоит в чате, TAB и в профиле ПЕРЕД значком ранга. Если ролей несколько —
 # показывается первая по порядку ниже. perms — права группы (дописываются, ничего не удаляется);
 # остальные права персонала настройте в LuckPerms сами.
 #   glyph — значок: admin, moder, helper, youtube, tiktok, twitch
@@ -148,7 +148,7 @@ roles:
       - worldguard.region.*
       - worldedit.*
   moder:
-    name: "Модер"
+    name: "Модератор"
     glyph: moder
     color: "#FFB703"
     kind: staff
@@ -183,19 +183,19 @@ roles:
       - coreprotect.inspect       # /co i — кто сломал блок
       - coreprotect.lookup
   youtube:
-    name: "Ютуб"
+    name: "YouTube"
     glyph: youtube
     color: "#FF3B3B"
     kind: media
     weight: 1030
   tiktok:
-    name: "Тик-Ток"
+    name: "TikTok"
     glyph: tiktok
     color: "#25F4EE"
     kind: media
     weight: 1020
   twitch:
-    name: "Твич"
+    name: "Twitch"
     glyph: twitch
     color: "#A970FF"
     kind: media

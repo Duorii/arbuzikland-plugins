@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from arbuz_art import *  # noqa: E402,F401,F403
-from pixel_emblems import SPRITES, SIZE as PX, SCALE as PXS, sprite, plate  # noqa: E402
+from pixel_emblems import SPRITES, ICON, H as PH, sprite, plate  # noqa: E402
 
 ROOT = "resourcepack"
 
@@ -299,28 +299,35 @@ def add_chat_glyphs():
     for k, glyph in enumerate(("sprout", "sword", "shield", "scroll", "rune",
                                "youtube", "tiktok", "twitch", "admin", "moder", "helper")):
         os.makedirs(f"{ROOT}/assets/arbuzik/textures/font/ranks", exist_ok=True)
-        sprite(glyph, 1).save(f"{ROOT}/assets/arbuzik/textures/font/ranks/icon_{glyph}.png")
+        ic = Image.new("RGBA", (PH, PH), (0, 0, 0, 0))
+        ic.alpha_composite(sprite(glyph), ((PH - ICON) // 2, (PH - ICON) // 2))
+        ic.save(f"{ROOT}/assets/arbuzik/textures/font/ranks/icon_{glyph}.png")
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/icon_{glyph}.png",
-                                  "height": PX, "ascent": PX - 2, "chars": [chr(0xE010 + k)]})
+                                  "height": 9, "ascent": 7, "chars": [chr(0xE010 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
 # ---- плашки для чата, ника над головой, TAB и профиля (U+E020..E02A) ----
-# Пиксель-арт 1:1, высота 9 px = 9 px строки: при любом целом масштабе интерфейса пиксель в пиксель: пиксельный значок слева + плашка
-# в рамке с пиксельными буквами. Персонал (Админ, Модер, Хелпер): только плашка (просьба юзера).
-BADGES = [  # (значок, название, цвет)
-    ("sprout", "КРЕСТЬЯНИН", SPROUT_C), ("sword", "ВОИН", SWORD_C), ("shield", "РЫЦАРЬ", SHIELD_C),
-    ("scroll", "КОЛДУН", SCROLL_C), ("rune", "ЧАРОДЕЙ", RUNE_C),
-    ("youtube", "ЮТУБ", (255, 59, 59, 255)), ("tiktok", "ТИК-ТОК", (37, 244, 238, 255)),
-    ("twitch", "ТВИЧ", (169, 112, 255, 255)), ("admin", "АДМИН", (255, 77, 109, 255)),
-    ("moder", "МОДЕР", (255, 183, 3, 255)), ("helper", "ХЕЛПЕР", (142, 202, 230, 255)),
+# По референсу юзера (2026-12-15): рамка со скосами, тёмное поле, значок внутри и крупное
+# светлое название. Картинка 18 px = 9 px строки (ровно ×2). Ширина ≤ 256.
+BADGES = [  # (значок, название на плашке, рамка, поле) — цвета с референса юзера
+    ("sprout", "КРЕСТЬЯНИН", (150, 150, 62), (66, 52, 28)),
+    ("sword", "ВОИН", (196, 104, 52), (92, 48, 26)),
+    ("shield", "РЫЦАРЬ", (62, 116, 180), (28, 44, 74)),
+    ("scroll", "КОЛДУН", (136, 82, 200), (58, 34, 92)),
+    ("rune", "ЧАРОДЕЙ", (44, 168, 156), (18, 70, 70)),
+    ("youtube", "YouTube", (206, 44, 44), (108, 20, 20)),
+    ("tiktok", "TikTok", (96, 96, 100), (36, 36, 40)),
+    ("twitch", "Twitch", (146, 84, 226), (66, 34, 118)),
+    ("admin", "АДМИН", (206, 52, 52), (116, 24, 30)),
+    ("moder", "МОДЕРАТОР", (62, 124, 214), (24, 48, 100)),
+    ("helper", "ХЕЛПЕР", (104, 152, 62), (46, 76, 32)),
 ]
-STAFF = {"admin", "moder", "helper"}
 
 
-def badge(glyph, title, col):
-    """Пиксельная плашка (pixel_emblems.plate): рамка, светлый и тёмный кант, пиксельные буквы с тенью."""
-    return plate(title, col, None if glyph in STAFF else glyph, scale=1)
+def badge(glyph, title, frame, field):
+    """Пиксельная плашка по референсу: рамка со скосами, тёмное поле, значок и название."""
+    return plate(title, frame, field, glyph)
 
 
 def add_badges():
@@ -328,16 +335,16 @@ def add_badges():
     data = json.load(open(path, encoding="utf-8"))
     out = f"{ROOT}/assets/arbuzik/textures/font/ranks"
     os.makedirs(out, exist_ok=True)
-    for k, (glyph, title, col) in enumerate(BADGES):
-        badge(glyph, title, col).save(f"{out}/badge_{glyph}.png")
+    for k, (glyph, title, frame, field) in enumerate(BADGES):
+        badge(glyph, title, frame, field).save(f"{out}/badge_{glyph}.png")
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/badge_{glyph}.png",
-                                  "height": PX, "ascent": PX - 2, "chars": [chr(0xE020 + k)]})
+                                  "height": 9, "ascent": 7, "chars": [chr(0xE020 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
 # значки в меню и в чате — те же пиксельные, что в плашках
 for _g in SPRITES:
-    icons.put("emblem_" + _g, sprite(_g))
+    icons.put("emblem_" + _g, sprite(_g, 3))
 
 
 if __name__ == "__main__":
