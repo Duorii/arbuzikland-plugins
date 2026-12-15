@@ -10,6 +10,7 @@ Paper/Purpur 1.21.11, Java 21, Gradle.
 | [ArbuzikLand_Exchange](ArbuzikLand_Exchange) | Биржа ломтиков `/exchange` (`/биржа`): игроки меняют монеты на ломтики друг с другом по своему курсу, заявки «продаю»/«покупаю», эскроу, комиссия 5%, заявка до 12 ч, нарисованные меню, SQLite |
 | [ArbuzikLand_Hud](ArbuzikLand_Hud) | Данные для арбузного HUD и TAB в моде лаунчера (пакет `arbuzik:hud`), запасной ванильный скорборд/TAB, донат-валюта «ломтики», PvP-статистика, друзья |
 | [ArbuzikLand_Ranks](ArbuzikLand_Ranks) | Донат-ранги на LuckPerms (Крестьянин → Воин → Рыцарь → Колдун → Чародей): выдача с сайта командой, меню `/донат`, значки в чате, цвет ника `/цвет`, подарок Чародея `/grant`, данные для мода |
+| [ArbuzikLand_Moderation](ArbuzikLand_Moderation) | Модерация: проверка на читы (заморозка, окно с кодом AnyDesk или признанием, таймер, журнал), слежка `/spec` в ванише, `/ban` и `/mute` через меню по пунктам правил с лестницей сроков, роли Админ/Модер/Хелпер, SQLite |
 
 ## Сборка
 
@@ -146,3 +147,36 @@ EssentialsXChat тоже форматирует чат — его лучше у�
 Рисунки: `python3 tools/gen_art.py <arbuzikland_launcher>/client-mod/src/main/resources` — копирует в мод только свои
 файлы (`exchange*`). Скрины: `tools/preview_screens.py out.json` → gametest `ExchangeScreenshots` (env `ARBUZIK_EXCHANGE`).
 Сборка без jitpack/rosewooddev: `gradle build -PlocalLibs=<папка с Vault.jar и PlayerPoints.jar>`.
+
+## ArbuzikLand_Moderation
+
+Права — группы LuckPerms `admin` / `moder` / `helper` (их заводит ArbuzikLand_Ranks) получают
+`arbuzik.mod.admin` / `arbuzik.mod.moder` / `arbuzik.mod.helper`. Наследование внутри плагина: админ ⊃ модер ⊃ хелпер.
+Пределы сроков ролей — `roles` в `config.yml` (по умолчанию хелпер: мут до 1 дня, без банов; модер: бан до 30 дней,
+мут до 7 дней; админ: хоть навсегда и может снимать чужие наказания).
+
+Команды:
+- `/ban <ник>`, `/mute <ник>` — меню: пункт правил → срок (подсвечен срок по «лестнице» с учётом прошлых нарушений
+  по этому пункту) → заметка → «Выдать». Быстро: `/ban <ник> <пункт> [срок] [заметка]`, без срока — по лестнице;
+  без пункта: `/ban <ник> <срок> <причина>`. Из консоли (и с сайта по RCON) — так же.
+- `/unban`, `/unmute <ник> [причина]` — причина, начинающаяся с «ошибка», не засчитывает наказание в лестницу.
+- `/kick <ник> [причина]`, `/history <ник>` (`/наказания`).
+- `/check <ник>` (`/проверка`) — вызвать на проверку: игрок заморожен (головой крутить можно), не может бить, ломать,
+  писать команды; перед ним окно: шаги «скачай AnyDesk → введи код → прими подключение», «Признаться», «Написать
+  модератору». Код вводится в окне с полем (Dialog API 1.21.6+). Таймер — в боссбаре; после кода — пауза.
+  Время вышло или вышел с сервера — бан по пункту `check.refuse-rule`. Признание — бан `check.confess-rule` на `confess-term`.
+  Модератору в чат приходит панель: [Чисто] [Бан] [+5 мин] [Написать] [Следить] [Отменить].
+  `/check clean|stop|time|pause|take <ник>`, `/check list`, `/check log [ник|#номер]`, `/cs <ник> <текст>`.
+- `/spec <ник>` (`/слежка`) — ваниш + режим наблюдателя рядом с игроком, в action bar — дистанция, здоровье, режим;
+  `/spec` — назад на своё место и в свой режим (данные возврата в PDC — переживут вылет и рестарт).
+- `/moderation reload`.
+
+Данные: `plugins/ArbuzikLand_Moderation/moderation.db` (SQLite): `punishments`, `checks`, `check_log`.
+Для других плагинов: события `PlayerPunishedEvent`, `PunishmentRemovedEvent`, `CheckStateEvent`, статические
+`ArbuzikModeration.frozen(uuid)`, `muted(uuid)`, `vanished(player)`; у следящего модератора метаданные `vanished`.
+
+Рисунки меню — шрифт `arbuzik:moderation` и модели `arbuzik:moderation/*` в моде лаунчера
+(`python3 tools/gen_art.py <client-mod/src/main/resources>`). Без мода — обычные предметы.
+
+EssentialsX тоже умеет `/ban`, `/mute`, `/kick` — команды этого плагина главнее, но лучше выключить их в Essentials
+(`disabled-commands: [ban, tempban, mute, kick, unban, history]`), чтобы не путаться.
