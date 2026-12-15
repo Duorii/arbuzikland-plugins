@@ -9,6 +9,7 @@ import fun.arbuzikland.exchange.model.Filter;
 import fun.arbuzikland.exchange.model.SortMode;
 import fun.arbuzikland.exchange.service.ExchangeService;
 import fun.arbuzikland.exchange.storage.ExchangeStorage;
+import fun.arbuzikland.exchange.util.CoreLink;
 import fun.arbuzikland.exchange.util.Economy;
 import fun.arbuzikland.exchange.util.Settings;
 import fun.arbuzikland.exchange.util.Slices;
@@ -58,6 +59,7 @@ public final class ArbuzikExchange extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         settings = Settings.from(getConfig());
+        CoreLink.init(this);
         economy = new Economy(this);
         slices = new Slices(this);
         storage = new ExchangeStorage(new File(getDataFolder(), "exchange.db"), getLogger());

@@ -6,7 +6,7 @@ author: Arbuzik Land
 description: Биржа ломтиков — игроки меняют монеты на ломтики друг с другом.
 website: https://arbuzikland.fun
 depend: [Vault, PlayerPoints]
-softdepend: [Essentials]
+softdepend: [Essentials, ArbuzikLand_Core]
 
 commands:
   exchange:

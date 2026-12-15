@@ -80,6 +80,7 @@ public final class ArbuzikClaims extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(blocks, this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, this::updateRegions, 1, 10);
+        CoreLink.init(this);
     }
 
     @Override
@@ -330,6 +331,7 @@ public final class ArbuzikClaims extends JavaPlugin implements Listener {
         UUID id = event.getPlayer().getUniqueId();
         currentRegions.remove(id);
         showBounds.remove(id);
+        CoreLink.quit(id);
     }
 
     boolean showsBounds(Player p) {
@@ -347,6 +349,7 @@ public final class ArbuzikClaims extends JavaPlugin implements Listener {
             Location location = player.getLocation();
             PSRegion region = PSRegion.fromLocationGroupUnsafe(location);
             UUID id = player.getUniqueId();
+            CoreLink.at(player, region);
             if (region == null) {
                 if (currentRegions.remove(id) != null) {
                     leaveBar(player);
