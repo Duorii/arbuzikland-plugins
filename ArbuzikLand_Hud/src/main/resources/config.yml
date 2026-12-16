@@ -124,7 +124,7 @@ slices:
   allow-pay: true
 
 messages:
-  prefix: "<#ff4d6d>◆ <gray>»</gray> "
+  prefix: "<#FF5A6E>◆</#FF5A6E> <#FFF1E2>Ломтики</#FFF1E2> <#B7A9C9>·</#B7A9C9> "
   balance-self: "У тебя <#ff4d6d><amount></#ff4d6d> <word>. Сочно!"
   balance-other: "У <white><target></white> <#ff4d6d><amount></#ff4d6d> <word>."
   no-permission: "<#ff8fa3>Этот арбуз пока не для тебя."

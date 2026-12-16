@@ -104,7 +104,7 @@ public abstract class GridMenu<T> extends Menu {
                         Text.hint("ЛКМ", "подставить команду в чат"))), t -> {
             click();
             close();
-            viewer.sendMessage(Text.mm("<#5FD08A>Аукцион <#7C6C90>» <click:suggest_command:'/ah sell '>"
+            viewer.sendMessage(Text.mm("<#5FD08A>◆</#5FD08A> <#FFF1E2>Аукцион</#FFF1E2> <#B7A9C9>·</#B7A9C9> <click:suggest_command:'/ah sell '>"
                     + "<hover:show_text:'Нажми, чтобы вписать'><#FFC46B><u>/ah sell \\<цена></u></hover></click>"
                     + " <#B8A6CC>— возьми предмет в руку и укажи цену за всё."));
         });

@@ -43,13 +43,13 @@ notify:
     now:    { key: "minecraft:block.beacon.deactivate", volume: 0.9, pitch: 1.0 }
 
 messages:
-  prefix: "<gradient:#FF5A7E:#B06CFF><bold>Арбузик</bold></gradient> <dark_gray>›</dark_gray> "
+  prefix: "<gradient:#FF5A7E:#B06CFF><bold>Арбузик</bold></gradient> <#B7A9C9>·</#B7A9C9> "
   # <left> — «через 5 минут», <time> — «12:00», <reason>, <seconds>
-  warn: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагрузка</bold></gradient> <dark_gray>›</dark_gray> <#FFF6EC>Сервер перезагрузится <#5FD08A><bold><left></bold></#5FD08A> <#9A8CA4>(в <time>)</#9A8CA4>. <#C9BCCF>Закончи дела — и не стой в лаве!"
+  warn: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагрузка</bold></gradient> <#B7A9C9>·</#B7A9C9> <#FFF6EC>Сервер перезагрузится <#5FD08A><bold><left></bold></#5FD08A> <#9A8CA4>(в <time>)</#9A8CA4>. <#C9BCCF>Закончи дела — и не стой в лаве!"
   bossbar: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагрузка</bold></gradient> <dark_gray>·</dark_gray> <#5FD08A><left></#5FD08A>"
   final-title: "<gradient:#FF5A7E:#B06CFF><bold><seconds></bold></gradient>"
   final-subtitle: "<#FFF6EC>Перезагрузка сервера <dark_gray>·</dark_gray> <#5FD08A>скоро вернёмся"
-  cancelled: "<#5FD08A><bold>✔ Перезагрузка отменена</bold></#5FD08A> <dark_gray>›</dark_gray> <#FFF6EC>Играем дальше!"
+  cancelled: "<#5FD08A><bold>✔ Перезагрузка отменена</bold></#5FD08A> <#B7A9C9>·</#B7A9C9> <#FFF6EC>Играем дальше!"
   now: "<gradient:#FF5A7E:#B06CFF><bold>⟳ Перезагружаемся!</bold></gradient> <#C9BCCF>Вернёмся через минутку — заходи снова."
   kick: "<gradient:#FF5A7E:#B06CFF><bold>Arbuzik Land</bold></gradient><newline><newline><#FFF6EC>Сервер перезагружается<newline><#C9BCCF>Вернёмся через минутку — заходи снова!<newline><newline><#5FD08A>arbuzikland.fun"
   status: "<#FFF6EC>Следующая перезагрузка в <#5FD08A><bold><time></bold></#5FD08A> <#9A8CA4>(<left>)</#9A8CA4>"

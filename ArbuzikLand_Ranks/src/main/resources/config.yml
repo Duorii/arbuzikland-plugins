@@ -239,4 +239,4 @@ remind-days: 3
 # Рисованные меню (ресурсы в моде arbuzik-client): auto | always | never
 visuals: auto
 sounds: true
-prefix: "<#FF5A6E>Ранги <#7C6C90>» <reset>"
+prefix: "<#C08CFF>◆</#C08CFF> <#FFF1E2>Ранги</#FFF1E2> <#B7A9C9>·</#B7A9C9> <reset>"

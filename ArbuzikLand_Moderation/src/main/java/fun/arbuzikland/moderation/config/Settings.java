@@ -101,7 +101,7 @@ public record Settings(
 
         Long confessTerm = Durations.parse(c.getString("check.confess-term", "14d"));
         return new Settings(
-                c.getString("prefix", "<#FF5A6E>Модерация <#7C6C90>» <reset>"),
+                c.getString("prefix", "<#FF5A6E>◆</#FF5A6E> <#FFF1E2>Модерация</#FFF1E2> <#B7A9C9>·</#B7A9C9> <reset>"),
                 visuals,
                 c.getBoolean("sounds", true),
                 c.getString("appeal", ""),

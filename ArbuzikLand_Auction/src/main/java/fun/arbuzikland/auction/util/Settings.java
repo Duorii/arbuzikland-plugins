@@ -48,7 +48,7 @@ public record Settings(
                 mode,
                 c.getBoolean("sounds", true),
                 black,
-                c.getString("prefix", "<#5FD08A>Аукцион <#7C6C90>» <reset>")
+                c.getString("prefix", "<#5FD08A>◆</#5FD08A> <#FFF1E2>Аукцион</#FFF1E2> <#B7A9C9>·</#B7A9C9> <reset>")
         );
     }
 }

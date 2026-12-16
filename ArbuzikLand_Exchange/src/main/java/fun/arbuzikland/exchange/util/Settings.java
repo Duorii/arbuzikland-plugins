@@ -39,7 +39,7 @@ public record Settings(
                 maxAmount,
                 visuals,
                 c.getBoolean("sounds", true),
-                c.getString("prefix", "<#FF5A6E>Биржа <#7C6C90>» <reset>"));
+                c.getString("prefix", "<#FF5A6E>◆</#FF5A6E> <#FFF1E2>Биржа</#FFF1E2> <#B7A9C9>·</#B7A9C9> <reset>"));
     }
 
     /** Комиссия с суммы в монетах (округление до ближайшего, половина — вверх). */
