@@ -118,7 +118,7 @@ public record Settings(
                 c.getString("shop-url", "https://arbuzikland.fun/donate"),
                 mode,
                 c.getBoolean("sounds", true),
-                c.getString("prefix", "<#FF5A6E>Ранги <#7C6C90>» <reset>"));
+                c.getString("prefix", "<#C08CFF>◆</#C08CFF> <#FFF1E2>Ранги</#FFF1E2> <#B7A9C9>·</#B7A9C9> <reset>"));
     }
 
     public Rank rank(String id) {
