@@ -50,6 +50,12 @@ public final class FishingListener implements Listener {
     private final ArbuzikFishing plugin;
     /** Где клюнуло: запоминаем водоём при поклёвке, чтобы он не «переехал» вместе с поплавком. */
     private final Map<UUID, Water> biteWater = new HashMap<>();
+    /**
+     * Тик последнего ПКМ удочкой. Клиент после заброса/подтяжки машет рукой, а Paper превращает этот взмах
+     * в LEFT_CLICK_AIR — без этой отметки Shift + ПКМ тоже открывал бы меню удочки.
+     */
+    private final Map<UUID, Integer> lastUse = new HashMap<>();
+    private static final int SWING_AFTER_USE_TICKS = 4;
 
     public FishingListener(ArbuzikFishing plugin) {
         this.plugin = plugin;
@@ -70,11 +76,32 @@ public final class FishingListener implements Listener {
         if (!p.isSneaking() || !RodData.isRod(p.getInventory().getItemInMainHand())) {
             return;
         }
+        Integer used = lastUse.get(p.getUniqueId());
+        if (used != null && p.getServer().getCurrentTick() - used <= SWING_AFTER_USE_TICKS) {
+            return; // это взмах после ПКМ, а не ЛКМ
+        }
         if (plugin.fights().fighting(p)) {
             return;
         }
         e.setCancelled(true);
         new RodMenu(plugin, p).open();
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onRightClick(PlayerInteractEvent e) {
+        Action a = e.getAction();
+        if (a == Action.RIGHT_CLICK_AIR || a == Action.RIGHT_CLICK_BLOCK) {
+            markUse(e.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onRodUse(PlayerFishEvent e) {
+        markUse(e.getPlayer());
+    }
+
+    private void markUse(Player p) {
+        lastUse.put(p.getUniqueId(), p.getServer().getCurrentTick());
     }
 
     // ------------------------------------------------------------------ рыбалка
@@ -264,6 +291,7 @@ public final class FishingListener implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         plugin.fights().quit(e.getPlayer());
         biteWater.remove(e.getPlayer().getUniqueId());
+        lastUse.remove(e.getPlayer().getUniqueId());
         plugin.tournament().onQuit(e.getPlayer());
     }
 }
