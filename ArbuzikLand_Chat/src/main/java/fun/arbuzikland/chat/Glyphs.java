@@ -34,10 +34,17 @@ public final class Glyphs {
             "diamond", '',
             "gift", '',
             "pickaxe", '',
-            "melon", '');
+            "melon", '',
+            "join", '',
+            "quit", '');
 
-    /** Стили баннера → номер набора полос (U+E100 + 16·n). */
+    /** Стили баннера → номер набора полос (U+E100 + 64·n). */
     public static final List<String> STYLES = List.of("arbuz", "event", "alert");
+
+    /** Плашка приветствия (логотип и «Спасибо, что выбрал нас!»): панель 0 из gen_chat_panels.py. */
+    public static final String WELCOME = "welcome";
+    private static final int WELCOME_PANEL = 0;
+    private static final int WELCOME_HEADER_ROWS = 5;
 
     private static final char BACK = '';    // назад на ширину полосы баннера
     private static final char INDENT = '';  // отступ текста внутри баннера
@@ -76,6 +83,38 @@ public final class Glyphs {
         return b.toString();
     }
 
+    /** Полоса плашки-панели n (U+E200 + 64·n + 8·j + k), 5 глифов подряд. */
+    private static String panelSlice(int panel, int part) {
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < CHUNKS; k++) {
+            if (k > 0) b.append(GAP);
+            b.append((char) (0xE200 + 64 * panel + 8 * part + k));
+        }
+        return b.toString();
+    }
+
+    /**
+     * Плашка-панель: шапка с рисунком (headerRows строк чата), под ней строки текста, низ.
+     * Полосы: 0..h−1 — шапка, h — строка текста, h+1 — пустая полоса для доп. строк, h+2 — низ.
+     */
+    public static Component panel(int panel, int headerRows, List<Component> lines, TextColor textColor) {
+        List<Component> rows = new ArrayList<>();
+        for (int j = 0; j < headerRows; j++) rows.add(glyph("" + EDGE + panelSlice(panel, j)));
+        if (lines.isEmpty()) lines = List.of(Component.empty());
+        for (int i = 0; i < lines.size(); i++) {
+            boolean last = i == lines.size() - 1;
+            Component bg = glyph("" + EDGE + panelSlice(panel, last ? headerRows : headerRows + 1) + BACK + INDENT);
+            rows.add(Component.text().append(bg).append(Component.text().color(textColor).append(lines.get(i))).build());
+        }
+        rows.add(glyph("" + EDGE + panelSlice(panel, headerRows + 2)));
+        return Component.join(net.kyori.adventure.text.JoinConfiguration.newlines(), rows);
+    }
+
+    /** Плашка приветствия при входе. */
+    public static Component welcome(List<Component> lines, TextColor textColor) {
+        return panel(WELCOME_PANEL, WELCOME_HEADER_ROWS, lines, textColor);
+    }
+
     /**
      * Баннер для игрока с модом: несколько строк чата одним сообщением.
      * Каждая строка несёт свою полосу высотой 9 пикселей, текст ложится поверх полосы.
@@ -105,7 +144,8 @@ public final class Glyphs {
         List<Component> rows = new ArrayList<>();
         rows.add(Component.empty());
         rows.add(mm.deserialize("<" + accent + ">▍</" + accent + "> <bold><gradient:#ff8ac4:#ff3d8b>Arbuzik</gradient> "
-                + "<gradient:#a6ffb8:#3ed46a>Land</gradient></bold>"));
+                + "<gradient:#a6ffb8:#3ed46a>Land</gradient></bold>"
+                + (WELCOME.equals(style) ? " <#b7a9c9>·</#b7a9c9> <#ffd9ec>Спасибо, что выбрал нас!</#ffd9ec>" : "")));
         for (Component line : lines) {
             rows.add(Component.text().append(mm.deserialize("<" + accent + ">▍</" + accent + "> "))
                     .append(Component.text().color(textColor).append(line)).build());

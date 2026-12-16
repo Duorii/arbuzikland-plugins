@@ -37,7 +37,13 @@ public record Settings(
         int welcomeDelay,
         List<String> welcomeLines,
         List<String> firstJoinLines,
+        JoinQuit joinQuit,
         Mentions mentions) {
+
+    /** Строка в чате всем, когда игрок зашёл или вышел (вместо «присоединился к игре»). */
+    public record JoinQuit(boolean enabled, String join, String firstJoin, String quit,
+                           String fallbackJoin, String fallbackQuit) {
+    }
 
     /** Упоминание ника в чате (без @): подсветка, звук и надпись над хотбаром упомянутому. */
     public record Mentions(boolean enabled, String color, String selfColor, String hover, String sound,
@@ -85,10 +91,17 @@ public record Settings(
                 c.getString("announcements.sound", ""),
                 ann,
                 c.getBoolean("welcome.enabled", true),
-                style(c.getString("welcome.style", "arbuz"), "welcome", log),
+                welcomeStyle(c.getString("welcome.style", Glyphs.WELCOME), log),
                 Math.max(0, c.getInt("welcome.delay-ticks", 40)),
                 c.getStringList("welcome.lines"),
                 c.getStringList("welcome.first-join-lines"),
+                new JoinQuit(
+                        c.getBoolean("join-quit.enabled", true),
+                        c.getString("join-quit.join", "<icon> <rank><name>"),
+                        c.getString("join-quit.first-join", "<icon> <rank><name> <#b7a9c9>· впервые у нас!</#b7a9c9>"),
+                        c.getString("join-quit.quit", "<icon> <rank><name>"),
+                        c.getString("join-quit.fallback-icon.join", "<#5fd08a><bold>+</bold></#5fd08a>"),
+                        c.getString("join-quit.fallback-icon.quit", "<#ff6b6b><bold>-</bold></#ff6b6b>")),
                 new Mentions(
                         c.getBoolean("mentions.enabled", true),
                         c.getString("mentions.color", "#7dff9a"),
@@ -97,6 +110,12 @@ public record Settings(
                         c.getString("mentions.sound", "minecraft:entity.experience_orb.pickup"),
                         c.getString("mentions.actionbar", "<#ffd36b><player></#ffd36b> <#f3ecff>упоминает тебя в чате</#f3ecff>"),
                         Math.max(0, c.getInt("mentions.cooldown", 5))));
+    }
+
+    /** Для приветствия кроме стилей баннера есть плашка welcome (логотип и «Спасибо, что выбрал нас!»). */
+    private static String welcomeStyle(String s, Logger log) {
+        if (s != null && Glyphs.WELCOME.equalsIgnoreCase(s.trim())) return Glyphs.WELCOME;
+        return style(s, "welcome", log);
     }
 
     private static String style(String s, String where, Logger log) {

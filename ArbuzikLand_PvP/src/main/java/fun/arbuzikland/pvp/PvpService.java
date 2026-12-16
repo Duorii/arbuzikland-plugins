@@ -13,6 +13,8 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -90,11 +92,16 @@ public final class PvpService implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline()) return;
             if (d.isProtected()) {
-                Text.send(p, "<rind>Защита новичка</rind>: ещё <lamp><t></lamp> тебя никто не тронет. "
-                        + "Хочешь драться раньше — <lamp>/pvp on</lamp>.", Placeholder.unparsed("t", Text.duration(d.protectLeftMs)));
+                Cards.show(plugin, p, Cards.Kind.NEWBIE, "<rind>Защита новичка</rind>: ещё <lamp><t></lamp> тебя никто не тронет. "
+                        + "Хочешь драться раньше — <lamp>/pvp on</lamp>.",
+                        List.of("Ещё <lamp><t></lamp> тебя никто не тронет.", "<muted>Хочешь драться раньше —</muted> <lamp>/pvp on</lamp>"),
+                        Placeholder.unparsed("t", Text.duration(d.protectLeftMs)));
+            } else if (d.pvp) {
+                Cards.show(plugin, p, Cards.Kind.PVP_ON, "Твой PvP <melon>включён</melon>. Выключить — <lamp>/pvp off</lamp>.",
+                        List.of("Твой PvP <melon>включён</melon>.", "<muted>Выключить —</muted> <lamp>/pvp off</lamp>"));
             } else {
-                Text.send(p, d.pvp ? "Твой PvP <melon>включён</melon>. Выключить — <lamp>/pvp off</lamp>."
-                        : "Твой PvP <rind>выключен</rind>, тебя никто не тронет. Включить — <lamp>/pvp on</lamp>.");
+                Cards.show(plugin, p, Cards.Kind.PVP_OFF, "Твой PvP <rind>выключен</rind>, тебя никто не тронет. Включить — <lamp>/pvp on</lamp>.",
+                        List.of("Твой PvP <rind>выключен</rind>, тебя никто не тронет.", "<muted>Включить —</muted> <lamp>/pvp on</lamp>"));
             }
         }, 40);
     }
@@ -119,8 +126,13 @@ public final class PvpService implements Listener {
                 plugin.storage().savePlayer(d);
                 CoreLink.pvpToggled(d.id, d.pvp, "PROTECTION_END");
                 plugin.storage().event(d.id, d.name, "protection_end", d.pvp ? "pvp on" : "pvp off");
-                Text.send(p, "Защита новичка закончилась — теперь ты настоящий житель Арбузика! PvP "
-                        + (d.pvp ? "<melon>включён</melon>, выключить: <lamp>/pvp off</lamp>." : "<rind>выключен</rind>, включить: <lamp>/pvp on</lamp>."));
+                Cards.show(plugin, p, d.pvp ? Cards.Kind.PVP_ON : Cards.Kind.PVP_OFF,
+                        "Защита новичка закончилась — теперь ты настоящий житель Арбузика! PvP "
+                        + (d.pvp ? "<melon>включён</melon>, выключить: <lamp>/pvp off</lamp>." : "<rind>выключен</rind>, включить: <lamp>/pvp on</lamp>."),
+                        List.of("Защита новичка закончилась — теперь ты",
+                                "настоящий житель Арбузика!",
+                                d.pvp ? "<muted>PvP включён, выключить —</muted> <lamp>/pvp off</lamp>"
+                                        : "<muted>PvP выключен, включить —</muted> <lamp>/pvp on</lamp>"));
                 p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
             } else if (d.protectLeftMs == 5 * 60_000L) {
                 Text.send(p, "Защита новичка закончится через <lamp>5 минут</lamp>.");
@@ -163,7 +175,8 @@ public final class PvpService implements Listener {
             plugin.storage().savePlayer(d);
             plugin.storage().event(d.id, d.name, "protection_off", "снял сам");
             CoreLink.pvpToggled(d.id, true, "PROTECTION_REMOVED");
-            Text.send(p, "Защита снята, PvP <melon>включён</melon>. Удачи в бою, герой!");
+            Cards.show(plugin, p, Cards.Kind.PVP_ON, "Защита снята, PvP <melon>включён</melon>. Удачи в бою, герой!",
+                    List.of("Защита снята, PvP <melon>включён</melon>.", "<muted>Удачи в бою, герой!</muted>"));
             p.playSound(p, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1f, 1f);
             return;
         }
@@ -189,10 +202,12 @@ public final class PvpService implements Listener {
         plugin.storage().event(d.id, d.name, on ? "pvp_on" : "pvp_off", null);
         CoreLink.pvpToggled(d.id, on, "COMMAND");
         if (on) {
-            Text.send(p, "PvP <melon>включён</melon>: теперь можно сражаться с теми, у кого он тоже включён.");
+            Cards.show(plugin, p, Cards.Kind.PVP_ON, "PvP <melon>включён</melon>: теперь можно сражаться с теми, у кого он тоже включён.",
+                    List.of("Теперь можно сражаться с теми,", "у кого PvP тоже включён.", "<muted>Выключить —</muted> <lamp>/pvp off</lamp>"));
             p.playSound(p, Sound.ITEM_ARMOR_EQUIP_IRON, 1f, 0.9f);
         } else {
-            Text.send(p, "PvP <rind>выключен</rind>: ты никого не бьёшь, и тебя никто не бьёт. Мир, дружба, арбуз!");
+            Cards.show(plugin, p, Cards.Kind.PVP_OFF, "PvP <rind>выключен</rind>: ты никого не бьёшь, и тебя никто не бьёт. Мир, дружба, арбуз!",
+                    List.of("Ты никого не бьёшь, и тебя никто не бьёт.", "<rind>Мир, дружба, арбуз!</rind>"));
             p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.2f);
         }
     }
@@ -200,14 +215,19 @@ public final class PvpService implements Listener {
     public void status(Player p) {
         PlayerData d = get(p);
         if (d.isProtected()) {
-            Text.send(p, "<rind>Защита новичка</rind>: ещё <lamp><t></lamp>. Снять досрочно — <lamp>/pvp on</lamp>.",
+            Cards.show(plugin, p, Cards.Kind.NEWBIE, "<rind>Защита новичка</rind>: ещё <lamp><t></lamp>. Снять досрочно — <lamp>/pvp on</lamp>.",
+                    List.of("Осталось <lamp><t></lamp>.", "<muted>Снять досрочно —</muted> <lamp>/pvp on</lamp>"),
                     Placeholder.unparsed("t", Text.duration(d.protectLeftMs)));
             return;
         }
         long wait = d.lastToggleMs + cfg().toggleCooldownMs() - System.currentTimeMillis();
         String cd = wait > 0 ? " <muted>(переключить можно через " + Text.duration(wait) + ")</muted>" : "";
-        Text.send(p, (d.pvp ? "PvP <melon>включён</melon>. Выключить — <lamp>/pvp off</lamp>."
-                : "PvP <rind>выключен</rind>. Включить — <lamp>/pvp on</lamp>.") + cd);
+        List<String> lines = new ArrayList<>(List.of(d.pvp ? "Твой PvP <melon>включён</melon>. <muted>Выключить —</muted> <lamp>/pvp off</lamp>"
+                : "Твой PvP <rind>выключен</rind>. <muted>Включить —</muted> <lamp>/pvp on</lamp>"));
+        if (wait > 0) lines.add("<muted>Переключить можно через " + Text.duration(wait) + "</muted>");
+        Cards.show(plugin, p, d.pvp ? Cards.Kind.PVP_ON : Cards.Kind.PVP_OFF,
+                (d.pvp ? "PvP <melon>включён</melon>. Выключить — <lamp>/pvp off</lamp>."
+                : "PvP <rind>выключен</rind>. Включить — <lamp>/pvp on</lamp>.") + cd, lines);
     }
 
     /** Для /pvp admin: изменить данные игрока (в сети или по базе). */
