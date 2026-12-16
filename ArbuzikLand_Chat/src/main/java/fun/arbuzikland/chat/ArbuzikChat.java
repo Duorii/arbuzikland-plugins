@@ -12,6 +12,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -92,6 +93,8 @@ public final class ArbuzikChat extends JavaPlugin implements Listener {
                 case "gift" -> "<#ffbe32>✦</#ffbe32>";
                 case "pickaxe" -> "<#5ae1eb>⛏</#5ae1eb>";
                 case "melon" -> "<#ff5a6e>●</#ff5a6e>";
+                case "join" -> "<#5fd08a><bold>+</bold></#5fd08a>";
+                case "quit" -> "<#ff6b6b><bold>-</bold></#ff6b6b>";
                 default -> "";
             };
             return Tag.selfClosingInserting(MM.deserialize(fb));
@@ -123,6 +126,7 @@ public final class ArbuzikChat extends JavaPlugin implements Listener {
         }
         if (glyphs) {
             if (lines.size() > Glyphs.MAX_LINES) lines = lines.subList(0, Glyphs.MAX_LINES);
+            if (Glyphs.WELCOME.equals(style)) return Glyphs.welcome(lines, BANNER_TEXT);
             return Glyphs.banner(style, lines, BANNER_TEXT);
         }
         return Glyphs.bannerFallback(style, lines, BANNER_TEXT);
@@ -167,13 +171,18 @@ public final class ArbuzikChat extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ вход / выход
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH)
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         cache.refresh(p);
         Settings st = settings;
+        boolean first = !p.hasPlayedBefore();
+        if (st.joinQuit().enabled() && e.joinMessage() != null) { // null — кто-то уже спрятал вход (например, ваниш)
+            e.joinMessage(null);
+            announceJoinQuit(p, first ? st.joinQuit().firstJoin() : st.joinQuit().join(), true);
+        }
         if (!st.welcomeEnabled()) return;
-        List<String> lines = !p.hasPlayedBefore() && !st.firstJoinLines().isEmpty() ? st.firstJoinLines() : st.welcomeLines();
+        List<String> lines = first && !st.firstJoinLines().isEmpty() ? st.firstJoinLines() : st.welcomeLines();
         if (lines.isEmpty()) return;
         getServer().getScheduler().runTaskLater(this, () -> {
             if (!p.isOnline()) return;
@@ -182,8 +191,39 @@ public final class ArbuzikChat extends JavaPlugin implements Listener {
         }, st.welcomeDelay());
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH)
     public void onQuit(PlayerQuitEvent e) {
+        Settings st = settings;
+        if (st.joinQuit().enabled() && e.quitMessage() != null) {
+            e.quitMessage(null);
+            announceJoinQuit(e.getPlayer(), st.joinQuit().quit(), false);
+        }
         cache.remove(e.getPlayer().getUniqueId());
+    }
+
+    /**
+     * «+ ник» / «− ник» всем в чат: у кого мод — нарисованный значок, у остальных цветной символ.
+     * Самому вошедшему строку не шлём — ему приходит плашка приветствия.
+     */
+    private void announceJoinQuit(Player who, String format, boolean join) {
+        if (format == null || format.isBlank()) return;
+        // <icon> без аргумента — значок входа/выхода; <icon:имя> по-прежнему разбирает icons()
+        format = format.replace("<icon>", "<jq_icon>");
+        Settings.JoinQuit jq = settings.joinQuit();
+        Component colored = RankBadge.coloredName(who);
+        Component name = colored != null ? colored : Component.text(who.getName(), TextColor.color(0xFFF1E2));
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer.equals(who) || !viewer.canSee(who)) continue;
+            boolean glyphs = cache.glyphs(viewer.getUniqueId());
+            Component icon = glyphs ? Glyphs.icon(join ? "join" : "quit") : parse(join ? jq.fallbackJoin() : jq.fallbackQuit(), false);
+            viewer.sendMessage(parse(format, glyphs,
+                    Placeholder.component("jq_icon", icon),
+                    Placeholder.component("rank", RankBadge.of(who, glyphs)),
+                    Placeholder.component("name", name)));
+        }
+        getComponentLogger().info(parse(format, false,
+                Placeholder.component("jq_icon", parse(join ? jq.fallbackJoin() : jq.fallbackQuit(), false)),
+                Placeholder.component("rank", Component.empty()),
+                Placeholder.component("name", Component.text(who.getName()))));
     }
 }
