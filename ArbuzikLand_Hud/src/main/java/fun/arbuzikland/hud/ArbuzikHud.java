@@ -6,7 +6,7 @@ import fun.arbuzikland.hud.friends.FriendService;
 import fun.arbuzikland.hud.hud.HudCommand;
 import fun.arbuzikland.hud.hud.HudListener;
 import fun.arbuzikland.hud.hud.HudService;
-import fun.arbuzikland.hud.slices.SliceService;
+import fun.arbuzikland.hud.slices.SlicesHook;
 import fun.arbuzikland.hud.slices.SlicesCommand;
 import fun.arbuzikland.hud.stats.StatsService;
 import fun.arbuzikland.hud.storage.Database;
@@ -22,14 +22,14 @@ import java.util.Objects;
 
 /**
  * ArbuzikLand_Hud: данные для арбузного HUD и TAB в моде лаунчера (пакет arbuzik:hud),
- * запасной ванильный скорборд/TAB, донат-валюта «ломтики», статистика PvP и друзья.
+ * запасной ванильный скорборд/TAB, статистика PvP и друзья. Монеты — Vault (EssentialsX), ломтики — PlayerPoints.
  */
 public final class ArbuzikHud extends JavaPlugin {
 
     private Messages messages;
     private VaultHook vault;
     private Database database;
-    private SliceService slices;
+    private SlicesHook slices;
     private StatsService stats;
     private FriendService friends;
     private HudService hud;
@@ -40,12 +40,12 @@ public final class ArbuzikHud extends JavaPlugin {
         saveDefaultConfig();
         messages = new Messages(this);
         vault = new VaultHook(this);
+        slices = new SlicesHook(this);
 
         database = new Database(new File(getDataFolder(), "data.db"), getLogger());
         try {
             database.open();
             hud = new HudService(this);
-            slices = new SliceService(this, database);
             stats = new StatsService(this, database);
             friends = new FriendService(this, database);
         } catch (Exception e) {
@@ -65,12 +65,11 @@ public final class ArbuzikHud extends JavaPlugin {
 
         // На случай запуска на живом сервере (без /reload лучше, но пусть не ломается).
         for (Player p : getServer().getOnlinePlayers()) {
-            slices.load(p);
             stats.load(p);
             friends.load(p);
         }
         hud.start();
-        getLogger().info("Арбуз нарезан: HUD, ломтики, статистика и друзья готовы.");
+        getLogger().info("Арбуз нарезан: HUD, статистика и друзья готовы.");
     }
 
     private void command(String name, TabExecutor executor) {
@@ -97,6 +96,7 @@ public final class ArbuzikHud extends JavaPlugin {
         reloadConfig();
         messages.reload();
         vault.refresh();
+        slices.refresh();
         hud.reload();
         stats.tick();
     }
@@ -109,7 +109,7 @@ public final class ArbuzikHud extends JavaPlugin {
         return vault;
     }
 
-    public SliceService slices() {
+    public SlicesHook slices() {
         return slices;
     }
 

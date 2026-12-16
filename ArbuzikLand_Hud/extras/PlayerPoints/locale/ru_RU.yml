@@ -1,0 +1,133 @@
+# Русский перевод PlayerPoints для Arbuzik Land 🍉 (валюта — «ломтики»)
+# Положить в plugins/PlayerPoints/locale/ и указать locale: ru_RU в plugins/PlayerPoints/config.yml
+
+# Plugin Message Prefix
+prefix: '<g:#FF4D6D:#7BD88F>Ломтики &7» '
+
+# Currency
+currency-singular: 'ломтик'
+currency-plural: 'ломтиков'
+currency-separator: ' '
+currency-decimal: ','
+number-abbreviation-thousands: 'к'
+number-abbreviation-millions: 'м'
+number-abbreviation-billions: 'млрд'
+
+# Misc
+no-permission: '&cЭтот арбуз пока не для тебя.'
+only-player: '&cЭту команду может выполнить только игрок.'
+invalid-amount: '&cНужно целое число больше нуля.'
+unknown-player: '&cИгрок не найден: &b%player%'
+unknown-account: '&cАккаунт не найден: &b%account%'
+unknown-command: '&cНеизвестная команда: &b%input%'
+invalid-argument: '&cНеверный аргумент: %message%.'
+command-usage: '&cИспользование: &b/%cmd% %args%'
+argument-handler-string: 'Строка не может быть пустой'
+argument-handler-enum: 'Тип %enum% [%input%] не существует'
+argument-handler-enum-list: 'Тип %enum% [%input%] не существует. Доступно: %types%'
+argument-handler-value: 'Значение [%input%] не подходит'
+votifier-voted: '&eСпасибо за голос на %service%! На баланс добавлено &b%amount%&e.'
+leaderboard-empty-entry: 'Здесь можешь быть ты!'
+command-cooldown: '&cПодожди немного перед следующей командой.'
+
+# Base Command Message
+base-command-color: '&e'
+base-command-help: '&eСписок команд: &b/%cmd% help'
+
+# Help Command
+command-help-description: 'Показать список команд'
+command-help-title: '&eДоступные команды:'
+command-help-list-description: '&8 - &d/%cmd% %subcmd% %args% &7- %desc%'
+command-help-list-description-no-args: '&8 - &d/%cmd% %subcmd% &7- %desc%'
+
+# Give Command
+command-give-description: 'Выдать игроку ломтики'
+command-give-success: '&b%player% &aполучил &b%amount% &a%currency%.'
+command-give-received: '&eТебе прилетело &b%amount% &e%currency%! Спасибо, что поддерживаешь Arbuzik Land.'
+
+# Give All Command
+command-giveall-description: 'Выдать ломтики всем онлайн'
+command-giveall-success: '&aВсем онлайн выдано &b%amount% &a%currency%.'
+
+# Take Command
+command-take-description: 'Забрать ломтики у игрока'
+command-take-success: '&aУ &b%player% &aзабрано &b%amount% &a%currency%.'
+command-take-taken: ''
+command-take-not-enough: '&cУ &b%player% &cне хватает %currency%.'
+
+# Look Command
+command-look-description: 'Посмотреть ломтики игрока'
+command-look-success: '&eУ &b%player% &b%amount% &e%currency%.'
+
+# Pay Command
+command-pay-description: 'Передать ломтики игроку'
+command-pay-self: '&cСамому себе арбуз не передашь!'
+command-pay-sent: '&aТы передал &b%player% %amount% &a%currency%. Щедро!'
+command-pay-received: '&b%player% &eугостил тебя: &b+%amount% &e%currency%!'
+command-pay-lacking-funds: '&cНе хватает %currency%.'
+command-pay-minimum-amount: '&cМинимум для передачи: &b%amount%&c %currency%.'
+
+# Set Command
+command-set-description: 'Установить ломтики игроку'
+command-set-success: '&aУ &b%player% &aтеперь &b%amount% &a%currency%.'
+
+# Reset Command
+command-reset-description: 'Обнулить ломтики игрока'
+command-reset-success: '&aЛомтики игрока &b%player% &aобнулены.'
+
+# Me Command
+command-me-description: 'Твои ломтики'
+command-me-success: '&eУ тебя &b%amount% &e%currency%. Сочно!'
+
+# Lead Command
+command-lead-description: 'Топ по ломтикам'
+command-lead-title: '&eТоп по ломтикам &7(страница %page%/%pages%)'
+command-lead-entry: '&b%position%. &e%player% &7- &6%amount% %currency%'
+command-lead-usage: '&cТакой страницы нет.'
+
+# Broadcast Command
+command-broadcast-description: 'Объявить баланс игрока'
+command-broadcast-message: '&eУ &b%player% &b%amount% &e%currency%!'
+
+# Reload Command
+command-reload-description: 'Перезагрузить плагин'
+command-reload-reloaded: '&aКонфиг и переводы перезагружены.'
+
+# Export Command
+command-export-description: 'Выгрузить данные в storage.yml'
+command-export-success: '&aДанные выгружены в storage.yml.'
+command-export-warning: '&cВнимание: storage.yml уже есть. Чтобы перезаписать, используй &b/points export confirm&c.'
+
+# Import Command
+command-import-description: 'Загрузить данные из storage.yml'
+command-import-success: '&aДанные загружены из storage.yml.'
+command-import-no-backup: '&cНечего загружать: storage.yml нет. Создай его через &b/points export&c.'
+command-import-warning: '&cВнимание: все данные в базе (&b&o&l%type%&c) будут заменены содержимым storage.yml. &cЕсли уверен, используй &b/points import confirm&c.'
+
+# Convert Command
+command-convert-description: 'Перенести валюту из другого плагина'
+command-convert-invalid: '&b%plugin% &cнельзя конвертировать.'
+command-convert-invalid-currency: '&b%currency% &cнеподходящая валюта.'
+command-convert-currency-required: '&cУкажи валюту этого плагина.'
+command-convert-success: '&aДанные из &b%plugin% &aпереносятся.'
+command-convert-failure: '&cОшибка при переносе данных, смотри консоль.'
+command-convert-warning: '&cВнимание: все данные будут заменены данными из &b%plugin%&c. &cЕсли уверен, используй &b/points convert %plugin% confirm&c.'
+command-convert-warning-currency: '&cВнимание: все данные будут заменены данными из &b%plugin%&c. &cЕсли уверен, используй &b/points convert %plugin% %currency% confirm&c.'
+
+# Account Command
+command-account-description: 'Создать или удалить аккаунт'
+command-account-create-success: '&aАккаунт создан: &b%account%'
+command-account-create-exists: '&cАккаунт &b%account% &cуже существует.'
+command-account-create-name-invalid: '&cИмя аккаунта: 3-16 символов, только латиница, цифры и _.'
+command-account-delete-success: '&aАккаунт &b%account% &aудалён.'
+command-account-delete-does-not-exist: '&cАккаунта &b%account% &cнет.'
+command-account-delete-warning: '&cВнимание: все данные аккаунта &b%account% &cбудут удалены. Если уверен, используй &b/points account delete %account% confirm&c.'
+
+# Import Legacy Command
+command-importlegacy-description: 'Импорт старой таблицы'
+command-importlegacy-success: '&aДанные из &b%table% &aимпортированы.'
+command-importlegacy-failure: '&cНе удалось импортировать &b%table%&c. Таблица существует?'
+command-importlegacy-only-mysql: '&cКоманда работает только с MySQL.'
+
+# Version Command
+command-version-description: 'Версия PlayerPoints'

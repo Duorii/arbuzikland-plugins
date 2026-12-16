@@ -3,9 +3,9 @@ version: '${version}'
 main: fun.arbuzikland.hud.ArbuzikHud
 api-version: '1.21'
 author: Arbuzik Land
-description: Данные для арбузного HUD и TAB, ломтики, статистика и друзья.
+description: Данные для арбузного HUD и TAB, ломтики (PlayerPoints), статистика и друзья.
 website: https://arbuzikland.fun
-softdepend: [Vault, Essentials, LuckPerms]
+softdepend: [Vault, Essentials, LuckPerms, PlayerPoints]
 
 commands:
   slices:

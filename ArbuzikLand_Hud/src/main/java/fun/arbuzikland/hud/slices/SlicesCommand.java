@@ -17,8 +17,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
+ * Обёртка над PlayerPoints с арбузными сообщениями.
  * /ломтики                          — свой баланс
  * /ломтики <ник>                    — баланс игрока (arbuzik.slices.others)
  * /ломтики передать <ник> <кол-во>  — перевод другу (arbuzik.slices.pay)
@@ -44,13 +46,17 @@ public final class SlicesCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!plugin.slices().available()) {
+            msg.send(sender, "slices-unavailable");
+            return true;
+        }
         if (args.length == 0) {
             if (sender instanceof Player p) {
                 if (!p.hasPermission("arbuzik.slices.use")) {
                     msg.send(p, "no-permission");
                     return true;
                 }
-                plugin.slices().balance(p).thenAccept(b -> sync(() ->
+                async(() -> plugin.slices().look(p.getUniqueId())).thenAccept(b -> sync(() ->
                         msg.send(p, "balance-self", amount(b))));
             } else {
                 help(sender);
@@ -81,10 +87,10 @@ public final class SlicesCommand implements TabExecutor {
     }
 
     private void top(CommandSender sender) {
-        plugin.slices().top(10).thenAccept(list -> sync(() -> {
+        async(() -> plugin.slices().top(10)).thenAccept(list -> sync(() -> {
             sender.sendMessage(Messages.MM.deserialize("<#ff4d6d><b>Топ по ломтикам</b>"));
             int i = 1;
-            for (SliceStorage.TopEntry e : list) {
+            for (SlicesHook.TopEntry e : list) {
                 sender.sendMessage(Messages.MM.deserialize(
                         "<gray><place>.</gray> <white><name></white> <dark_gray>—</dark_gray> <#ff4d6d><amount>",
                         Placeholder.unparsed("place", String.valueOf(i++)),
@@ -106,7 +112,7 @@ public final class SlicesCommand implements TabExecutor {
         if (target == null) {
             return;
         }
-        plugin.slices().balance(target).thenAccept(b -> sync(() ->
+        async(() -> plugin.slices().look(target.getUniqueId())).thenAccept(b -> sync(() ->
                 msg.send(sender, "balance-other", amount(b), targetTag(target)))).exceptionally(err(sender));
     }
 
@@ -139,9 +145,11 @@ public final class SlicesCommand implements TabExecutor {
         if (n <= 0) {
             return;
         }
-        plugin.slices().transfer(from, to, n).thenAccept(r -> sync(() -> {
-            if (!r.ok()) {
-                msg.send(from, "not-enough", amount(r.balance()));
+        int amt = (int) n;
+        async(() -> plugin.slices().pay(from.getUniqueId(), to.getUniqueId(), amt)
+                ? -1L : plugin.slices().look(from.getUniqueId())).thenAccept(left -> sync(() -> {
+            if (left >= 0) {
+                msg.send(from, "not-enough", amount(left));
                 return;
             }
             msg.send(from, "pay-sent", amount(n), targetTag(to));
@@ -171,30 +179,32 @@ public final class SlicesCommand implements TabExecutor {
             return;
         }
         String reason = args.length > 3 ? String.join(" ", Arrays.copyOfRange(args, 3, args.length)) : null;
-        String source = "cmd:" + sender.getName();
 
-        CompletableFuture<SliceStorage.Result> f;
-        String doneKey;
-        if (GIVE.contains(sub)) {
-            f = plugin.slices().change(target, n, source, reason);
-            doneKey = "give-done";
-        } else if (TAKE.contains(sub)) {
-            f = plugin.slices().change(target, -n, source, reason);
-            doneKey = "take-done";
-        } else {
-            f = plugin.slices().set(target, n, source, reason);
-            doneKey = "set-done";
-        }
+        java.util.UUID id = target.getUniqueId();
+        int amt = (int) n;
+        String doneKey = GIVE.contains(sub) ? "give-done" : TAKE.contains(sub) ? "take-done" : "set-done";
+        CompletableFuture<long[]> f = async(() -> {
+            boolean ok;
+            if (GIVE.contains(sub)) {
+                ok = plugin.slices().give(id, amt);
+            } else if (TAKE.contains(sub)) {
+                ok = plugin.slices().take(id, amt);
+            } else {
+                ok = plugin.slices().set(id, amt);
+            }
+            return new long[]{ok ? 1 : 0, plugin.slices().look(id)};
+        });
 
         f.thenAccept(r -> sync(() -> {
-            if (!r.ok()) {
-                msg.send(sender, "not-enough", amount(r.balance()));
+            if (r[0] == 0) {
+                msg.send(sender, "not-enough", amount(r[1]));
                 return;
             }
+            long balance = r[1];
             msg.send(sender, doneKey, amount(n), targetTag(target),
-                    Placeholder.unparsed("balance", Messages.number(r.balance())));
+                    Placeholder.unparsed("balance", Messages.number(balance)));
             plugin.getLogger().info("Ломтики: " + sender.getName() + " " + sub + " " + target.getName()
-                    + " " + n + " → " + r.balance() + (reason == null ? "" : " (" + reason + ")"));
+                    + " " + n + " → " + balance + (reason == null ? "" : " (" + reason + ")"));
             Player online = target.getPlayer();
             if (online != null && GIVE.contains(sub)) {
                 msg.send(online, "received", amount(n));
@@ -221,7 +231,7 @@ public final class SlicesCommand implements TabExecutor {
     private long parse(CommandSender sender, String raw) {
         try {
             long n = Long.parseLong(raw);
-            if (n > 0 && n <= 1_000_000_000L) {
+            if (n > 0 && n <= Integer.MAX_VALUE) {
                 return n;
             }
         } catch (NumberFormatException ignored) {
@@ -234,7 +244,7 @@ public final class SlicesCommand implements TabExecutor {
     private long parseNonNegative(CommandSender sender, String raw) {
         try {
             long n = Long.parseLong(raw);
-            if (n >= 0 && n <= 1_000_000_000L) {
+            if (n >= 0 && n <= Integer.MAX_VALUE) {
                 return n;
             }
         } catch (NumberFormatException ignored) {
@@ -253,6 +263,19 @@ public final class SlicesCommand implements TabExecutor {
     private static TagResolver targetTag(OfflinePlayer p) {
         String n = p.getName();
         return Placeholder.unparsed("target", n == null ? "?" : n);
+    }
+
+    private <T> CompletableFuture<T> async(Supplier<T> task) {
+        CompletableFuture<T> f = new CompletableFuture<>();
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            try {
+                f.complete(task.get());
+            } catch (Throwable t) {
+                plugin.getLogger().warning("PlayerPoints: " + t);
+                f.completeExceptionally(t);
+            }
+        });
+        return f;
     }
 
     private void sync(Runnable r) {
