@@ -58,6 +58,40 @@ def _clear_from_border(arr, color, tol):
     return arr
 
 
+def _drop_specks(arr):
+    """Убирает обрывки рамки плашки: оставляет крупнейший кусок значка и куски не меньше
+    3 % от него, не касающиеся края вырезки (кристаллы, тени ноты и т. п.)."""
+    op = arr[..., 3] > 0
+    h, w = op.shape
+    lab = np.zeros((h, w), int)
+    parts = []
+    for sy in range(h):
+        for sx in range(w):
+            if not op[sy, sx] or lab[sy, sx]:
+                continue
+            idx = len(parts) + 1
+            lab[sy, sx] = idx
+            q, area, edge = deque([(sy, sx)]), 0, False
+            while q:
+                y, x = q.popleft()
+                area += 1
+                edge |= y in (0, h - 1) or x in (0, w - 1)
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = y + dy, x + dx
+                        if 0 <= ny < h and 0 <= nx < w and op[ny, nx] and not lab[ny, nx]:
+                            lab[ny, nx] = idx
+                            q.append((ny, nx))
+            parts.append((area, edge))
+    if not parts:
+        return arr
+    big = max(range(len(parts)), key=lambda i: parts[i][0])
+    for i, (area, edge) in enumerate(parts):
+        if i != big and (edge or area < parts[big][0] * 0.03):
+            arr[lab == i + 1, 3] = 0
+    return arr
+
+
 def plate_full(name):
     """Плашка в исходном размере с прозрачным фоном."""
     img = _ref()
@@ -85,11 +119,12 @@ def icon(name, size=ICON_PX):
     s = int(H * 0.78)
     x0 = int(H * (0.20 if name in ("sprout", "sword", "shield", "scroll", "rune") else 0.16))
     y0 = (H - s) // 2
-    arr = np.asarray(c.crop((x0, y0, x0 + s, y0 + s))).copy()
+    sw = int(H * {"youtube": 0.92}.get(name, 0.78))  # кнопка YouTube шире, чем высота
+    arr = np.asarray(c.crop((x0, y0, x0 + sw, y0 + s))).copy()
     rgb = arr[..., :3].astype(int)
     border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
     tol = {"shield": 120, "rune": 95, "twitch": 110, "tiktok": 90}.get(name, 70)
-    ic = Image.fromarray(_clear_from_border(arr, np.median(border, axis=0), tol))
+    ic = Image.fromarray(_drop_specks(_clear_from_border(arr, np.median(border, axis=0), tol)))
     ic = ic.crop(ic.getbbox())
     side = max(ic.size)
     sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
