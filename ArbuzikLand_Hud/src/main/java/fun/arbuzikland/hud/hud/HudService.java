@@ -253,7 +253,7 @@ public final class HudService {
         }
     }
 
-    /** Плашка над головой: картинка ранга/роли и пробел; у Крестьянина — только росток. */
+    /** Плашка над головой: картинка ранга/роли вплотную к нику; у Крестьянина — только росток. */
     public Component nametagPrefix(Player player) {
         String glyph = rankIcon(player);
         Character c = glyph == null ? null : RANK_GLYPHS.get(glyph);
@@ -262,9 +262,9 @@ public final class HudService {
         }
         boolean basic = "sprout".equals(glyph);
         char ch = basic ? c : (char) (c + 0x10); // U+E020.. — плашки «значок + название»
+        // без пробела: зазор даёт сам шрифт (1 px), с пробелом значок «отрывался» от ника
         return Component.text(String.valueOf(ch)).font(RANK_FONT).color(NamedTextColor.WHITE)
-                .shadowColor(ShadowColor.none())
-                .append(Component.text(" ").font(Key.key("minecraft", "default")));
+                .shadowColor(ShadowColor.none());
     }
 
     private void animate() {

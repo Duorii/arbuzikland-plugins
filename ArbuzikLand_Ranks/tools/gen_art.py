@@ -293,6 +293,8 @@ for k, cols in SWATCHES.items():
 
 def add_chat_glyphs():
     """Значки рангов для чата и TAB в том же шрифте arbuzik:ranks: U+E010..E01A (ранги, затем роли), высотой строчной буквы.
+    ascent 8: значок 9 px занимает строку от −1 до 8 и стоит ровно по центру заглавных букв (0..7),
+    а не свисает на 2 px вниз, как было при ascent 7.
     Картинки — пиксельные значки 9×9 в масштабе 1:1 (font/ranks/icon_*.png): не мылятся при любом GUI-масштабе."""
     path = f"{ROOT}/assets/arbuzik/font/ranks.json"
     data = json.load(open(path, encoding="utf-8"))
@@ -301,7 +303,7 @@ def add_chat_glyphs():
         os.makedirs(f"{ROOT}/assets/arbuzik/textures/font/ranks", exist_ok=True)
         ref_plates.icon(glyph).save(f"{ROOT}/assets/arbuzik/textures/font/ranks/icon_{glyph}.png")
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/icon_{glyph}.png",
-                                  "height": 9, "ascent": 7, "chars": [chr(0xE010 + k)]})
+                                  "height": 9, "ascent": 8, "chars": [chr(0xE010 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
@@ -336,7 +338,7 @@ def add_badges():
     for k, (glyph, title, frame, field) in enumerate(BADGES):
         badge(glyph, title, frame, field).save(f"{out}/badge_{glyph}.png")
         data["providers"].append({"type": "bitmap", "file": f"arbuzik:font/ranks/badge_{glyph}.png",
-                                  "height": 9, "ascent": 7, "chars": [chr(0xE020 + k)]})
+                                  "height": 9, "ascent": 8, "chars": [chr(0xE020 + k)]})
     json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=True)
 
 
